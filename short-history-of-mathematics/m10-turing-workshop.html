@@ -75,6 +75,13 @@ p { margin: 0 0 .8rem; }
 .lockbtn.done { color: var(--ok); border-color: var(--ok); }
 .lockbtn:disabled { cursor: default; opacity: .55; }
 
+.howbtn {
+  font: inherit; font-weight: 700; font-size: .92rem; width: 100%; min-height: 44px; margin: 0 0 6px;
+  border: 1.5px solid var(--border); background: var(--surface); color: var(--accent); border-radius: 8px; cursor: pointer;
+}
+.howbtn[aria-current="step"] { border-color: var(--accent); background: var(--surface-2); color: var(--fg); }
+.parts { margin: .2rem 0 .8rem; padding-left: 1.3rem; }
+.parts li { margin: 0 0 .5rem; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1rem 1.1rem; margin: 0 0 1rem; }
 .card.soft { background: var(--surface-2); }
 
@@ -172,6 +179,7 @@ textarea {
   <h1>Turing's Workshop</h1>
   <p class="lede">In 1936 Alan Turing imagined a machine with a tape, a head that reads and writes, and a short list of rules. Open four locks by running, predicting and fixing his machines yourself.</p>
 
+  <button type="button" class="howbtn" id="howbtn">How a Turing machine works</button>
   <nav class="locks" aria-label="Locks" id="locks"></nav>
 
   <main id="stage"></main>
@@ -228,7 +236,7 @@ textarea {
     lv3: { runs: 0, fixed: false, shown: false, picks: {} },
     lv4: { picks: {}, ran: {} },
     why: { text: '', locked: false },
-    at: 1
+    at: 0
   };
   try {
     var raw = localStorage.getItem(KEY);
@@ -257,6 +265,8 @@ textarea {
       : '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V4.8a2.5 2.5 0 0 1 5 0V7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   }
   function renderLocks() {
+    var how = document.getElementById('howbtn');
+    if (S.at === 0) how.setAttribute('aria-current', 'step'); else how.removeAttribute('aria-current');
     var names = ['Be the head', 'Predict', 'Fix it', 'Will it stop?', 'Results'];
     var nav = document.getElementById('locks');
     nav.innerHTML = '';
@@ -312,6 +322,74 @@ textarea {
     var out = [];
     for (var i = m.head - span; i <= m.head + span; i++) out.push(symWord(readCell(m, i)));
     return out.join(' ');
+  }
+
+  /* ---------- How it works (opens first) ---------- */
+  var R0 = { A: { '1': { w: '0', m: 'R', n: 'A' }, '_': { w: '_', m: 'N', n: 'HALT' } } };
+  function view0() {
+    stage.innerHTML =
+      '<section class="card">' +
+      '<h2>How a Turing machine works</h2>' +
+      '<p>Turing\'s machine has only four parts. Everything a computer does can be built from them.</p>' +
+      '<ol class="parts">' +
+      '<li><strong>The tape.</strong> A long strip of cells, as long as you need. Each cell is blank or holds one symbol, like 1 or 0.</li>' +
+      '<li><strong>The head.</strong> It sits on one cell: the gold box with the arrow under it. It reads that cell, can write a new symbol there, then moves one cell left or right, or stays put.</li>' +
+      '<li><strong>The state.</strong> The letter under the arrow, like <span class="st">A</span>. It says which of the machine\'s rules it is following right now. Some machines have one state; others switch between several.</li>' +
+      '<li><strong>The rules.</strong> A table. Each row says: <em>in this state, reading this symbol: write this, move this way, then go to this state</em>, or stop.</li>' +
+      '</ol>' +
+      '<p>Each step, the machine checks its state and the cell under the head, finds the <strong>one</strong> row that matches both, and does exactly what that row says. Then it does it again, and again, until a row says <strong>stop</strong>.</p>' +
+      '<p class="small">If a row writes the symbol that is already there, the cell simply stays the same.</p>' +
+      '</section>' +
+      '<section class="card soft">' +
+      '<h2>Watch one machine</h2>' +
+      '<p>This machine has one state, <span class="st">A</span>, and two rules. Before each step, find the outlined row: it is the one that matches. Then tap <strong>Next step</strong> to see the machine do it.</p>' +
+      '<div id="t0">' + rulesTable(R0) + '</div>' +
+      '<div class="tapebox" id="tape0" role="img"></div>' +
+      '<p class="status" id="st0" aria-live="polite"></p>' +
+      '<div class="row"><button type="button" class="btn primary" id="step0">Next step</button><button type="button" class="btn" id="again0">Start again</button></div>' +
+      '<div id="m0" aria-live="polite"></div>' +
+      '<div class="row"><button type="button" class="btn" id="go1">I\'m ready: open lock 1</button></div>' +
+      '</section>';
+    var table = stage.querySelector('#t0 table');
+    var tapeBox = document.getElementById('tape0');
+    var st = document.getElementById('st0');
+    var msg = document.getElementById('m0');
+    var stepBtn = document.getElementById('step0');
+    var m;
+    function reset() {
+      m = machine(R0, '11', 0, 'A');
+      drawTape(tapeBox, m);
+      markRow(table, null, 'active');
+      msg.innerHTML = '';
+      stepBtn.disabled = false;
+      point();
+    }
+    function point() {
+      markRow(table, m.halted ? null : m.state + readCell(m, m.head), 'hint');
+      if (!m.halted) st.innerHTML = 'State <span class="st">' + m.state + '</span>, reading ' + symHtml(readCell(m, m.head)) + '. The outlined row matches.';
+    }
+    stepBtn.addEventListener('click', function () {
+      var info = step(m);
+      if (!info) return;
+      markRow(table, info.state + info.sym, 'active');
+      drawTape(tapeBox, m, info.at);
+      var r = info.rule;
+      var did = (r.w === info.sym ? 'It left the ' + symWord(info.sym) + ' as it was' : 'It wrote ' + symWord(r.w) + ' over the ' + symWord(info.sym)) +
+        (r.m === 'N' ? ', stayed put' : ', moved ' + (r.m === 'R' ? 'right' : 'left'));
+      if (m.halted) {
+        markRow(table, null, 'hint');
+        stepBtn.disabled = true;
+        st.innerHTML = '<strong>Stopped.</strong> ' + did + ', and the row said stop.';
+        msg.innerHTML = '<div class="msg ok">Both 1s became 0s in three steps. Read, write, move, repeat: that is the whole machine. In lock 1, you do the steps yourself.</div>';
+        var g = document.getElementById('go1'); g.classList.add('primary');
+      } else {
+        msg.innerHTML = '<div class="msg note">' + did + ', and stayed in state ' + r.n + '.</div>';
+        point();
+      }
+    });
+    document.getElementById('again0').addEventListener('click', reset);
+    document.getElementById('go1').addEventListener('click', function () { go(1); });
+    reset();
   }
 
   /* ---------- Lock 1: Be the head ---------- */
@@ -897,9 +975,10 @@ textarea {
     } else done(fallback());
   }
 
-  var VIEWS = { 1: view1, 2: view2, 3: view3, 4: view4, 5: view5 };
+  var VIEWS = { 0: view0, 1: view1, 2: view2, 3: view3, 4: view4, 5: view5 };
+  document.getElementById('howbtn').addEventListener('click', function () { go(0); });
   var start = S.at;
-  if (start === 5 ? !isDone(4) : !isOpen(start)) start = 1;
+  if (start === 5 ? !isDone(4) : start !== 0 && !isOpen(start)) start = 0;
   S.at = start;
   renderLocks();
   VIEWS[start]();
