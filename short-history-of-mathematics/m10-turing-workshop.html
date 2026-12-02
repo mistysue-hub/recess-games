@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turing's Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* A Short History of Mathematics: parchment ground, ink type, teal accent, amber highlight */
+:root {
+  --bg: #f5f1e8;
+  --surface: #fdfaf3;
+  --surface-2: #f0e9d9;
+  --fg: #1e1c18;
+  --muted: #6b6456;
+  --accent: #2a7a6e;
+  --accent-fg: #ffffff;
+  --amber: #9a6a1f;
+  --amber-bg: #fbedd0;
+  --border: #d8d0c0;
+  --cell-bg: #fffdf6;
+  --cell-border: #9a8f78;
+  --ok: #23695f;
+  --ok-bg: #e3f2ee;
+  --bad: #b3362a;
+  --bad-bg: #fbe9e6;
+  --lock: #8a8070;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a1814; --surface: #232018; --surface-2: #2b271d; --fg: #ece6da; --muted: #a59b88;
+    --accent: #3fa293; --accent-fg: #0f1412; --amber: #e0ad5c; --amber-bg: #3a2c12;
+    --border: #3d3729; --cell-bg: #1e1c14; --cell-border: #75694f;
+    --ok: #5cc2b1; --ok-bg: #12302a; --bad: #ef7a6b; --bad-bg: #3a1714; --lock: #8c826f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1a1814; --surface: #232018; --surface-2: #2b271d; --fg: #ece6da; --muted: #a59b88;
+  --accent: #3fa293; --accent-fg: #0f1412; --amber: #e0ad5c; --amber-bg: #3a2c12;
+  --border: #3d3729; --cell-bg: #1e1c14; --cell-border: #75694f;
+  --ok: #5cc2b1; --ok-bg: #12302a; --bad: #ef7a6b; --bad-bg: #3a1714; --lock: #8c826f;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  padding: 1.25rem 16px 3rem;
+}
+.wrap { max-width: 640px; margin: 0 auto; }
+.eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 .35rem; }
+h1 { font-family: 'Lora', Georgia, serif; font-size: 1.6rem; line-height: 1.2; margin: 0 0 .35rem; text-wrap: balance; }
+h2 { font-family: 'Lora', Georgia, serif; font-size: 1.2rem; margin: 0 0 .5rem; text-wrap: balance; }
+.lede { color: var(--muted); margin: 0 0 1.1rem; }
+p { margin: 0 0 .8rem; }
+
+/* Lock row */
+.locks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0 0 1.1rem; }
+.lockbtn {
+  font: inherit; font-size: .78rem; font-weight: 700; line-height: 1.2;
+  border: 1.5px solid var(--border); background: var(--surface); color: var(--muted);
+  border-radius: 8px; padding: .45rem .2rem; cursor: pointer; min-height: 52px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.lockbtn svg { width: 16px; height: 16px; }
+.lockbtn[aria-current="step"] { border-color: var(--accent); color: var(--fg); background: var(--surface-2); }
+.lockbtn.done { color: var(--ok); border-color: var(--ok); }
+.lockbtn:disabled { cursor: default; opacity: .55; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1rem 1.1rem; margin: 0 0 1rem; }
+.card.soft { background: var(--surface-2); }
+
+/* Rule table */
+.rules { width: 100%; border-collapse: collapse; font-size: .9rem; margin: .25rem 0 .5rem; }
+.rules th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; padding: .25rem .35rem; border-bottom: 1px solid var(--border); }
+.rules td { padding: .4rem .35rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.rules tr:last-child td { border-bottom: none; }
+.rules tr.active td { background: var(--amber-bg); }
+.rules tr.hint td { outline: 2px solid var(--amber); outline-offset: -2px; }
+.st { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 700; color: var(--accent); }
+.sym { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 700; }
+.blankchip { display: inline-block; min-width: 1.6em; padding: 0 .3em; border: 1px dashed var(--cell-border); border-radius: 4px; font-size: .78rem; color: var(--muted); text-align: center; }
+
+/* Tape */
+.tapebox { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: .8rem .4rem .55rem; margin: .5rem 0 .6rem; }
+.tape { display: flex; justify-content: center; }
+.cell {
+  width: 36px; height: 42px; border: 1.5px solid var(--cell-border); background: var(--cell-bg);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 1.15rem; font-weight: 700;
+  transition: background .2s, color .2s;
+}
+.cell + .cell { border-left: none; }
+.cell.head { background: var(--amber-bg); border-color: var(--amber); box-shadow: inset 0 0 0 1.5px var(--amber); }
+.cell.flash { color: var(--amber); }
+.cell.edge { opacity: .45; }
+.heads { display: flex; justify-content: center; margin-top: 3px; height: 30px; }
+.hslot { width: 36px; display: flex; flex-direction: column; align-items: center; }
+.hslot svg { width: 14px; height: 9px; }
+.hlabel { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .72rem; font-weight: 700; color: var(--amber); line-height: 1.1; }
+.status { font-size: .9rem; color: var(--muted); text-align: center; min-height: 1.4em; margin-top: .25rem; }
+.status strong { color: var(--fg); }
+
+/* Prediction strip */
+.pred { display: flex; justify-content: center; margin: .35rem 0 .2rem; }
+.pcell {
+  width: 40px; height: 46px; border: 1.5px solid var(--accent); background: var(--cell-bg); color: var(--fg);
+  font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 1.15rem; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+}
+.pcell + .pcell { border-left: none; }
+.pcell:disabled { cursor: default; }
+.pcell.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.pcell.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.small { font-size: .85rem; color: var(--muted); }
+
+/* Buttons */
+.row { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0 0; }
+.btn {
+  font: inherit; font-weight: 700; font-size: .95rem; border-radius: 8px; padding: .6rem 1rem; cursor: pointer;
+  border: 1.5px solid var(--border); background: var(--surface); color: var(--fg); min-height: 44px;
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.btn:disabled { opacity: .45; cursor: default; }
+.choices { display: flex; flex-direction: column; gap: .5rem; margin: .5rem 0 0; }
+.choice { text-align: left; font-weight: 600; }
+.choice.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.choice.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.pick {
+  font: inherit; font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 700; font-size: .85rem;
+  border: 1.5px dashed var(--amber); background: var(--amber-bg); color: var(--fg); border-radius: 6px;
+  padding: .3rem .45rem; min-height: 36px; min-width: 64px; cursor: pointer;
+}
+.pick.set { border-style: solid; }
+.pick:disabled { cursor: default; }
+
+.msg { border-radius: 8px; padding: .6rem .8rem; margin: .6rem 0 0; font-size: .93rem; }
+.msg.ok { background: var(--ok-bg); color: var(--ok); }
+.msg.bad { background: var(--bad-bg); color: var(--bad); }
+.msg.note { background: var(--amber-bg); color: var(--fg); border-left: 3px solid var(--amber); }
+.msg strong { color: inherit; }
+
+.mtabs { display: flex; gap: 6px; margin: 0 0 .6rem; flex-wrap: wrap; }
+.mtab { font: inherit; font-size: .85rem; font-weight: 700; border: 1.5px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 999px; padding: .3rem .8rem; cursor: pointer; min-height: 36px; }
+.mtab[aria-pressed="true"] { border-color: var(--accent); color: var(--fg); }
+.mtab.done { color: var(--ok); border-color: var(--ok); }
+
+textarea {
+  width: 100%; min-height: 96px; font: inherit; color: var(--fg); background: var(--cell-bg);
+  border: 1.5px solid var(--border); border-radius: 8px; padding: .6rem;
+}
+.reveal { border-left: 3px solid var(--accent); padding: .4rem .8rem; margin: .7rem 0 0; background: var(--surface-2); border-radius: 0 8px 8px 0; }
+.copybox { white-space: pre-wrap; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .8rem; background: var(--cell-bg); border: 1px solid var(--border); border-radius: 8px; padding: .7rem; margin: .6rem 0 0; user-select: all; }
+.done-list { margin: .3rem 0 0; padding-left: 1.2rem; }
+.done-list li { margin: .2rem 0; }
+.hidden { display: none !important; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">A Short History of Mathematics · Module 10 extra</p>
+  <h1>Turing's Workshop</h1>
+  <p class="lede">In 1936 Alan Turing imagined a machine with a tape, a head that reads and writes, and a short list of rules. Open four locks by running, predicting and fixing his machines yourself.</p>
+
+  <nav class="locks" aria-label="Locks" id="locks"></nav>
+
+  <main id="stage"></main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Machine engine ---------- */
+  // Blank is '_'. Rules: rules[state][symbol] = { w: symbol to write, m: 'L' | 'R' | 'N', n: next state or 'HALT' }
+  function makeTape(str, start) {
+    var t = {};
+    for (var i = 0; i < str.length; i++) if (str[i] !== '_') t[start + i] = str[i];
+    return t;
+  }
+  function readCell(m, i) { return m.tape[i] || '_'; }
+  function writeCell(m, i, s) { if (s === '_') delete m.tape[i]; else m.tape[i] = s; }
+  function machine(rules, tapeStr, head, state) {
+    return { rules: rules, tape: makeTape(tapeStr, 0), head: head, state: state || 'A', steps: 0, halted: false, why: '' };
+  }
+  function ruleFor(m) { var r = m.rules[m.state]; return r ? r[readCell(m, m.head)] : undefined; }
+  function step(m) {
+    if (m.halted) return null;
+    var sym = readCell(m, m.head);
+    var r = ruleFor(m);
+    if (!r) { m.halted = true; m.why = 'norule'; return null; }
+    var info = { state: m.state, sym: sym, rule: r, at: m.head };
+    writeCell(m, m.head, r.w);
+    if (r.m === 'R') m.head++; else if (r.m === 'L') m.head--;
+    m.steps++;
+    if (r.n === 'HALT') { m.halted = true; m.why = 'halt'; } else m.state = r.n;
+    return info;
+  }
+  function onesInfo(m) {
+    var keys = Object.keys(m.tape).map(Number).sort(function (a, b) { return a - b; });
+    var ones = keys.filter(function (k) { return m.tape[k] === '1'; });
+    var contiguous = ones.length > 0 && ones[ones.length - 1] - ones[0] + 1 === ones.length;
+    return { count: ones.length, contiguous: contiguous, onlyOnes: keys.length === ones.length };
+  }
+
+  /* ---------- Words ---------- */
+  function symWord(s) { return s === '_' ? 'blank' : s; }
+  function symHtml(s) { return s === '_' ? '<span class="blankchip">blank</span>' : '<span class="sym">' + s + '</span>'; }
+  function moveWord(m) { return m === 'R' ? 'move right' : m === 'L' ? 'move left' : 'stay'; }
+  function nextHtml(n) { return n === 'HALT' ? '<strong>stop</strong>' : 'go to <span class="st">' + n + '</span>'; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ---------- Saved progress (per browser, optional) ---------- */
+  var KEY = 'shm-m10-turing-workshop-v1';
+  var S = {
+    lv1: { done: false, misses: 0, q: null, qMisses: 0 },
+    lv2: { tapes: [null, null] },
+    lv3: { runs: 0, fixed: false, shown: false, picks: {} },
+    lv4: { picks: {}, ran: {} },
+    why: { text: '', locked: false },
+    at: 1
+  };
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var saved = JSON.parse(raw);
+      ['lv1', 'lv2', 'lv3', 'lv4', 'why'].forEach(function (k) { if (saved[k]) S[k] = Object.assign(S[k], saved[k]); });
+      if (saved.at) S.at = saved.at;
+    }
+  } catch (e) { /* storage unavailable: play without saving */ }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+
+  function lv2Done() { return S.lv2.tapes[0] !== null && S.lv2.tapes[1] !== null; }
+  function lv3Done() { return S.lv3.fixed; }
+  function lv4Done() { return LV4.every(function (_, i) { return S.lv4.ran[i]; }) && S.why.locked; }
+  function isDone(n) { return n === 1 ? S.lv1.done && S.lv1.q !== null : n === 2 ? lv2Done() : n === 3 ? lv3Done() : n === 4 ? lv4Done() : false; }
+  function isOpen(n) { if (n === 1) return true; return isDone(n - 1); }
+
+  /* ---------- Shared rendering ---------- */
+  var stage = document.getElementById('stage');
+  var timers = [];
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+  function lockIcon(open) {
+    return open
+      ? '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V4.8a2.5 2.5 0 0 1 4.9-.7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
+      : '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V4.8a2.5 2.5 0 0 1 5 0V7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+  }
+  function renderLocks() {
+    var names = ['Be the head', 'Predict', 'Fix it', 'Will it stop?', 'Results'];
+    var nav = document.getElementById('locks');
+    nav.innerHTML = '';
+    names.forEach(function (name, i) {
+      var n = i + 1;
+      var open = n === 5 ? isDone(4) : isOpen(n);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lockbtn' + (isDone(n) ? ' done' : '');
+      b.disabled = !open;
+      if (S.at === n) b.setAttribute('aria-current', 'step');
+      b.setAttribute('aria-label', (n < 5 ? 'Lock ' + n + ': ' : '') + name + (isDone(n) ? ', open' : open ? '' : ', locked'));
+      b.innerHTML = lockIcon(isDone(n) || n === 5) + '<span>' + (n < 5 ? n + '. ' : '') + name + '</span>';
+      b.addEventListener('click', function () { go(n); });
+      nav.appendChild(b);
+    });
+  }
+  function go(n) { clearTimers(); S.at = n; save(); renderLocks(); VIEWS[n](); stage.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+
+  function rulesTable(rules, opts) {
+    opts = opts || {};
+    var h = '<table class="rules"><thead><tr><th>State</th><th>Reads</th><th>Then</th></tr></thead><tbody>';
+    Object.keys(rules).forEach(function (st) {
+      Object.keys(rules[st]).forEach(function (sy) {
+        var r = rules[st][sy];
+        var id = st + sy;
+        var then = opts.cellHtml ? opts.cellHtml(st, sy, r) :
+          'write ' + symHtml(r.w) + ', ' + moveWord(r.m) + ', ' + nextHtml(r.n);
+        h += '<tr data-r="' + id + '"><td><span class="st">' + st + '</span></td><td>' + symHtml(sy) + '</td><td>' + then + '</td></tr>';
+      });
+    });
+    return h + '</tbody></table>';
+  }
+  function markRow(tableEl, id, cls) {
+    if (!tableEl) return;
+    tableEl.querySelectorAll('tr').forEach(function (tr) { tr.classList.remove(cls); });
+    if (id) { var tr = tableEl.querySelector('tr[data-r="' + id + '"]'); if (tr) tr.classList.add(cls); }
+  }
+  function drawTape(box, m, flashAt) {
+    var span = 4, cells = '', heads = '';
+    for (var i = m.head - span; i <= m.head + span; i++) {
+      var s = readCell(m, i);
+      var cls = 'cell' + (i === m.head ? ' head' : '') + (i === flashAt ? ' flash' : '') + (Math.abs(i - m.head) === span ? ' edge' : '');
+      cells += '<div class="' + cls + '">' + (s === '_' ? '' : s) + '</div>';
+      heads += '<div class="hslot">' + (i === m.head
+        ? '<svg viewBox="0 0 14 9" aria-hidden="true"><polygon points="0,9 7,0 14,9" fill="currentColor" style="color:var(--amber)"/></svg><span class="hlabel">' + (m.halted ? 'stop' : m.state) + '</span>'
+        : '') + '</div>';
+    }
+    box.innerHTML = '<div class="tape" aria-hidden="true">' + cells + '</div><div class="heads" aria-hidden="true">' + heads + '</div>';
+    box.setAttribute('aria-label', 'Tape around the head: ' + tapeWords(m, span) + '. Head reads ' + symWord(readCell(m, m.head)) + (m.halted ? ', machine stopped.' : ', state ' + m.state + '.'));
+  }
+  function tapeWords(m, span) {
+    var out = [];
+    for (var i = m.head - span; i <= m.head + span; i++) out.push(symWord(readCell(m, i)));
+    return out.join(' ');
+  }
+
+  /* ---------- Lock 1: Be the head ---------- */
+  var R1 = { A: { '1': { w: '1', m: 'R', n: 'A' }, '_': { w: '1', m: 'N', n: 'HALT' } } };
+  function view1() {
+    var m = machine(R1, '111', 0, 'A');
+    var stepMiss = 0;
+    stage.innerHTML =
+      '<section class="card">' +
+      '<h2>Lock 1 · Be the head</h2>' +
+      '<p>This tape holds a tally: three 1s, the number 3. The machine has just two rules. <strong>You are the head.</strong> Each turn, look at what you are reading, find the matching rule, and do what it says.</p>' +
+      '<div id="t1">' + rulesTable(R1) + '</div>' +
+      '<div class="tapebox" id="tape1" role="img"></div>' +
+      '<p class="status" id="st1" aria-live="polite"></p>' +
+      '<div class="choices" id="ch1"></div>' +
+      '<div id="m1" aria-live="polite"></div>' +
+      '</section>' +
+      '<section class="card soft hidden" id="q1box"></section>';
+    var table = stage.querySelector('#t1 table');
+    var tapeBox = document.getElementById('tape1');
+    var st = document.getElementById('st1');
+    var ch = document.getElementById('ch1');
+    var msg = document.getElementById('m1');
+    var OPTIONS = [
+      { label: 'Leave the 1, move right', key: '1' },
+      { label: 'Write a 1 here, then stop', key: '_' },
+      { label: 'Erase this cell, move left', key: 'x' }
+    ];
+    function ask() {
+      drawTape(tapeBox, m);
+      markRow(table, null, 'hint');
+      markRow(table, null, 'active');
+      if (m.halted) return finish();
+      st.innerHTML = 'You are in state <span class="st">A</span>, reading ' + symHtml(readCell(m, m.head)) + '. What do you do?';
+      ch.innerHTML = '';
+      stepMiss = 0;
+      OPTIONS.forEach(function (o) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn choice'; b.textContent = o.label;
+        b.addEventListener('click', function () { choose(o, b); });
+        ch.appendChild(b);
+      });
+    }
+    function choose(o, b) {
+      var sym = readCell(m, m.head);
+      if (o.key === sym) {
+        var info = step(m);
+        markRow(table, info.state + info.sym, 'active');
+        msg.innerHTML = '<div class="msg ok">Right: the rule for reading ' + symWord(sym) + ' says ' + (sym === '1' ? 'leave it and move right.' : 'write a 1 and stop.') + '</div>';
+        drawTape(tapeBox, m, info.at);
+        ch.innerHTML = '';
+        timers.push(setTimeout(ask, 900));
+        return;
+      }
+      stepMiss++; S.lv1.misses++; save();
+      b.classList.add('wrong'); b.disabled = true;
+      if (stepMiss === 1) {
+        markRow(table, 'A' + sym, 'hint');
+        msg.innerHTML = '<div class="msg bad">Not that one. Look at the outlined rule: it is the one for reading ' + symWord(sym) + '.</div>';
+      } else {
+        ch.querySelectorAll('button').forEach(function (x, i) {
+          if (OPTIONS[i].key === sym) x.classList.add('right'); else x.disabled = true;
+        });
+        msg.innerHTML = '<div class="msg note">The rule for reading ' + symWord(sym) + ' says: ' + (sym === '1' ? 'leave the 1 and move right.' : 'write a 1 and stop.') + ' Tap the green move to carry on.</div>';
+      }
+    }
+    function finish() {
+      st.innerHTML = '<strong>Stopped.</strong> The tape now holds four 1s.';
+      ch.innerHTML = '';
+      msg.innerHTML = '<div class="msg ok">You just added 1 to 3 using nothing but read, write and move. That is all a Turing machine ever does.</div>';
+      S.lv1.done = true; save(); renderLocks();
+      bonus();
+    }
+    function bonus() {
+      var box = document.getElementById('q1box');
+      box.classList.remove('hidden');
+      var opts = ['Two rules, the same two', 'About a million rules', 'One rule for every 1 on the tape'];
+      box.innerHTML = '<h2>One more turn of the key</h2><p>Suppose the tally was a million 1s long. How many rules would this machine need to add 1 to it?</p><div class="choices" id="q1c"></div><div id="q1m" aria-live="polite"></div><div class="row hidden" id="q1n"><button type="button" class="btn primary" id="go2">Open lock 2</button></div>';
+      var c = document.getElementById('q1c'), qm = document.getElementById('q1m');
+      var misses = 0;
+      opts.forEach(function (label, i) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn choice'; b.textContent = label;
+        b.addEventListener('click', function () {
+          if (i === 0) {
+            b.classList.add('right');
+            c.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+            qm.innerHTML = '<div class="msg ok">Yes. The same two rules work for any tally, however long. A short list of rules plus an endless tape is why Turing\'s simple machine can do anything that can be computed at all.</div>';
+            S.lv1.q = misses === 0 ? 'right first try' : misses === 1 ? 'right on second try' : 'answer shown';
+            save(); renderLocks();
+            document.getElementById('q1n').classList.remove('hidden');
+          } else {
+            misses++; S.lv1.qMisses = misses;
+            b.classList.add('wrong'); b.disabled = true;
+            if (misses === 1) qm.innerHTML = '<div class="msg bad">Look at the rule table again. Would a longer tally need a new row?</div>';
+            else {
+              c.querySelectorAll('button')[0].classList.add('right');
+              qm.innerHTML = '<div class="msg note">The answer is two: "leave the 1, move right" repeats as many times as needed, and "write a 1, stop" happens once. Tap the green answer to carry on.</div>';
+            }
+          }
+        });
+        c.appendChild(b);
+      });
+      document.getElementById('q1n').addEventListener('click', function () { go(2); });
+      if (S.lv1.q) {
+        c.querySelectorAll('button').forEach(function (x, i) { x.disabled = true; if (i === 0) x.classList.add('right'); });
+        qm.innerHTML = '<div class="msg ok">Done earlier: two rules, for any tally.</div>';
+        document.getElementById('q1n').classList.remove('hidden');
+      }
+    }
+    if (S.lv1.done) { while (!m.halted) step(m); drawTape(tapeBox, m); finish(); }
+    else ask();
+  }
+
+  /* ---------- Lock 2: Predict ---------- */
+  var R2 = { A: {
+    '1': { w: '0', m: 'L', n: 'A' },
+    '0': { w: '1', m: 'N', n: 'HALT' },
+    '_': { w: '1', m: 'N', n: 'HALT' }
+  } };
+  var LV2 = [
+    { start: '1011', head: 3, name: 'Tape 1' },
+    { start: '111', head: 2, name: 'Tape 2' }
+  ];
+  function view2() {
+    var which = S.lv2.tapes[0] === null ? 0 : S.lv2.tapes[1] === null ? 1 : 0;
+    stage.innerHTML =
+      '<section class="card">' +
+      '<h2>Lock 2 · Predict, then run</h2>' +
+      '<p>Inside every computer, numbers are written in binary: only 0s and 1s. This machine adds 1 to a binary number. The head starts on the <strong>last</strong> digit.</p>' +
+      rulesTable(R2) +
+      '<p class="small">Work out what the tape will say when the machine stops. Tap a cell to change it (blank, 0, 1). The extra cell on the left starts blank, in case the number grows. Then lock it in and watch.</p>' +
+      '<div class="mtabs" id="tabs2"></div>' +
+      '<div id="p2"></div>' +
+      '</section>';
+    var tabs = document.getElementById('tabs2');
+    LV2.forEach(function (t, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'mtab' + (S.lv2.tapes[i] !== null ? ' done' : '');
+      b.textContent = t.name + (S.lv2.tapes[i] !== null ? (S.lv2.tapes[i].right ? ': right' : ': checked') : '');
+      b.setAttribute('aria-pressed', String(i === which));
+      b.disabled = i === 1 && S.lv2.tapes[0] === null;
+      b.addEventListener('click', function () { clearTimers(); which = i; tabs.querySelectorAll('.mtab').forEach(function (x, j) { x.setAttribute('aria-pressed', String(j === i)); }); panel(i); });
+      tabs.appendChild(b);
+    });
+    panel(which);
+
+    function panel(i) {
+      var t = LV2[i];
+      var p = document.getElementById('p2');
+      var cells = ['_'].concat(t.start.split(''));          // index 0 is tape position -1
+      var pred = S.lv2.tapes[i] ? S.lv2.tapes[i].pred.split('') : cells.slice();
+      var m = machine(R2, t.start, t.head, 'A');
+      p.innerHTML =
+        '<p><strong>' + t.name + '</strong> starts as <span class="sym">' + t.start + '</span>, head on the last digit.</p>' +
+        '<div class="tapebox" id="tape2" role="img"></div>' +
+        '<p class="small" style="text-align:center;margin:.3rem 0 0">Your prediction for the finished tape:</p>' +
+        '<div class="pred" id="pred2" role="group" aria-label="Your prediction"></div>' +
+        '<div class="row"><button type="button" class="btn primary" id="lock2">Lock it in and run</button></div>' +
+        '<div id="m2" aria-live="polite"></div>';
+      var tapeBox = document.getElementById('tape2');
+      drawTape(tapeBox, m);
+      var strip = document.getElementById('pred2');
+      var locked = S.lv2.tapes[i] !== null;
+      function drawPred(result) {
+        strip.innerHTML = '';
+        pred.forEach(function (s, k) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'pcell';
+          b.textContent = s === '_' ? '' : s;
+          b.setAttribute('aria-label', 'Cell ' + (k + 1) + ': ' + symWord(s));
+          if (result) b.classList.add(result[k] ? 'right' : 'wrong');
+          b.disabled = locked;
+          b.addEventListener('click', function () {
+            pred[k] = s === '_' ? '0' : s === '0' ? '1' : '_';
+            drawPred();
+          });
+          strip.appendChild(b);
+        });
+      }
+      function compare(mm) {
+        return pred.map(function (s, k) { return readCell(mm, k - 1) === s; });
+      }
+      function finalText(mm) {
+        var s = '';
+        for (var k = -1; k < t.start.length; k++) s += readCell(mm, k) === '_' ? '' : readCell(mm, k);
+        return s;
+      }
+      var lockBtn = document.getElementById('lock2');
+      var msg = document.getElementById('m2');
+      if (locked) {
+        while (!m.halted) step(m);
+        drawTape(tapeBox, m);
+        drawPred(compare(m));
+        lockBtn.textContent = 'Checked';
+        lockBtn.disabled = true;
+        msg.innerHTML = resultMsg(S.lv2.tapes[i].right, finalText(m), i);
+        return;
+      }
+      drawPred();
+      lockBtn.addEventListener('click', function () {
+        locked = true; drawPred(); lockBtn.disabled = true; lockBtn.textContent = 'Running...';
+        (function tick() {
+          var info = step(m);
+          drawTape(tapeBox, m, info ? info.at : null);
+          if (!m.halted) { timers.push(setTimeout(tick, 650)); return; }
+          var res = compare(m);
+          var right = res.every(Boolean);
+          drawPred(res);
+          S.lv2.tapes[i] = { pred: pred.join(''), right: right };
+          save(); renderLocks();
+          lockBtn.textContent = 'Checked';
+          msg.innerHTML = resultMsg(right, finalText(m), i);
+          var tab = tabs.querySelectorAll('.mtab')[i];
+          tab.classList.add('done'); tab.textContent = t.name + (right ? ': right' : ': checked');
+          if (i === 0) tabs.querySelectorAll('.mtab')[1].disabled = false;
+        })();
+      });
+    }
+    function resultMsg(right, final, i) {
+      var why = i === 0
+        ? 'Each 1 it meets becomes 0 and the head moves left (that is a carry). The first 0 becomes 1, and it stops. 1011 is eleven; 1100 is twelve.'
+        : 'Every 1 became 0, then the head reached the blank on the left and wrote a 1 there. 111 is seven; 1000 is eight. The number grew a digit.';
+      var next = i === 0
+        ? '<div class="row"><button type="button" class="btn primary" onclick="document.querySelectorAll(\'.mtab\')[1].click()">Try tape 2</button></div>'
+        : lv2Done() ? '<div class="row"><button type="button" class="btn primary" id="go3">Open lock 3</button></div>' : '';
+      setTimeout(function () { var g = document.getElementById('go3'); if (g) g.addEventListener('click', function () { go(3); }); }, 0);
+      return '<div class="msg ' + (right ? 'ok' : 'note') + '">' + (right ? 'Your prediction matches: ' : 'The machine finished with ') +
+        '<span class="sym">' + final + '</span>. ' + why + '</div>' + next;
+    }
+  }
+
+  /* ---------- Lock 3: Fix the machine ---------- */
+  var FIX = {
+    a: { label: 'write', options: ['1', '_'], right: '1', hint: 'When the head first reaches the gap between the two tallies, the gap should become a 1, joining them into one tally.' },
+    b: { label: 'move', options: ['L', 'R'], right: 'L', hint: 'At the end of the second tally the head is on a blank. It needs to step back onto the last 1.' },
+    c: { label: 'write', options: ['1', '_'], right: '_', hint: 'Filling the gap added one 1 too many, so the last 1 has to be erased.' }
+  };
+  function buildR3(p) {
+    return {
+      A: { '1': { w: '1', m: 'R', n: 'A' }, '_': { w: p.a, m: 'R', n: 'B' } },
+      B: { '1': { w: '1', m: 'R', n: 'B' }, '_': { w: '_', m: p.b, n: 'C' } },
+      C: { '1': { w: p.c, m: 'N', n: 'HALT' } }
+    };
+  }
+  function view3() {
+    var picks = Object.assign({ a: null, b: null, c: null }, S.lv3.picks);
+    stage.innerHTML =
+      '<section class="card">' +
+      '<h2>Lock 3 · Fix the adding machine</h2>' +
+      '<p>This tape holds two tallies with a gap: <span class="sym">111</span> and <span class="sym">11</span>, so 3 and 2. The machine should join them into one tally of five 1s, then stop. Three parts of its rules have smudged. Tap each smudge to choose, then run it.</p>' +
+      '<div id="t3"></div>' +
+      '<div class="tapebox" id="tape3" role="img"></div>' +
+      '<p class="status" id="st3" aria-live="polite"></p>' +
+      '<div class="row"><button type="button" class="btn primary" id="run3">Run it</button><button type="button" class="btn" id="reset3">Reset tape</button></div>' +
+      '<div id="m3" aria-live="polite"></div>' +
+      '</section>';
+    var tbox = document.getElementById('t3');
+    var tapeBox = document.getElementById('tape3');
+    var st = document.getElementById('st3');
+    var msg = document.getElementById('m3');
+    var runBtn = document.getElementById('run3');
+    var running = false;
+
+    function pickBtn(k) {
+      var f = FIX[k], v = picks[k];
+      var text = v === null ? '?' : f.label === 'write' ? (v === '_' ? 'blank' : v) : (v === 'L' ? 'left' : 'right');
+      var locked = S.lv3.fixed || S.lv3.shown;
+      return '<button type="button" class="pick' + (v !== null ? ' set' : '') + '" data-k="' + k + '" aria-label="Smudge: ' + f.label + ', now ' + text + '"' + (locked ? ' disabled' : '') + '>' + f.label + ' ' + text + '</button>';
+    }
+    function drawRules() {
+      var view = {
+        A: { '1': null, '_': null },
+        B: { '1': null, '_': null },
+        C: { '1': null }
+      };
+      tbox.innerHTML = rulesTable(view, {
+        cellHtml: function (stt, sy) {
+          if (stt === 'A' && sy === '1') return 'write <span class="sym">1</span>, move right, ' + nextHtml('A');
+          if (stt === 'A' && sy === '_') return pickBtn('a') + ', move right, ' + nextHtml('B');
+          if (stt === 'B' && sy === '1') return 'write <span class="sym">1</span>, move right, ' + nextHtml('B');
+          if (stt === 'B' && sy === '_') return 'write ' + symHtml('_') + ', ' + pickBtn('b') + ', ' + nextHtml('C');
+          return pickBtn('c') + ', ' + nextHtml('HALT');
+        }
+      });
+      tbox.querySelectorAll('.pick').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (running) return;
+          var k = b.getAttribute('data-k'), f = FIX[k];
+          var idx = picks[k] === null ? 0 : (f.options.indexOf(picks[k]) + 1) % f.options.length;
+          picks[k] = f.options[idx];
+          S.lv3.picks = picks; save();
+          drawRules(); fresh();
+        });
+      });
+    }
+    var m;
+    function fresh() {
+      m = machine(buildR3({ a: picks.a || '1', b: picks.b || 'L', c: picks.c || '_' }), '111_11', 0, 'A');
+      drawTape(tapeBox, m);
+      st.textContent = 'Head on the first 1, state A.';
+    }
+    function runIt() {
+      if (picks.a === null || picks.b === null || picks.c === null) {
+        msg.innerHTML = '<div class="msg bad">Choose all three smudges first. Each one still shows a question mark.</div>';
+        return;
+      }
+      clearTimers(); fresh(); running = true; runBtn.disabled = true; msg.innerHTML = '';
+      var table = tbox.querySelector('table');
+      var LIMIT = 40;
+      (function tick() {
+        var info = step(m);
+        if (info) markRow(table, info.state + info.sym, 'active');
+        drawTape(tapeBox, m, info ? info.at : null);
+        st.innerHTML = 'Step ' + m.steps + (m.halted ? '' : ', state <span class="st">' + m.state + '</span>');
+        if (!m.halted && m.steps < LIMIT) { timers.push(setTimeout(tick, 420)); return; }
+        running = false; runBtn.disabled = false;
+        judge(m, LIMIT);
+      })();
+    }
+    function judge(mm, limit) {
+      var o = onesInfo(mm);
+      var ok = mm.why === 'halt' && o.count === 5 && o.contiguous && o.onlyOnes;
+      if (S.lv3.shown) {
+        msg.innerHTML = '<div class="msg ok">With the right parts, it joins 3 and 2 into a tally of 5 and stops. ' + why3() + '</div>' + next3();
+        hook3(); return;
+      }
+      S.lv3.runs++;
+      if (ok) {
+        S.lv3.fixed = true; save(); renderLocks(); drawRules();
+        msg.innerHTML = '<div class="msg ok"><strong>Fixed.</strong> Five 1s in a row, and the machine stopped by itself. ' + why3() + '</div>' + next3();
+        hook3(); return;
+      }
+      var what;
+      if (!mm.halted) what = 'It was still running after ' + limit + ' steps.';
+      else if (mm.why === 'norule') what = 'It stopped because it had no rule for state ' + mm.state + ' reading ' + symWord(readCell(mm, mm.head)) + '.';
+      else what = 'It stopped, but the tape shows ' + o.count + ' one' + (o.count === 1 ? '' : 's') + (o.contiguous ? '' : ' with a gap') + ', not five in a row.';
+      var wrong = ['a', 'b', 'c'].filter(function (k) { return picks[k] !== FIX[k].right; });
+      var misses = S.lv3.runs;
+      if (misses === 1) {
+        msg.innerHTML = '<div class="msg bad">' + what + ' Something is still smudged wrong.</div><div class="msg note">Hint: ' + FIX[wrong[0]].hint + '</div>';
+      } else {
+        S.lv3.shown = true;
+        picks = { a: FIX.a.right, b: FIX.b.right, c: FIX.c.right }; S.lv3.picks = picks;
+        drawRules(); fresh();
+        msg.innerHTML = '<div class="msg bad">' + what + '</div><div class="msg note">Here are the right parts: the gap gets a <strong>1</strong>, the head moves <strong>left</strong> at the end, and the last 1 becomes <strong>blank</strong>. ' + FIX.a.hint + ' ' + FIX.b.hint + ' ' + FIX.c.hint + ' Press Run it to watch it work.</div>';
+      }
+      save(); renderLocks();
+    }
+    function why3() { return 'Joining two tallies is addition: 3 + 2 = 5. Machines like this one, with a few states and a few rules each, can do any calculation a computer can.'; }
+    function next3() { return '<div class="row"><button type="button" class="btn primary" id="go4">Open lock 4</button></div>'; }
+    function hook3() {
+      if (S.lv3.shown && !S.lv3.fixed) { S.lv3.fixed = true; save(); renderLocks(); }
+      var g = document.getElementById('go4'); if (g) g.addEventListener('click', function () { go(4); });
+    }
+    drawRules(); fresh();
+    runBtn.addEventListener('click', runIt);
+    document.getElementById('reset3').addEventListener('click', function () { clearTimers(); running = false; runBtn.disabled = false; fresh(); });
+    if (S.lv3.fixed) { msg.innerHTML = '<div class="msg ok">Opened earlier. You can run it again to watch.</div>' + next3(); hook3(); }
+  }
+
+  /* ---------- Lock 4: Will it ever stop? ---------- */
+  var LV4 = [
+    { name: 'Ping-pong', start: '', head: 0,
+      rules: { A: { '_': { w: '_', m: 'R', n: 'B' } }, B: { '_': { w: '_', m: 'L', n: 'A' } } },
+      halts: false,
+      why: 'Neither rule ever says stop. The head steps right, then left, then right, over blank cells, forever.' },
+    { name: 'Boomerang', start: '', head: 0,
+      rules: { A: { '_': { w: '1', m: 'R', n: 'B' }, '1': { w: '1', m: 'N', n: 'HALT' } }, B: { '_': { w: '_', m: 'L', n: 'A' } } },
+      halts: true,
+      why: 'It looks like Ping-pong, but its first move writes a 1. When the head comes back it reads that 1, and that rule says stop. Three steps.' },
+    { name: 'Wanderer', start: '11', head: 0,
+      rules: { A: { '1': { w: '_', m: 'R', n: 'A' }, '_': { w: '1', m: 'L', n: 'B' } }, B: { '_': { w: '_', m: 'L', n: 'B' } } },
+      halts: false,
+      why: 'It erases both 1s, writes one 1, then turns left in state B. B reading blank keeps moving left, and everything to the left is blank, so it walks forever.' }
+  ];
+  function view4() {
+    var which = 0;
+    for (var i = 0; i < LV4.length; i++) { if (!S.lv4.ran[i]) { which = i; break; } }
+    stage.innerHTML =
+      '<section class="card">' +
+      '<h2>Lock 4 · Will it ever stop?</h2>' +
+      '<p>Turing\'s 1936 paper asked a sharp question: can you always tell, just from a machine\'s rules and its tape, whether it will ever stop? Try it. For each machine, read the rules, decide, lock in your guess, then run it.</p>' +
+      '<div class="mtabs" id="tabs4"></div>' +
+      '<div id="p4"></div>' +
+      '</section>' +
+      '<section class="card soft hidden" id="whybox"></section>';
+    var tabs = document.getElementById('tabs4');
+    function drawTabs() {
+      tabs.innerHTML = '';
+      LV4.forEach(function (mc, i) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'mtab' + (S.lv4.ran[i] ? ' done' : '');
+        b.textContent = mc.name;
+        b.setAttribute('aria-pressed', String(i === which));
+        b.disabled = i > 0 && !S.lv4.ran[i - 1];
+        b.addEventListener('click', function () { clearTimers(); which = i; drawTabs(); panel(i); });
+        tabs.appendChild(b);
+      });
+    }
+    drawTabs(); panel(which);
+    if (LV4.every(function (_, i) { return S.lv4.ran[i]; })) whyBox();
+
+    function panel(i) {
+      var mc = LV4[i];
+      var p = document.getElementById('p4');
+      var m = machine(mc.rules, mc.start, mc.head, 'A');
+      var pick = S.lv4.picks[i] === undefined ? null : S.lv4.picks[i];
+      var ran = !!S.lv4.ran[i];
+      p.innerHTML =
+        '<p><strong>' + mc.name + '</strong> starts on ' + (mc.start ? 'a tape holding <span class="sym">' + mc.start + '</span>' : 'an empty tape') + ', in state <span class="st">A</span>.</p>' +
+        '<div id="t4">' + rulesTable(mc.rules) + '</div>' +
+        '<div class="tapebox" id="tape4" role="img"></div>' +
+        '<p class="status" id="st4" aria-live="polite"></p>' +
+        '<div class="row" id="g4"><button type="button" class="btn choice" data-v="1">It will stop</button><button type="button" class="btn choice" data-v="0">It will run forever</button></div>' +
+        '<div class="row"><button type="button" class="btn primary" id="run4" disabled>Lock in and run</button></div>' +
+        '<div id="m4" aria-live="polite"></div>';
+      var tapeBox = document.getElementById('tape4');
+      var st = document.getElementById('st4');
+      var table = document.querySelector('#t4 table');
+      var runBtn = document.getElementById('run4');
+      var msg = document.getElementById('m4');
+      var guessBtns = document.querySelectorAll('#g4 button');
+      drawTape(tapeBox, m);
+      function showPick() {
+        guessBtns.forEach(function (b) {
+          var v = b.getAttribute('data-v') === '1';
+          b.setAttribute('aria-pressed', String(pick === v));
+          b.style.borderColor = pick === v ? 'var(--accent)' : '';
+          b.style.background = pick === v ? 'var(--surface-2)' : '';
+          b.disabled = ran;
+        });
+        runBtn.disabled = ran || pick === null;
+      }
+      guessBtns.forEach(function (b) {
+        b.addEventListener('click', function () { pick = b.getAttribute('data-v') === '1'; showPick(); });
+      });
+      showPick();
+      var LIMIT = 30;
+      function verdict() {
+        var right = pick === mc.halts;
+        guessBtns.forEach(function (b) {
+          var v = b.getAttribute('data-v') === '1';
+          b.style.borderColor = ''; b.style.background = '';
+          if (v === mc.halts) b.classList.add('right'); else if (v === pick) b.classList.add('wrong');
+        });
+        var head = mc.halts ? 'It stopped after ' + m.steps + ' steps.' : 'Still going after ' + LIMIT + ' steps, and it always will.';
+        var last = i === LV4.length - 1;
+        msg.innerHTML = '<div class="msg ' + (right ? 'ok' : 'note') + '">' + (right ? 'Your call was right. ' : 'Not this time. ') + head + ' ' + mc.why + '</div>' +
+          (last ? '' : '<div class="row"><button type="button" class="btn primary" id="next4">Next machine</button></div>');
+        var nx = document.getElementById('next4');
+        if (nx) nx.addEventListener('click', function () { which = i + 1; drawTabs(); panel(i + 1); });
+      }
+      if (ran) {
+        while (!m.halted && m.steps < LIMIT) step(m);
+        drawTape(tapeBox, m);
+        st.innerHTML = m.halted ? '<strong>Stopped</strong> at step ' + m.steps : 'Step ' + m.steps + ' and counting';
+        verdict();
+        return;
+      }
+      runBtn.addEventListener('click', function () {
+        if (pick === null) return;
+        ran = true; S.lv4.picks[i] = pick; save(); showPick(); runBtn.textContent = 'Running...';
+        (function tick() {
+          var info = step(m);
+          if (info) markRow(table, info.state + info.sym, 'active');
+          drawTape(tapeBox, m, info ? info.at : null);
+          st.innerHTML = m.halted ? '<strong>Stopped</strong> at step ' + m.steps : 'Step ' + m.steps + ', state <span class="st">' + m.state + '</span>';
+          if (!m.halted && m.steps < LIMIT) { timers.push(setTimeout(tick, 260)); return; }
+          S.lv4.ran[i] = true; save(); renderLocks(); drawTabs();
+          runBtn.textContent = 'Done';
+          verdict();
+          if (LV4.every(function (_, j) { return S.lv4.ran[j]; })) whyBox();
+        })();
+      });
+    }
+
+    function whyBox() {
+      var box = document.getElementById('whybox');
+      box.classList.remove('hidden');
+      box.innerHTML =
+        '<h2>The last key</h2>' +
+        '<p>For these three you could work it out. But notice what running did <em>not</em> prove: a machine still going after 30 steps might stop at step 31, or at step a billion.</p>' +
+        '<p><strong>In your own words:</strong> why can\'t running a machine for a long time ever prove that it will never stop?</p>' +
+        '<label for="whyt" class="small">Your answer (this goes into your results for Rocky)</label>' +
+        '<textarea id="whyt" maxlength="600"></textarea>' +
+        '<div class="row"><button type="button" class="btn primary" id="whylock">Lock in my answer</button></div>' +
+        '<div id="whyr" aria-live="polite"></div>';
+      var ta = document.getElementById('whyt');
+      var btn = document.getElementById('whylock');
+      ta.value = S.why.text || '';
+      ta.addEventListener('input', function () { S.why.text = ta.value; save(); });
+      function reveal() {
+        ta.readOnly = true; btn.disabled = true; btn.textContent = 'Locked in';
+        document.getElementById('whyr').innerHTML =
+          '<div class="reveal"><p><strong>The course\'s answer.</strong> However long you wait, "not yet" never turns into "never". The machine could stop on the very next step. To be sure, you would need something cleverer than running it: a single machine that could read any machine\'s rules and tape and always say correctly whether it stops.</p>' +
+          '<p>In that same 1936 paper, Turing proved that no such machine can exist. Today this is called the <strong>halting problem</strong>. It is a cousin of Gödel\'s discovery: some questions no fixed set of rules can always settle.</p></div>' +
+          '<div class="row"><button type="button" class="btn primary" id="go5">See my results</button></div>';
+        document.getElementById('go5').addEventListener('click', function () { go(5); });
+      }
+      btn.addEventListener('click', function () {
+        if (ta.value.trim().length < 8) { document.getElementById('whyr').innerHTML = '<div class="msg bad">Write a sentence of your own first. Any honest guess is fine.</div>'; return; }
+        S.why.text = ta.value.trim(); S.why.locked = true; save(); renderLocks(); reveal();
+      });
+      if (S.why.locked) reveal();
+    }
+  }
+
+  /* ---------- Results and copy box ---------- */
+  function resultsText() {
+    var L = [];
+    L.push('Turing\'s Workshop (A Short History of Mathematics, M10 extra)');
+    L.push('Lock 1, be the head: ' + (S.lv1.done ? 'done, ' + S.lv1.misses + ' wrong move' + (S.lv1.misses === 1 ? '' : 's') : 'NOT DONE') +
+      (S.lv1.q ? '; rules needed for a million-long tally: ' + S.lv1.q : ''));
+    var t2 = S.lv2.tapes.map(function (t, i) { return t === null ? 'tape ' + (i + 1) + ' NOT DONE' : 'tape ' + (i + 1) + ' ' + (t.right ? 'predicted right' : 'predicted ' + t.pred.replace(/_/g, '') + ', wrong'); });
+    L.push('Lock 2, binary predictions: ' + t2.join('; '));
+    L.push('Lock 3, fix the adding machine: ' + (S.lv3.fixed ? (S.lv3.shown ? 'answer shown after 2 failed runs' : 'fixed on run ' + S.lv3.runs) : 'NOT DONE'));
+    var t4 = LV4.map(function (mc, i) {
+      if (!S.lv4.ran[i]) return mc.name + ' NOT DONE';
+      var p = S.lv4.picks[i];
+      return mc.name + ' guessed ' + (p ? 'stops' : 'forever') + ' (' + (p === mc.halts ? 'right' : 'wrong') + ')';
+    });
+    L.push('Lock 4, will it stop: ' + t4.join('; '));
+    L.push('In my own words: ' + (S.why.locked ? '"' + S.why.text + '"' : 'NOT DONE'));
+    var missing = [];
+    if (!isDone(1)) missing.push('lock 1');
+    if (!lv2Done()) missing.push('lock 2');
+    if (!lv3Done()) missing.push('lock 3');
+    if (!lv4Done()) missing.push('lock 4');
+    L.push(missing.length ? 'Still to do: ' + missing.join(', ') : 'All four locks open.');
+    return L.join('\n');
+  }
+  function view5() {
+    var text = resultsText();
+    var all = isDone(1) && lv2Done() && lv3Done() && lv4Done();
+    var right4 = LV4.filter(function (mc, i) { return S.lv4.ran[i] && S.lv4.picks[i] === mc.halts; }).length;
+    var right2 = S.lv2.tapes.filter(function (t) { return t && t.right; }).length;
+    stage.innerHTML =
+      '<section class="card">' +
+      '<h2>' + (all ? 'All four locks open' : 'Your results so far') + '</h2>' +
+      '<ul class="done-list">' +
+      '<li>You were the head and added 1 to a tally.</li>' +
+      '<li>You predicted ' + right2 + ' of 2 binary tapes exactly.</li>' +
+      '<li>' + (S.lv3.shown ? 'You saw the fix for a three-state machine that adds, then watched it work.' : 'You fixed a three-state machine that adds.') + '</li>' +
+      '<li>You called ' + right4 + ' of 3 machines right on whether they stop.</li>' +
+      '</ul>' +
+      '<p style="margin-top:.8rem">Copy this and paste it into the chat for Rocky.</p>' +
+      '<div class="copybox" id="copytext">' + esc(text) + '</div>' +
+      '<div class="row"><button type="button" class="btn primary" id="copybtn">Copy my answers for Rocky</button></div>' +
+      '<div id="copymsg" aria-live="polite"></div>' +
+      '<div class="row"><button type="button" class="btn" id="restart">Start the workshop over</button></div>' +
+      '</section>';
+    document.getElementById('copybtn').addEventListener('click', function () { copyThenSave(text); });
+    document.getElementById('restart').addEventListener('click', function () {
+      if (!confirm('Start over? Your answers on this device will be cleared.')) return;
+      try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+      location.reload();
+    });
+  }
+  function copyThenSave(text) {
+    var out = document.getElementById('copymsg');
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+    function done(ok) {
+      if (ok) out.innerHTML = '<div class="msg ok">Copied! Paste it into the chat for Rocky.</div>';
+      else {
+        out.innerHTML = '<div class="msg bad">Copying didn\'t work here. The text is selected above: copy it by hand.</div>';
+        var box = document.getElementById('copytext');
+        var range = document.createRange(); range.selectNodeContents(box);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      }
+      save();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallback()); });
+    } else done(fallback());
+  }
+
+  var VIEWS = { 1: view1, 2: view2, 3: view3, 4: view4, 5: view5 };
+  var start = S.at;
+  if (start === 5 ? !isDone(4) : !isOpen(start)) start = 1;
+  S.at = start;
+  renderLocks();
+  VIEWS[start]();
+})();
+</script>
+</body>
+</html>
