@@ -52,6 +52,19 @@
      background:var(--card);color:var(--brown);cursor:pointer;box-shadow:2px 3px 0 rgba(58,36,18,.15)}
   .answercard button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
   .answercard .note{display:block;font-size:15px;color:var(--soft);margin:6px 0 0;font-style:italic}
+  .answercard .mine{display:block;font-size:16px;color:var(--soft);margin:0 0 10px;font-style:italic}
+  .answercard .mine input,.copybox textarea{display:block;width:100%;margin-top:4px;font:inherit;font-style:normal;font-size:17px;padding:7px 10px;color:var(--ink);
+     background:#fffaf0;border:1px solid var(--line);border-bottom:2px solid var(--brown);border-radius:3px}
+  .answercard .mine input{max-width:28em}
+  .answercard .mine input[readonly]{background:transparent}
+  .answercard .mine input:focus-visible,.copybox textarea:focus-visible,.copybox button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+  .copybox{background:var(--card);border:2px dashed var(--brown);padding:4px 18px 16px;margin:30px 0;max-width:62ch;box-shadow:3px 5px 0 rgba(58,36,18,.1)}
+  .copybox h2{margin-top:14px}
+  .copybox p::before{content:none}
+  .copybox textarea{min-height:10em;font-size:15px;line-height:1.5;resize:vertical}
+  .copybox button{font:inherit;font-family:"IM Fell English",Georgia,serif;font-size:17px;padding:8px 14px;margin-top:10px;border-radius:4px;border:1px solid var(--brown);
+     background:var(--paper);color:var(--brown);cursor:pointer;box-shadow:2px 3px 0 rgba(58,36,18,.15)}
+  .copybox .status{font-style:italic;color:var(--soft);font-size:16px;min-height:1.5em;margin:8px 0 0}
   .verdict{margin:26px 0 10px}
   .stamp{display:inline-block;padding:9px 16px;border:3px double var(--stampink);color:var(--stampink);border-radius:4px;
          font-family:"IM Fell English",Georgia,serif;font-size:19px;transform:rotate(-2.5deg);letter-spacing:.02em;opacity:.9}
@@ -119,12 +132,46 @@
 <script>
 (function(){
   var cards=document.querySelectorAll('.answercard.locked');
-  cards.forEach(function(c){
+  var items=[];
+  cards.forEach(function(c,i){
+    var q=c.previousElementSibling, item={q:(q?q.textContent.trim():'Question '+(i+1)),opened:false};
+    var lab=document.createElement('label'); lab.className='mine'; lab.textContent='Your answer';
+    var inp=document.createElement('input'); inp.type='text'; inp.autocomplete='off'; lab.appendChild(inp); item.inp=inp;
     var b=document.createElement('button'); b.type='button'; b.textContent='Show the answer';
-    var n=document.createElement('span'); n.className='note'; n.textContent='Decide your answer first. Then look.';
-    b.addEventListener('click',function(){ c.classList.remove('locked'); b.remove(); n.remove(); c.querySelector('p').setAttribute('tabindex','-1'); c.querySelector('p').focus(); });
-    c.appendChild(b); c.appendChild(n);
+    var n=document.createElement('span'); n.className='note'; n.textContent='Type your answer first. Then look.';
+    b.addEventListener('click',function(){ item.opened=true; inp.readOnly=true; c.classList.remove('locked'); b.remove(); n.remove(); c.querySelector('p').setAttribute('tabindex','-1'); c.querySelector('p').focus(); update(); });
+    inp.addEventListener('input',function(){ update(); });
+    c.appendChild(lab); c.appendChild(b); c.appendChild(n); items.push(item);
   });
+  if(!items.length) return;
+  var box=document.createElement('section'); box.className='copybox';
+  box.innerHTML='<h2><span>Copy my answers for Rocky</span></h2><p>When you have tried every card, copy this and paste it in the chat for the sergeant.</p>';
+  var ta=document.createElement('textarea'); ta.readOnly=true; ta.setAttribute('aria-label','Your answers, ready to copy');
+  var btn=document.createElement('button'); btn.type='button'; btn.textContent='Copy my answers for Rocky';
+  var st=document.createElement('p'); st.className='status'; st.setAttribute('aria-live','polite');
+  box.appendChild(ta); box.appendChild(btn); box.appendChild(st);
+  var hr=document.querySelector('.page > hr'); hr.parentNode.insertBefore(box,hr);
+  function text(){
+    var lines=["Faraday's Basement Lab, "+document.querySelector('h1').textContent.trim()+": my answers"], done=0, missing=[];
+    items.forEach(function(it,i){
+      var v=it.inp.value.trim(); if(v){done++;}else{missing.push(i+1);}
+      lines.push((i+1)+'. '+it.q);
+      lines.push('   My answer: '+(v||'(not answered yet)')+(it.opened?' (then I opened the card)':' (card not opened yet)'));
+    });
+    lines.push('Answered: '+done+' of '+items.length+'.'+(missing.length?' Still missing: '+missing.join(', ')+'.':''));
+    return lines.join('\n');
+  }
+  function update(){ ta.value=text(); st.textContent=''; }
+  function report(ok){
+    if(ok){ st.textContent='Copied! Paste it in the chat for the sergeant.'; }
+    else { st.textContent="Copying didn't work here. The text above is selected: press Ctrl+C (or long-press and choose Copy), then paste it in the chat."; ta.focus(); ta.select(); }
+  }
+  btn.addEventListener('click',function(){
+    var t=text(); ta.value=t;
+    function fallback(){ var ok=false; ta.focus(); ta.select(); try{ ok=document.execCommand('copy'); }catch(e){ ok=false; } report(ok); }
+    if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).then(function(){ report(true); },fallback); } else { fallback(); }
+  });
+  update();
 })();
 </script>
 </body>
