@@ -141,13 +141,14 @@ p { margin: 0 0 .8rem; }
 .choice { text-align: left; font-weight: 600; }
 .choice.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
 .choice.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; padding: 3px; border: 1.5px dashed var(--amber); border-radius: 8px; background: var(--amber-bg); }
+.seg.chosen { border-style: solid; border-color: var(--accent); background: transparent; }
 .pick {
-  font: inherit; font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 700; font-size: .85rem;
-  border: 1.5px dashed var(--amber); background: var(--amber-bg); color: var(--fg); border-radius: 6px;
-  padding: .3rem .45rem; min-height: 36px; min-width: 64px; cursor: pointer;
+  font: inherit; font-weight: 700; font-size: .85rem;
+  border: 1.5px solid var(--border); background: var(--surface); color: var(--fg); border-radius: 6px;
+  padding: .3rem .55rem; min-height: 40px; cursor: pointer;
 }
-.pick.set { border-style: solid; }
-.pick:disabled { cursor: default; }
+.pick.set { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 
 .msg { border-radius: 8px; padding: .6rem .8rem; margin: .6rem 0 0; font-size: .93rem; }
 .msg.ok { background: var(--ok-bg); color: var(--ok); }
@@ -640,7 +641,7 @@ textarea {
     stage.innerHTML =
       '<section class="card">' +
       '<h2>Lock 3 · Fix the adding machine</h2>' +
-      '<p>This tape holds two tallies with a gap: <span class="sym">111</span> and <span class="sym">11</span>, so 3 and 2. The machine should join them into one tally of five 1s, then stop. Three parts of its rules have smudged. Tap each smudge to choose, then run it.</p>' +
+      '<p>This tape holds two tallies with a gap: <span class="sym">111</span> and <span class="sym">11</span>, so 3 and 2. The machine should join them into one tally of five 1s, then stop. Three parts of its rules have smudged. Each smudged part is a gold box with two choices: tap one choice in each box, then run it. You can change your choices and run again as often as you like.</p>' +
       '<div id="t3"></div>' +
       '<div class="tapebox" id="tape3" role="img"></div>' +
       '<p class="status" id="st3" aria-live="polite"></p>' +
@@ -655,10 +656,13 @@ textarea {
     var running = false;
 
     function pickBtn(k) {
-      var f = FIX[k], v = picks[k];
-      var text = v === null ? '?' : f.label === 'write' ? (v === '_' ? 'blank' : v) : (v === 'L' ? 'left' : 'right');
-      var locked = S.lv3.fixed || S.lv3.shown;
-      return '<button type="button" class="pick' + (v !== null ? ' set' : '') + '" data-k="' + k + '" aria-label="Smudge: ' + f.label + ', now ' + text + '"' + (locked ? ' disabled' : '') + '>' + f.label + ' ' + text + '</button>';
+      var f = FIX[k];
+      var h = '<span class="seg' + (picks[k] !== null ? ' chosen' : '') + '" role="group" aria-label="Smudged part: choose what to ' + f.label + '">';
+      f.options.forEach(function (v) {
+        var text = f.label === 'write' ? 'write ' + (v === '_' ? 'blank' : v) : (v === 'L' ? 'move left' : 'move right');
+        h += '<button type="button" class="pick' + (picks[k] === v ? ' set' : '') + '" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + (picks[k] === v) + '">' + text + '</button>';
+      });
+      return h + '</span>';
     }
     function drawRules() {
       var view = {
@@ -678,9 +682,7 @@ textarea {
       tbox.querySelectorAll('.pick').forEach(function (b) {
         b.addEventListener('click', function () {
           if (running) return;
-          var k = b.getAttribute('data-k'), f = FIX[k];
-          var idx = picks[k] === null ? 0 : (f.options.indexOf(picks[k]) + 1) % f.options.length;
-          picks[k] = f.options[idx];
+          picks[b.getAttribute('data-k')] = b.getAttribute('data-v');
           S.lv3.picks = picks; save();
           drawRules(); fresh();
         });
@@ -694,7 +696,7 @@ textarea {
     }
     function runIt() {
       if (picks.a === null || picks.b === null || picks.c === null) {
-        msg.innerHTML = '<div class="msg bad">Choose all three smudges first. Each one still shows a question mark.</div>';
+        msg.innerHTML = '<div class="msg bad">Pick one choice in every gold box first. A box with a dashed gold border still needs a choice.</div>';
         return;
       }
       clearTimers(); fresh(); running = true; runBtn.disabled = true; msg.innerHTML = '';
@@ -713,9 +715,15 @@ textarea {
     function judge(mm, limit) {
       var o = onesInfo(mm);
       var ok = mm.why === 'halt' && o.count === 5 && o.contiguous && o.onlyOnes;
-      if (S.lv3.shown) {
-        msg.innerHTML = '<div class="msg ok">With the right parts, it joins 3 and 2 into a tally of 5 and stops. ' + why3() + '</div>' + next3();
-        hook3(); return;
+      if (S.lv3.shown || S.lv3.fixed) {
+        if (ok) {
+          msg.innerHTML = '<div class="msg ok">With the right parts, it joins 3 and 2 into a tally of 5 and stops. ' + why3() + '</div>' + next3();
+          hook3();
+        } else {
+          msg.innerHTML = '<div class="msg bad">' + failText(mm, o, limit) + '</div><div class="msg note">The parts that work: the gap gets a 1, the head moves left at the end, and the last 1 becomes blank.</div>' + (S.lv3.fixed ? next3() : '');
+          var g4 = document.getElementById('go4'); if (g4) g4.addEventListener('click', function () { go(4); });
+        }
+        return;
       }
       S.lv3.runs++;
       if (ok) {
@@ -723,10 +731,7 @@ textarea {
         msg.innerHTML = '<div class="msg ok"><strong>Fixed.</strong> Five 1s in a row, and the machine stopped by itself. ' + why3() + '</div>' + next3();
         hook3(); return;
       }
-      var what;
-      if (!mm.halted) what = 'It was still running after ' + limit + ' steps.';
-      else if (mm.why === 'norule') what = 'It stopped because it had no rule for state ' + mm.state + ' reading ' + symWord(readCell(mm, mm.head)) + '.';
-      else what = 'It stopped, but the tape shows ' + o.count + ' one' + (o.count === 1 ? '' : 's') + (o.contiguous ? '' : ' with a gap') + ', not five in a row.';
+      var what = failText(mm, o, limit);
       var wrong = ['a', 'b', 'c'].filter(function (k) { return picks[k] !== FIX[k].right; });
       var misses = S.lv3.runs;
       if (misses === 1) {
@@ -735,9 +740,14 @@ textarea {
         S.lv3.shown = true;
         picks = { a: FIX.a.right, b: FIX.b.right, c: FIX.c.right }; S.lv3.picks = picks;
         drawRules(); fresh();
-        msg.innerHTML = '<div class="msg bad">' + what + '</div><div class="msg note">Here are the right parts: the gap gets a <strong>1</strong>, the head moves <strong>left</strong> at the end, and the last 1 becomes <strong>blank</strong>. ' + FIX.a.hint + ' ' + FIX.b.hint + ' ' + FIX.c.hint + ' Press Run it to watch it work.</div>';
+        msg.innerHTML = '<div class="msg bad">' + what + '</div><div class="msg note">Here are the right parts: the gap gets a <strong>1</strong>, the head moves <strong>left</strong> at the end, and the last 1 becomes <strong>blank</strong>. ' + FIX.a.hint + ' ' + FIX.b.hint + ' ' + FIX.c.hint + ' They are picked for you now. Press Run it to watch it work; you can still change them and try others.</div>';
       }
       save(); renderLocks();
+    }
+    function failText(mm, o, limit) {
+      if (!mm.halted) return 'It was still running after ' + limit + ' steps.';
+      if (mm.why === 'norule') return 'It stopped because it had no rule for state ' + mm.state + ' reading ' + symWord(readCell(mm, mm.head)) + '.';
+      return 'It stopped, but the tape shows ' + o.count + ' one' + (o.count === 1 ? '' : 's') + (o.contiguous ? '' : ' with a gap') + ', not five in a row.';
     }
     function why3() { return 'Joining two tallies is addition: 3 + 2 = 5. Machines like this one, with a few states and a few rules each, can do any calculation a computer can.'; }
     function next3() { return '<div class="row"><button type="button" class="btn primary" id="go4">Open lock 4</button></div>'; }
