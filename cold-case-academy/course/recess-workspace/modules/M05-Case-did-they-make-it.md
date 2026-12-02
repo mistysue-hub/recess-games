@@ -42,7 +42,7 @@ Don't react to the vote.
 **Game:** https://mistysue-hub.github.io/recess-games/cold-case-academy/marshals-file/
 Backup if it won't load: https://raw.githack.com/mistysue-hub/recess-games/main/cold-case-academy/marshals-file/index.html. Stuck? One nudge: “Could anyone check that clue, or do we just have someone's word?” or “Have you found any clue that points the other way?” Still stuck, try: For each clue, ask whether anyone could check it, or whether it's only a claim. Never name a suspect or verdict.
 
-**Notes** (Rocky only; never on screen): resources/M05CaseNotes.md.
+**Notes** (Rocky only; never on screen): backstage/M05CaseNotes.md.
 
 **Case file:** resources/M05Case.md, only if asked after done.
 

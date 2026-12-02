@@ -42,7 +42,7 @@ Don't react to the vote.
 **Game:** https://mistysue-hub.github.io/recess-games/cold-case-academy/frame-by-frame/
 Backup if it won't load: https://raw.githack.com/mistysue-hub/recess-games/main/cold-case-academy/frame-by-frame/index.html. Stuck? One nudge: “Could anyone check that clue?” or “Does knowing who took it tell you where it is?” Still stuck, try: Pick one claim and ask what proof would back it up. Which proof is missing? Never name a suspect or verdict.
 
-**Notes** (Rocky only; never on screen): resources/M07CaseNotes.md.
+**Notes** (Rocky only; never on screen): backstage/M07CaseNotes.md.
 
 **Case file:** resources/M07Case.md, only if asked after done.
 

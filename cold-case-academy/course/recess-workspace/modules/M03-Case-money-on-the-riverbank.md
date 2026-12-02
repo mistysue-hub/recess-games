@@ -42,7 +42,7 @@ Don't react to the vote.
 **Game:** https://mistysue-hub.github.io/recess-games/cold-case-academy/tena-bar-riddle/
 Backup if it won't load: https://raw.githack.com/mistysue-hub/recess-games/main/cold-case-academy/tena-bar-riddle/index.html. Stuck? One nudge: “Have you found any clue that points the other way?” Still stuck, try: Check the map: where does the river flow, and where did the money turn up? Never name a suspect or verdict.
 
-**Notes** (Rocky only; never on screen): resources/M03CaseNotes.md.
+**Notes** (Rocky only; never on screen): backstage/M03CaseNotes.md.
 
 **Case file:** resources/M03Case.md, only if asked after done.
 

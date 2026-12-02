@@ -42,7 +42,7 @@ Don't react to the vote.
 **Game:** https://mistysue-hub.github.io/recess-games/cold-case-academy/count-at-dawn/
 Backup if it won't load: https://raw.githack.com/mistysue-hub/recess-games/main/cold-case-academy/count-at-dawn/index.html. Stuck? One nudge: “What would they need to do before they could reach the roof?” or “When did the lights go out, and when was the head found?” Still stuck, try: Put the steps in order: what had to happen before the roof? Never name a suspect or verdict.
 
-**Notes** (Rocky only; never on screen): resources/M04CaseNotes.md.
+**Notes** (Rocky only; never on screen): backstage/M04CaseNotes.md.
 
 **Case file:** resources/M04Case.md, only if asked after done.
 

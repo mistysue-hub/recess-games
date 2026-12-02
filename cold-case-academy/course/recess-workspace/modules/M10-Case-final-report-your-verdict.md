@@ -42,7 +42,7 @@ Don't react to the vote.
 **Report builder:** https://mistysue-hub.github.io/recess-games/cold-case-academy/final-report/
 Backup if it won't load: https://raw.githack.com/mistysue-hub/recess-games/main/cold-case-academy/final-report/index.html. Stuck? One nudge: “Could someone check that?” or “Does that card make your theory more likely, or less?” Still stuck, try: Pick the case where your evidence is strongest, then find one fact that cuts against your theory. Never name a suspect or verdict.
 
-**Notes** (Rocky only; never on screen): resources/M10CaseNotes.md.
+**Notes** (Rocky only; never on screen): backstage/M10CaseNotes.md.
 
 **Briefing:** resources/M10Case.md, only if asked after done.
 

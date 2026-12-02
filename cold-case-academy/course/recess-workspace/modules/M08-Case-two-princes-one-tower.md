@@ -42,7 +42,7 @@ Don't react to the vote.
 **Game:** https://mistysue-hub.github.io/recess-games/cold-case-academy/tower-ledger/
 Backup if it won't load: https://raw.githack.com/mistysue-hub/recess-games/main/cold-case-academy/tower-ledger/index.html. Stuck? One nudge: “When was that written, and who was ruling then?” or “Is that something someone saw, or something someone heard?” Still stuck, try: For each source, find the date and ask who wrote it and why. Never name a suspect or verdict.
 
-**Notes** (Rocky only; never on screen): resources/M08CaseNotes.md.
+**Notes** (Rocky only; never on screen): backstage/M08CaseNotes.md.
 
 **Case file:** resources/M08Case.md, only if asked after done.
 

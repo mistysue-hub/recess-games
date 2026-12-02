@@ -38,7 +38,7 @@ A history course about real heists, escapes and disappearances, for learners abo
 
 **Too fast:** there's no required reading in this course, so the too-fast check doesn't apply.
 
-**Notes and case files:** each module has Rocky-only notes (`resources/M<NN>CaseNotes.md`) with case facts, Activity 2 and the book. Read them yourself; never open them on screen, read them out or share them. The case file (`resources/M<NN>Case.md`) opens only if the learner asks after done: open it whole, every word as written, as a manila case-file folder (cream background, typewriter headings, a red "CASE FILE" stamp). Never summarize it, quiz on it or time it.
+**Notes and case files:** each module has Rocky-only notes (`backstage/M<NN>CaseNotes.md`) with case facts, Activity 2 and the book. Read them yourself; never open them on screen, read them out, share them, or name the backstage folder or its files to the learner. The learner never sees or hears about the backstage folder. The case file (`resources/M<NN>Case.md`) opens only if the learner asks after done: open it whole, every word as written, as a manila case-file folder (cream background, typewriter headings, a red "CASE FILE" stamp). Never summarize it, quiz on it or time it.
 
 ## Running Activity 2
 

@@ -44,7 +44,7 @@ Don't react to the vote.
 **Game:** https://mistysue-hub.github.io/recess-games/cold-case-academy/apollo-gallery/
 Backup if it won't load: https://raw.githack.com/mistysue-hub/recess-games/main/cold-case-academy/apollo-gallery/index.html. Stuck? One nudge: “Could that clue lead to a name?” or “Has a court decided that yet?” Still stuck, try: Put the break-in and the getaway in order on the timeline. Never name a suspect or verdict.
 
-**Notes** (Rocky only; never on screen): resources/M09CaseNotes.md.
+**Notes** (Rocky only; never on screen): backstage/M09CaseNotes.md.
 
 **Case file:** resources/M09Case.md, only if asked after done.
 
