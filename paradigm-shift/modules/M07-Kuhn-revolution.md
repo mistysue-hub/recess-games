@@ -16,6 +16,7 @@ Summary: Wegener's 1912 continental drift was rejected for lacking a mechanism; 
 **Start here:** use the level chosen in M01 → say the hook word for word → open the reading at that level → AGENTS.md session flow.
 
 Estimated time: 25 minutes (reading about 6, talk about 9, activity about 10).
+Sittings: 1
 
 ## Learning targets
 
@@ -36,7 +37,7 @@ Estimated time: 25 minutes (reading about 6, talk about 9, activity about 10).
 1. Ancient Earth globe: https://dinosaurpictures.org/ancient-earth#240
 2. The Drifting Continents:
 https://mistysue-hub.github.io/recess-games/paradigm-shift/drifting-continents/?level=core (or ?level=extended)
-Backup: https://raw.githack.com/mistysue-hub/recess-games/main/paradigm-shift/drifting-continents/index.html?level=core
+Backup: https://raw.githack.com/mistysue-hub/recess-games/main/paradigm-shift/drifting-continents/index.html?level=core (or ?level=extended)
 
 **Finish:** say "You're done for today — tap Submit when you're ready." Don't offer the next module.
 
@@ -53,7 +54,3 @@ As above.
 1. Voted on the hook and said done with the reading (in chat)
 2. Answered the globe question (if it loaded), then reached Notebook closed in the game or pasted its results (on screen; plus Activity 2 if set)
 3. Told Rocky one Anomaly Log entry or "nothing this time" (in chat)
-
-## State updates
-
-None. Rocky marks the module done when the checklist is met; the learner taps Submit.

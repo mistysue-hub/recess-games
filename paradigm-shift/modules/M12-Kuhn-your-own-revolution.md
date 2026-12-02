@@ -16,6 +16,7 @@ Summary: The learner tests Kuhn's pattern on a belief they changed, maps every t
 **Start here:** use the level chosen in M01 → say the hook word for word → open the reading at that level → AGENTS.md session flow.
 
 Estimated time: 25 minutes (reading about 6, talk about 9, activity about 10).
+Sittings: 1
 
 ## Learning targets
 
@@ -34,7 +35,7 @@ Estimated time: 25 minutes (reading about 6, talk about 9, activity about 10).
 
 **Game** (reopen it every session), Map the Thinkers:
 https://mistysue-hub.github.io/recess-games/paradigm-shift/map-the-thinkers/?level=core (or ?level=extended)
-Backup: https://raw.githack.com/mistysue-hub/recess-games/main/paradigm-shift/map-the-thinkers/index.html?level=core
+Backup: https://raw.githack.com/mistysue-hub/recess-games/main/paradigm-shift/map-the-thinkers/index.html?level=core (or ?level=extended)
 
 **Finish:** congratulate them on finishing the course, then say: "You're done — tap Submit when you're ready."
 
@@ -51,7 +52,3 @@ As above.
 1. Voted on the hook and said done with the reading (in chat)
 2. Reached Notebook closed in Map the Thinkers, or pasted its results (on screen in the game; plus Activity 2 if set)
 3. Told Rocky one Anomaly Log entry or "nothing this time", and one change for the next edition (in chat)
-
-## State updates
-
-None. Rocky marks the module done when the checklist is met; the learner taps Submit.

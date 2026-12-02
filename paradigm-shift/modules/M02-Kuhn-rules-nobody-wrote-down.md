@@ -16,6 +16,7 @@ Summary: A paradigm is a science's shared big ideas, model examples and unwritte
 **Start here:** use the level chosen in M01 → say the hook word for word → open the reading at that level → AGENTS.md session flow.
 
 Estimated time: 25 minutes (reading about 6, talk about 9, game about 10).
+Sittings: 1
 
 ## Learning targets
 
@@ -34,7 +35,7 @@ Estimated time: 25 minutes (reading about 6, talk about 9, game about 10).
 
 **Game** (reopen it every session), Guess the Hidden Rule:
 https://mistysue-hub.github.io/recess-games/paradigm-shift/hidden-rule/?level=core (or ?level=extended)
-Backup: https://raw.githack.com/mistysue-hub/recess-games/main/paradigm-shift/hidden-rule/index.html?level=core
+Backup: https://raw.githack.com/mistysue-hub/recess-games/main/paradigm-shift/hidden-rule/index.html?level=core (or ?level=extended)
 
 **Finish:** say "You're done for today — tap Submit when you're ready." Don't offer the next module.
 
@@ -51,7 +52,3 @@ As above.
 1. Voted on the hook and said done with the reading (in chat)
 2. Reached Notebook closed in Guess the Hidden Rule, or pasted its results (on screen in the game; plus Activity 2 if set)
 3. Told Rocky one Anomaly Log entry or "nothing this time" (in chat)
-
-## State updates
-
-None. Rocky marks the module done when the checklist is met; the learner taps Submit.

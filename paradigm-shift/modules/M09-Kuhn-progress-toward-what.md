@@ -16,6 +16,7 @@ Summary: Why your teacher still draws Bohr's 1913 atom, when Schrödinger's 1926
 **Start here:** use the level chosen in M01 → say the hook word for word → open the reading at that level → AGENTS.md session flow.
 
 Estimated time: 25 minutes (reading about 6, talk about 9, activity about 10).
+Sittings: 1
 
 ## Learning targets
 
@@ -50,7 +51,3 @@ As above.
 1. Voted on the hook and said done with the reading (in chat)
 2. Answered the PhET questions (in chat), or reached Notebook closed in the backup game (on screen; plus Activity 2 if set)
 3. Told Rocky one Anomaly Log entry or "nothing this time" (in chat)
-
-## State updates
-
-None. Rocky marks the module done when the checklist is met; the learner taps Submit.
