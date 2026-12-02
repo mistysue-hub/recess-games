@@ -106,6 +106,8 @@ p { margin: 0 0 .8rem; }
   transition: background .2s, color .2s;
 }
 .cell + .cell { border-left: none; }
+.tape.tight .cell, .heads.tight .hslot { width: 30px; }
+.legend { font-size: .85rem; color: var(--muted); text-align: center; margin: .1rem 0 .4rem; }
 .cell.head { background: var(--amber-bg); border-color: var(--amber); box-shadow: inset 0 0 0 1.5px var(--amber); }
 .cell.flash { color: var(--amber); }
 .cell.edge { opacity: .45; }
@@ -306,23 +308,36 @@ textarea {
     tableEl.querySelectorAll('tr').forEach(function (tr) { tr.classList.remove(cls); });
     if (id) { var tr = tableEl.querySelector('tr[data-r="' + id + '"]'); if (tr) tr.classList.add(cls); }
   }
+  // Show every written cell plus the head, padded to at least 9 cells; up to 11 cells fit a phone.
+  function tapeWindow(m) {
+    var keys = Object.keys(m.tape).map(Number).concat([m.head]);
+    var lo = Math.min.apply(null, keys) - 1, hi = Math.max.apply(null, keys) + 1, side = 0;
+    while (hi - lo + 1 < 9) { if (side++ % 2) lo--; else hi++; }
+    if (hi - lo + 1 > 11) { lo = m.head - 5; hi = m.head + 5; }
+    return { lo: lo, hi: hi };
+  }
   function drawTape(box, m, flashAt) {
-    var span = 4, cells = '', heads = '';
-    for (var i = m.head - span; i <= m.head + span; i++) {
+    var w = tapeWindow(m), cells = '', heads = '';
+    var tight = w.hi - w.lo + 1 > 9 ? ' tight' : '';
+    for (var i = w.lo; i <= w.hi; i++) {
       var s = readCell(m, i);
-      var cls = 'cell' + (i === m.head ? ' head' : '') + (i === flashAt ? ' flash' : '') + (Math.abs(i - m.head) === span ? ' edge' : '');
+      var cls = 'cell' + (i === m.head ? ' head' : '') + (i === flashAt ? ' flash' : '') + (i === w.lo || i === w.hi ? ' edge' : '');
       cells += '<div class="' + cls + '">' + (s === '_' ? '' : s) + '</div>';
       heads += '<div class="hslot">' + (i === m.head
         ? '<svg viewBox="0 0 14 9" aria-hidden="true"><polygon points="0,9 7,0 14,9" fill="currentColor" style="color:var(--amber)"/></svg><span class="hlabel">' + (m.halted ? 'stop' : m.state) + '</span>'
         : '') + '</div>';
     }
-    box.innerHTML = '<div class="tape" aria-hidden="true">' + cells + '</div><div class="heads" aria-hidden="true">' + heads + '</div>';
-    box.setAttribute('aria-label', 'Tape around the head: ' + tapeWords(m, span) + '. Head reads ' + symWord(readCell(m, m.head)) + (m.halted ? ', machine stopped.' : ', state ' + m.state + '.'));
+    box.innerHTML = '<div class="tape' + tight + '" aria-hidden="true">' + cells + '</div><div class="heads' + tight + '" aria-hidden="true">' + heads + '</div>';
+    box.setAttribute('aria-label', 'Tape: ' + tapeWords(m, w) + '. Head reads ' + symWord(readCell(m, m.head)) + (m.halted ? ', machine stopped.' : ', state ' + m.state + '.'));
   }
-  function tapeWords(m, span) {
+  function tapeWords(m, w) {
     var out = [];
-    for (var i = m.head - span; i <= m.head + span; i++) out.push(symWord(readCell(m, i)));
+    for (var i = w.lo; i <= w.hi; i++) out.push(symWord(readCell(m, i)));
     return out.join(' ');
+  }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
   }
 
   /* ---------- How it works (opens first) ---------- */
@@ -346,6 +361,7 @@ textarea {
       '<p>This machine has one state, <span class="st">A</span>, and two rules. Before each step, find the outlined row: it is the one that matches. Then tap <strong>Next step</strong> to see the machine do it.</p>' +
       '<div id="t0">' + rulesTable(R0) + '</div>' +
       '<div class="tapebox" id="tape0" role="img"></div>' +
+      '<p class="legend">The strip of boxes is the <strong>tape</strong>. The gold box is the <strong>head</strong>. The letter under the arrow is the <strong>state</strong>.</p>' +
       '<p class="status" id="st0" aria-live="polite"></p>' +
       '<div class="row"><button type="button" class="btn primary" id="step0">Next step</button><button type="button" class="btn" id="again0">Start again</button></div>' +
       '<div id="m0" aria-live="polite"></div>' +
@@ -402,6 +418,7 @@ textarea {
       '<section class="card">' +
       '<h2>Lock 1 · Be the head</h2>' +
       '<p>This tape holds a tally: three 1s, the number 3. The machine has just two rules. <strong>You are the head.</strong> Each turn, look at what you are reading, find the matching rule, and do what it says.</p>' +
+      '<p class="small">New to Turing machines? Tap <strong>How a Turing machine works</strong> at the top first.</p>' +
       '<div id="t1">' + rulesTable(R1) + '</div>' +
       '<div class="tapebox" id="tape1" role="img"></div>' +
       '<p class="status" id="st1" aria-live="polite"></p>' +
@@ -427,9 +444,10 @@ textarea {
       st.innerHTML = 'You are in state <span class="st">A</span>, reading ' + symHtml(readCell(m, m.head)) + '. What do you do?';
       ch.innerHTML = '';
       stepMiss = 0;
-      OPTIONS.forEach(function (o) {
+      shuffle(OPTIONS.slice()).forEach(function (o) {
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'btn choice'; b.textContent = o.label;
+        b.setAttribute('data-key', o.key);
         b.addEventListener('click', function () { choose(o, b); });
         ch.appendChild(b);
       });
@@ -451,8 +469,8 @@ textarea {
         markRow(table, 'A' + sym, 'hint');
         msg.innerHTML = '<div class="msg bad">Not that one. Look at the outlined rule: it is the one for reading ' + symWord(sym) + '.</div>';
       } else {
-        ch.querySelectorAll('button').forEach(function (x, i) {
-          if (OPTIONS[i].key === sym) x.classList.add('right'); else x.disabled = true;
+        ch.querySelectorAll('button').forEach(function (x) {
+          if (x.getAttribute('data-key') === sym) x.classList.add('right'); else x.disabled = true;
         });
         msg.innerHTML = '<div class="msg note">The rule for reading ' + symWord(sym) + ' says: ' + (sym === '1' ? 'leave the 1 and move right.' : 'write a 1 and stop.') + ' Tap the green move to carry on.</div>';
       }
@@ -467,7 +485,8 @@ textarea {
     function bonus() {
       var box = document.getElementById('q1box');
       box.classList.remove('hidden');
-      var opts = ['Two rules, the same two', 'About a million rules', 'One rule for every 1 on the tape'];
+      var opts = ['About a million rules', 'One rule for every 1 on the tape', 'Two rules, the same two'];
+      var RIGHT = 2;
       box.innerHTML = '<h2>One more turn of the key</h2><p>Suppose the tally was a million 1s long. How many rules would this machine need to add 1 to it?</p><div class="choices" id="q1c"></div><div id="q1m" aria-live="polite"></div><div class="row hidden" id="q1n"><button type="button" class="btn primary" id="go2">Open lock 2</button></div>';
       var c = document.getElementById('q1c'), qm = document.getElementById('q1m');
       var misses = 0;
@@ -475,7 +494,7 @@ textarea {
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'btn choice'; b.textContent = label;
         b.addEventListener('click', function () {
-          if (i === 0) {
+          if (i === RIGHT) {
             b.classList.add('right');
             c.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
             qm.innerHTML = '<div class="msg ok">Yes. The same two rules work for any tally, however long. A short list of rules plus an endless tape is why Turing\'s simple machine can do anything that can be computed at all.</div>';
@@ -487,7 +506,7 @@ textarea {
             b.classList.add('wrong'); b.disabled = true;
             if (misses === 1) qm.innerHTML = '<div class="msg bad">Look at the rule table again. Would a longer tally need a new row?</div>';
             else {
-              c.querySelectorAll('button')[0].classList.add('right');
+              c.querySelectorAll('button')[RIGHT].classList.add('right');
               qm.innerHTML = '<div class="msg note">The answer is two: "leave the 1, move right" repeats as many times as needed, and "write a 1, stop" happens once. Tap the green answer to carry on.</div>';
             }
           }
@@ -496,7 +515,7 @@ textarea {
       });
       document.getElementById('q1n').addEventListener('click', function () { go(2); });
       if (S.lv1.q) {
-        c.querySelectorAll('button').forEach(function (x, i) { x.disabled = true; if (i === 0) x.classList.add('right'); });
+        c.querySelectorAll('button').forEach(function (x, i) { x.disabled = true; if (i === RIGHT) x.classList.add('right'); });
         qm.innerHTML = '<div class="msg ok">Done earlier: two rules, for any tally.</div>';
         document.getElementById('q1n').classList.remove('hidden');
       }
@@ -522,7 +541,7 @@ textarea {
       '<h2>Lock 2 · Predict, then run</h2>' +
       '<p>Inside every computer, numbers are written in binary: only 0s and 1s. This machine adds 1 to a binary number. The head starts on the <strong>last</strong> digit.</p>' +
       rulesTable(R2) +
-      '<p class="small">Work out what the tape will say when the machine stops. Tap a cell to change it (blank, 0, 1). The extra cell on the left starts blank, in case the number grows. Then lock it in and watch.</p>' +
+      '<p class="small">Work out what the tape will say when the machine stops. Tap a digit to flip it between 0 and 1. The extra cell on the far left starts blank, in case the number grows; tap it to try blank, 1 or 0. Then lock it in and watch.</p>' +
       '<div class="mtabs" id="tabs2"></div>' +
       '<div id="p2"></div>' +
       '</section>';
@@ -565,7 +584,7 @@ textarea {
           if (result) b.classList.add(result[k] ? 'right' : 'wrong');
           b.disabled = locked;
           b.addEventListener('click', function () {
-            pred[k] = s === '_' ? '0' : s === '0' ? '1' : '_';
+            pred[k] = k === 0 ? (s === '_' ? '1' : s === '1' ? '0' : '_') : (s === '1' ? '0' : '1');
             drawPred();
           });
           strip.appendChild(b);
@@ -642,6 +661,7 @@ textarea {
       '<section class="card">' +
       '<h2>Lock 3 · Fix the adding machine</h2>' +
       '<p>This tape holds two tallies with a gap: <span class="sym">111</span> and <span class="sym">11</span>, so 3 and 2. The machine should join them into one tally of five 1s, then stop. Three parts of its rules have smudged. Each smudged part is a gold box with two choices: tap one choice in each box, then run it. You can change your choices and run again as often as you like.</p>' +
+      '<p class="small">What each state is for: <span class="st">A</span> walks right across the first tally, <span class="st">B</span> walks right across the second tally, and <span class="st">C</span> finishes the job.</p>' +
       '<div id="t3"></div>' +
       '<div class="tapebox" id="tape3" role="img"></div>' +
       '<p class="status" id="st3" aria-live="polite"></p>' +
