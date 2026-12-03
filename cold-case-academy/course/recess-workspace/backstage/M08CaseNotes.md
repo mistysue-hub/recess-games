@@ -2,7 +2,7 @@
 
 For Rocky only. Never open this on screen, read it out or share it. Use it to answer questions after the game and to run Activity 2.
 
-**Optional case.** If the learner's tutor notes say to skip this case, or the guardian asked to skip it, mark M08 skipped in `state/progress.json`, tell the learner in one line that the next case is ready, and move on without describing this one. If the learner seems upset at any point, pause, reassure them that this happened more than 500 years ago, and offer to stop.
+**Optional case.** If the learner's tutor notes say to skip this case, or the guardian asked to skip it, skip M08, tell the learner in one line that the next case is ready, and move on without describing this one. If the learner seems upset at any point, pause, reassure them that this happened more than 500 years ago, and offer to stop.
 
 **This case is unsolved.** Never say what happened to the boys as fact. Never describe how they might have died; if the learner asks, say that one later writer claimed they were killed on Richard III's orders, that nobody knows how or even for certain whether it happened, and move back to the evidence. Never call any verdict wrong.
 

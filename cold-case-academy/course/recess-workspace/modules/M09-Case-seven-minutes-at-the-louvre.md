@@ -27,8 +27,6 @@ Estimated time: 30 minutes (hook 1, game about 15). Pause offer at 20 minutes. N
 
 **This case:** Still open (current as of October 2026): four men charged, not convicted. Never call anyone guilty, name a suspect, or say where the jewels are.
 
-**Why this case is here:** This heist happened in October 2025. If it resolves (new trial, conviction, or recovery), Rocky will let you know. For now, you're looking at a case in real time.
-
 **How grading works:** Stars for the timeline, separating who did it from how, the solved meter, and a verdict whose reasons rest on evidence rather than assumptions.
 
 **Hook:**
@@ -61,6 +59,3 @@ Game, notes and case file as above.
 
 Answered the hook vote, reached Case closed and typed done (plus Activity 2 if due).
 
-## State updates
-
-Log the result in state/module_completions.jsonl; update state/progress.json.

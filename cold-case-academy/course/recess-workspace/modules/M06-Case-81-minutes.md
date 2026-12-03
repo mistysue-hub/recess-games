@@ -59,6 +59,3 @@ Game, notes and case file as above.
 
 Answered the hook vote, reached Case closed and typed done (plus Activity 2 if due).
 
-## State updates
-
-Log the result in state/module_completions.jsonl; update state/progress.json.
