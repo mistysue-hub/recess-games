@@ -142,10 +142,10 @@
       ask:'Will the equant make the miss smaller, bigger, or about the same?', expect:'smaller'},
     {k:'cop',  name:'Try Copernicus (1543)', fn: geo(circle(EARTH,0.0167,0.0334), circle(MARS,0.0934,0.1868)),
       add:L('Put the Sun near the center and set Earth moving. Copernicus still used circles and small epicycles.','Sun near the center, Earth in motion; circles and small epicycles kept. In this simplified game it makes the same predictions as Ptolemy\'s best.'),
-      ask:'Compared with Ptolemy\'s best model, will Copernicus\'s model miss by less, more, or about the same?', expect:'same'},
+      ask:'Compared with Ptolemy\'s best model, will Copernicus\'s model miss by smaller, about the same, or bigger?', expect:'same'},
     {k:'kep',  name:'Try Kepler (1609)', fn: geo(truth(EARTH), truth(MARS)),
       add:L('Johannes Kepler used Tycho Brahe\'s careful measurements and let Mars move on an ellipse, a stretched circle.','Kepler\'s ellipses with the equal-areas law, fitted to Tycho Brahe\'s observations.'),
-      ask:'Will Kepler\'s ellipse miss by less, more, or about the same as Copernicus?', expect:'smaller'}
+      ask:'Will Kepler\'s ellipse miss by smaller, about the same, or bigger than Copernicus?', expect:'smaller'}
   ];
   function unwrap(arr){ var out=[arr[0]]; for(var i=1;i<arr.length;i++){ var d=((arr[i]-out[i-1])%360+540)%360-180; out.push(out[i-1]+d); } return out; }
   var OBSU = unwrap(OBS);
@@ -198,7 +198,7 @@
     if(i>0){
       var actual = Math.abs(ev.avg - prevEv.avg) < 0.05 ? 'same' : (ev.avg < prevEv.avg ? 'smaller' : 'bigger');
       var right = predicted === m.expect; predTotal++; if(right) predRight++;
-      note = '<div class="feedback'+(right?'':' wrong')+'"><b class="v">'+(right?'Good prediction.':'Not what you predicted.')+'</b>The miss went from '+prevEv.avg.toFixed(1)+'° to '+ev.avg.toFixed(1)+'°.</div>';
+      note = '<div class="feedback'+(right?'':' wrong')+'"><b class="v">'+(right?'Good prediction.':'Not what you predicted.')+'</b>'+(prevEv.avg.toFixed(1)===ev.avg.toFixed(1) ? 'The miss stayed at '+ev.avg.toFixed(1)+'°.' : 'The miss went from '+prevEv.avg.toFixed(1)+'° to '+ev.avg.toFixed(1)+'°.')+'</div>';
     }
     log.push(m.name.replace('Add an ','').replace('Try ','')+': '+ev.avg.toFixed(1)+'° average miss, '+ev.hits+'/'+N+' matched');
     var extra = '';

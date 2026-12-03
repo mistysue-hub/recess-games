@@ -13,7 +13,12 @@ Around the year 150, an astronomer in Alexandria, Egypt, named Claudius Ptolemy 
 - **Big circle:** the main path the planet follows around Earth.
 - **Epicycle:** a smaller circle that rides on the big one, like a seat on a spinning carnival ride. The epicycle makes the backward loops.
 
-It worked. For more than 1,400 years, astronomers used Ptolemy's tools (plus a few clever extras) to predict where planets would be. Astronomers in the Islamic world improved his models for centuries.
+He also used two clever extras:
+
+- **Eccentric:** the big circle's center sits a little away from Earth, so the planet comes closer on one side of its path.
+- **Equant:** a point beside the center. Seen from there, the planet moves at a steady speed; seen from Earth, it speeds up and slows down.
+
+It worked. For more than 1,400 years, astronomers used Ptolemy's tools to predict where planets would be. Astronomers in the Islamic world improved his models for centuries.
 
 ## Copernicus's surprise
 
@@ -39,7 +44,7 @@ So was there really a crisis? You'll judge for yourself.
 - **Epicycle:** a small circle carried around on a bigger one.
 - **Crisis (Kuhn's sense):** a time when a paradigm's puzzles keep failing and scientists start to doubt the rules.
 
-Side View: Imre Lakatos said don't judge a theory by whether it has problems — every theory does — but by whether it keeps predicting new things nobody expected. His ellipses later predicted a 1631 Mercury transit of the Sun, after he died, and it happened. Patch or new prediction?
+Side View: Imre Lakatos said don't judge a theory by whether it has problems — every theory does — but by whether it keeps predicting new things nobody expected. Kepler's ellipses later predicted a 1631 Mercury transit of the Sun, after Kepler died, and it happened. Patch or new prediction?
 
 ## Your Anomaly Log
 
