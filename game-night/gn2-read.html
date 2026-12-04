@@ -802,11 +802,11 @@ var m=1;try{m=parseInt(new URLSearchParams(location.search).get("m"),10)||1}catc
 var LS=L[m],i=0,first=0,checks=0,tried=false,skipped=0;
 function el(x){return document.getElementById(x)}
 document.title="Lesson "+m+": "+LS.t;el("ttl").textContent=LS.t;el("sub").textContent=LS.s+". Tap through, answer the checks.";
-LS.S.forEach(function(s){if(s.q)checks++});
+LS.S.forEach(function(s){if(s.q)checks++});var nzP=0;LS.S.forEach(function(s){if(s.q&&/^NERD ZONE/.test(s.h))nzP++});
 if(checks===0){el("sub").textContent=LS.s+". Tap through at your own pace.";try{el("ft").parentNode.style.display="none"}catch(e){}}
 function shufIdx(n){var a=[],i,j,t;for(i=0;i<n;i++)a.push(i);for(i=n-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t}return a}
 function draw(){
-  var s=LS.S[i];el("sn").textContent=(i+1)+"/"+LS.S.length;el("ft").textContent=first+"/"+checks;
+  var s=LS.S[i];el("sn").textContent=(i+1)+"/"+LS.S.length;el("ft").textContent=first+"/"+(checks-nzP);
   el("sh").textContent=s.h;el("sbody").innerHTML=s.b||"";el("fb").innerHTML="";el("sact").innerHTML="";tried=false;
   el("next").textContent=(i===LS.S.length-1)?"FINISH":"NEXT";
   if(s.q){el("next").style.display="none";var h="<p class=\"qq\"><b>"+s.q+"</b></p>";
@@ -818,13 +818,13 @@ function draw(){
 }
 function rev(k,b){if(Date.now()-lastNav<350)return;var r=LS.S[i].r[k];var d=el("rv"+k);d.innerHTML="<b>"+r[0]+":</b> "+r[1];d.style.display="block";b.disabled=true;
   var all=true;LS.S[i].r.forEach(function(x,j){if(el("rv"+j).style.display==="none")all=false});if(all)el("next").style.display="inline-block";}
-function pick(k,b){if(Date.now()-lastNav<350)return;var s=LS.S[i];
-  if(k===s.a){if(!tried)first++;el("ft").textContent=first+"/"+checks;b.classList.add("on");
+function pick(k,b){if(Date.now()-lastNav<350)return;var s=LS.S[i];if(s.q&&/^NERD ZONE/.test(s.h)&&!s._nz){s._nz=1;nzP--;el("ft").textContent=first+"/"+(checks-nzP)}
+  if(k===s.a){if(!tried)first++;el("ft").textContent=first+"/"+(checks-nzP);b.classList.add("on");
     el("fb").innerHTML="<span class=\"good\"><b>"+(tried?"Got it.":"Yes!")+"</b></span> "+s.w;
     Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(x){x.disabled=true});var sk=document.querySelector(".skip");if(sk)sk.style.display="none";el("next").style.display="inline-block";}
   else{tried=true;b.disabled=true;el("fb").innerHTML="<span class=\"bad\"><b>Not quite.</b></span> Look back at the screen and try another answer.";}
 }
-function skipNerd(){if(Date.now()-lastNav<350)return;var s=LS.S[i];if(!s.q||s._sk)return;s._sk=1;checks--;skipped++;el("ft").textContent=first+"/"+checks;nextScreen()}
+function skipNerd(){if(Date.now()-lastNav<350)return;var s=LS.S[i];if(!s.q||s._sk)return;s._sk=1;if(!s._nz){s._nz=1;nzP--}checks--;skipped++;el("ft").textContent=first+"/"+(checks-nzP);nextScreen()}
 var lastNav=0;function nextScreen(){var now=Date.now();if(now-lastNav<350)return;lastNav=now;if(i<LS.S.length-1){i++;draw()}else finish()}
 function finish(){el("round").style.display="none";
   var rk=first===checks?"PERFECT RUN":(first>=checks-1?"SHARP READER":"LEVEL CLEARED");el("rank").textContent=rk;
