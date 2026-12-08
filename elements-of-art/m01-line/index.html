@@ -33,12 +33,6 @@ h2{margin:0 0 .4em;font-size:1.35rem}
 .num.g{background:var(--green)}
 p{margin:.55em 0}
 .small{font-size:.9rem;color:var(--soft)}
-details.more{margin:10px 0;border:1px solid var(--line);background:#fff;border-radius:6px}
-details.more summary{cursor:pointer;font:600 1rem Arial,sans-serif;padding:12px 14px;min-height:46px}
-details.more ul{margin:0 0 10px;padding-right:12px}
-p.seen{border-left:5px solid var(--purple);background:#f3eef8;padding:10px 14px;margin:14px 0}
-canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
-.kbd{font-size:.88rem;color:var(--soft)}
 canvas{display:block;width:100%;height:auto;background:#fffdf7;border:1px solid var(--line);touch-action:manipulation}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -76,40 +70,53 @@ input[type=file]{font:1rem Arial,sans-serif;max-width:100%;width:100%}
 #copybox{font:0.92rem/1.4 Consolas,monospace;min-height:210px;background:#fff}
 .todo{color:var(--warn);font:600 .95rem Arial,sans-serif}
 @media(max-width:560px){.pair.files{grid-template-columns:1fr}.three{grid-template-columns:1fr}.pair{gap:6px}h1{font-size:1.5rem}}
+
+.sw{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid #2a2622;vertical-align:-3px;margin-right:6px}
+.ctl{margin:8px 0}.ctl>b{display:block;font:700 .9rem Arial,sans-serif;margin-bottom:2px}
+.ctl .row{margin:4px 0}
+.linkout{background:#fff;border:1px dashed #9c9282;padding:8px 12px;margin:10px 0;font-size:.95rem}
+
+details.more{margin:10px 0;border:1px solid var(--line);background:#fff;border-radius:6px}
+details.more summary{cursor:pointer;font:600 1rem Arial,sans-serif;padding:12px 14px;min-height:46px}
+details.more summary:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+details.more ul{margin:0 0 10px;padding-right:12px}
+p.seen{border-left:5px solid var(--purple);background:#f3eef8;padding:10px 14px;margin:14px 0}
+canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.kbd{font-size:.88rem;color:var(--soft)}
+
+.words{background:#fff;border:1px solid var(--line);border-top:4px solid var(--green);padding:10px 14px;margin:14px 0}
+.words b.h{font-family:"Segoe Print","Bradley Hand",cursive;display:block;margin-bottom:4px}
+.words dl{margin:0}.words dt{font-weight:700;display:inline}.words dd{display:inline;margin:0}
+.words div{margin:.3em 0}
+.lookr{border-left:5px solid var(--green);background:#eef6ee;padding:8px 12px;margin:6px 0 14px;font-size:.96rem}
+.walllink{text-align:center;margin:18px 0}
+.walllink a{display:inline-block;background:var(--paper);padding:10px 16px;border-radius:6px;font:600 1rem Arial,sans-serif;color:var(--ink)}
 </style>
 </head>
 <body>
 <div class="wrap">
-
 <header class="card">
   <div class="hand" style="color:var(--purple)">The Elements of Art &middot; Day 1</div>
   <h1>Line: Thick, Thin and Why</h1>
   <p>Make one drawing. Make it again. Change only the weight of the line.</p>
 </header>
-
-<section class="card pin" id="c1">
+<section class="card pin" id="c-hook">
   <span class="num">Card 1 &middot; Guess</span>
   <h2>Same apple, twice</h2>
-  <p>Both apples have the same outline. One thing is different. Answer before you scroll.</p>
-  <div class="pair">
-    <canvas id="hookL" width="360" height="300" aria-label="Apple drawing, left"></canvas>
-    <canvas id="hookR" width="360" height="300" aria-label="Apple drawing, right"></canvas>
-  </div>
+<p>Both apples have the same outline. One thing is different. Answer before you scroll.</p>
+<div class="pair"><canvas id="hookL" width="360" height="300" aria-label="Apple drawing, left"></canvas><canvas id="hookR" width="360" height="300" aria-label="Apple drawing, right"></canvas></div>
   <p><b>Which apple looks like you could pick it up?</b></p>
-  <div class="row" id="hookPick">
-    <button data-v="left">The left one</button>
-    <button data-v="right">The right one</button>
-  </div>
+  <div class="row" id="hookPick"></div>
   <label for="hookWhy">What do you think the artist changed?</label>
   <input type="text" id="hookWhy" maxlength="200" placeholder="Your guess">
   <div class="row"><button class="go" id="hookGo">Lock in my guess</button></div>
-  <div class="status" id="hookStatus"></div>
+  <div class="status" id="hookStat"></div>
   <div class="reveal hidden" id="hookReveal"></div>
 </section>
-
-<section class="card" id="c2">
+<section class="card" id="c-read">
   <span class="num g">Card 2 &middot; Read</span>
   <h2>A line is never just an edge</h2>
+
   <p>How heavy a line is tells the eye three things.</p>
   <div class="three">
     <div class="note"><b>Light</b>A line facing the light can go thin, or vanish. On the side away from the light it gets heavier, like a shadow folded into the edge.</div>
@@ -127,354 +134,381 @@ input[type=file]{font:1rem Arial,sans-serif;max-width:100%;width:100%}
   <p>One pen, one sheet, one sitting. Look at the clothing, then at the old woman's face. The clothing is loose, broad strokes. The face is fine and careful. Two weights, and your eye goes exactly where he wants it.</p>
   <h2 style="margin-top:18px">Contemporary: Julie Mehretu</h2>
   <p>Mehretu, born in Addis Ababa in 1970, builds very large works out of layers of drawing that borrow from maps and architecture. Fine, architectural lines sit among fast, handwritten marks. Her work is under copyright, so it is not copied here. Ask Rocky to open <a href="https://art21.org/gallery/julie-mehretu-artwork-survey-2000s">her gallery on Art21</a>, and hunt for one place where a thick mark crosses a thin one.</p>
-  <p class="seen"><b>Where you have seen this.</b> Manga and comic inkers thicken the outline of whatever is nearest and keep background lines thin, so a figure lifts off the page with no shading at all. Animation studios keep a character's outer line heavier than the lines inside it.</p>
   <p class="small">This reading was written for this course. Nothing was copied.</p>
-</section>
 
-<section class="card pin g" id="c3">
-  <span class="num">Card 3 &middot; Line Lab</span>
+  <div class="words"><b class="h">Studio words</b><dl><div><dt>Line weight:</dt> <dd>how thick or thin, dark or light, a line is.</dd></div><div><dt>Contour:</dt> <dd>the outline that describes the edge of a form.</dd></div><div><dt>Hatching:</dt> <dd>closely spaced parallel lines used to build tone.</dd></div><div><dt>Implied line:</dt> <dd>a line your eye completes that is not actually drawn.</dd></div></dl></div>
+  <p class="seen"><b>Where you have seen this.</b> Manga and comic inkers thicken the outline of whatever is nearest and keep background lines thin, so a figure lifts off the page with no shading at all. Animation studios keep a character's outer line heavier than the lines inside it.</p>
+</section>
+<section class="card pin g" id="c-look">
+  <span class="num">Card 3 &middot; Look Closer</span>
+  <h2>Look closer: Rembrandt</h2>
+  <p>Scroll back to the Rembrandt sheet. Answer from what you can see, then compare with what the course noticed.</p>
+  <label for="look0">1. Where on the sheet are the heaviest, darkest strokes?</label>
+  <input type="text" id="look0" maxlength="240">
+  <div class="lookr hidden" id="lookR0"></div>
+  <label for="look1">2. Which part of any figure is drawn with the finest lines?</label>
+  <input type="text" id="look1" maxlength="240">
+  <div class="lookr hidden" id="lookR1"></div>
+  <label for="look2">3. Most of the paper is empty. What job does the dark patch at the bottom do?</label>
+  <input type="text" id="look2" maxlength="240">
+  <div class="lookr hidden" id="lookR2"></div>
+  <div class="row"><button class="go" id="lookGo">Lock in my three</button></div>
+  <div class="status" id="lookStat"></div>
+</section>
+<section class="card pin" id="c-lab">
+  <span class="num g">Card 4 &middot; Line Lab</span>
   <h2>Three pens, no shading</h2>
-  <p>Pick a pen, then tap a piece of the outline to redraw it with that pen. You may only change line weight.</p>
+  <p>Pick a pen, then tap a piece of an outline to redraw it with that pen. You may only change line weight.</p>
   <p class="kbd">Keyboard: Tab to a picture, use the arrow keys to choose a piece, and press Enter to redraw it with your pen.</p>
-  <div class="row" id="pens">
-    <button data-w="1">Thin pen</button>
-    <button data-w="2" class="on">Medium pen</button>
-    <button data-w="3">Thick pen</button>
-  </div>
-
+  <div class="row" id="pens"></div>
   <p><b>Task A.</b> The lamp is at the upper left. Make this apple look lit from there.</p>
-  <canvas id="labA" width="720" height="380" aria-label="Line Lab task A: one apple with a lamp at the upper left"></canvas>
-  <div class="row"><button class="go" id="checkA">Check A</button><button id="showA" class="hidden">Show me</button></div>
-  <div class="status" id="statA"></div>
-
+  <canvas id="lnA" width="720" height="380" aria-label="Line Lab task A: one apple with a lamp at the upper left"></canvas>
+  <div data-task="0"></div>
   <p style="margin-top:22px"><b>Task B.</b> Two apples overlap. Bring the front apple forward.</p>
-  <canvas id="labB" width="720" height="380" aria-label="Line Lab task B: two overlapping apples"></canvas>
-  <div class="row"><button class="go" id="checkB">Check B</button><button id="showB" class="hidden">Show me</button></div>
-  <div class="status" id="statB"></div>
+  <canvas id="lnB" width="720" height="380" aria-label="Line Lab task B: two overlapping apples"></canvas>
+  <div data-task="1"></div>
+  <p style="margin-top:22px"><b>Task C.</b> Three apples, three distances. Use all three pens so each apple sits at its own depth.</p>
+  <canvas id="lnC" width="720" height="380" aria-label="Line Lab task C: three overlapping apples"></canvas>
+  <div data-task="2"></div>
 </section>
-
-<section class="card" id="c4">
-  <span class="num g">Card 4 &middot; Make</span>
+<section class="card" id="c-make">
+  <span class="num">Card 5 &middot; Make</span>
   <h2>Your turn: one object, two versions</h2>
+
   <p><b>Version 1 (about 5 minutes).</b> Put one object in front of you: a mug, a shoe, your hand, a houseplant. Draw only its lines, using one thin, even line the whole way. No shading.</p>
   <p><b>Version 2 (about 10 minutes).</b> Same object, same view, same size. Change <i>only</i> the weight of the line. Pick a reason first: where the light is, what is nearest, or where it rests.</p>
-  <p><b>Rough is fine.</b> Nobody is grading polish. The one change is what counts.</p>
-  <p>Which tools are you using?</p>
-  <div class="row" id="pathPick">
-    <button data-v="pencil or pen">Pencil or pen</button>
-    <button data-v="paint or brush">Paint or brush</button>
-    <button data-v="digital">Digital</button>
-    <button data-v="camera">Camera</button>
-  </div>
+    <p><b>Rough is fine.</b> Nobody is grading polish. The one change is what counts.</p>
   <details class="more"><summary>Ideas for your tools: tap to open</summary><ul class="paths">
     <li><b>Camera path, no drawing needed.</b> Lay thin thread on plain paper in the shape of your object and photograph it from above. Then lay it again, swapping in thick yarn or a shoelace only where the line should be heavy.</li>
     <li><b>Digital path.</b> Draw Version 1 with one small brush size and pressure turned off. Duplicate the layer and redraw over it with size changes only.</li>
     <li><b>Want more?</b> Make a Version 3 where the weight carries a mood: nervous, calm or angry.</li>
   </ul></details>
   <p>When both are done, photograph or export each one.</p>
-</section>
 
-<section class="card pin" id="c5">
-  <span class="num">Card 5 &middot; Compare</span>
+  <p>Which tools are you using?</p>
+  <div class="row" id="pathPick"><button data-v="pencil or pen">Pencil or pen</button><button data-v="paint or brush">Paint or brush</button><button data-v="digital">Digital</button><button data-v="camera">Camera</button></div>
+</section>
+<section class="card pin g" id="c-compare">
+  <span class="num g">Card 6 &middot; Compare</span>
   <h2>Before and after</h2>
-  <p>Load both versions. They stay on this device; nothing is uploaded.</p>
+  <p>Load your versions. They stay on this device; nothing is uploaded.</p>
   <div class="pair files">
-    <div><label for="f1">Version 1 (thin, even)</label><input type="file" id="f1" accept="image/*"></div>
-    <div><label for="f2">Version 2 (weight changed)</label><input type="file" id="f2" accept="image/*"></div>
+<div><label for="f1">Version 1 (thin, even)</label><input type="file" id="f1" accept="image/*"></div>
+<div><label for="f2">Version 2 (weight changed)</label><input type="file" id="f2" accept="image/*"></div>
   </div>
+  <div class="status" id="wallStat"></div>
+  
   <div class="cmp" id="cmp" style="margin-top:12px">
     <img id="img2" alt="Your Version 2" class="hidden">
     <div class="top" id="topClip"><img id="img1" alt="Your Version 1" class="hidden"></div>
     <div class="bar" id="bar" style="left:50%"></div>
-    <span class="tag" style="left:6px">Version 1</span><span class="tag" style="right:6px">Version 2</span>
-    <div class="empty" id="cmpEmpty">Your two versions will appear here.</div>
+    <span class="tag" style="left:6px">Version 1</span><span class="tag" id="tagR" style="right:6px">Version 2</span>
+    <div class="empty" id="cmpEmpty">Your versions will appear here.</div>
   </div>
-  <input type="range" id="slide" min="0" max="100" value="50" aria-label="Slide between Version 1 and Version 2">
+  <input type="range" id="slide" min="0" max="100" value="50" aria-label="Slide between versions">
   <div class="row">
-    <button data-s="100">All Version 1</button><button data-s="50">Half and half</button><button data-s="0">All Version 2</button>
+    <button data-s="100">All Version 1</button><button data-s="50">Half and half</button><button data-s="0">All the other version</button>
   </div>
-  <label for="rule">Which reason did you use?</label>
-  <div class="row" id="rulePick">
-    <button data-v="light">Where the light is</button>
-    <button data-v="distance">What is nearest</button>
-    <button data-v="weight">Where it rests</button>
-    <button data-v="my own reason">My own reason</button>
-  </div>
+  <label>Which reason did you use?</label>
+  <div class="row" id="rulePick"></div>
   <label for="did">What did the change do to your drawing? One sentence.</label>
-  <textarea id="did" maxlength="400"></textarea>
+  <textarea id="did" maxlength="600"></textarea>
 </section>
-
-<section class="card" id="c6">
-  <span class="num g">Card 6 &middot; Fresh Look</span>
+<section class="card pin" id="c-fresh">
+  <span class="num">Card 7 &middot; Fresh Look</span>
   <h2>Three hills, one pen so far</h2>
-  <p>Every hill here is drawn with the same line. You get to make exactly one of them heavy.</p>
-  <canvas id="hills" width="720" height="300" aria-label="Three overlapping hills labelled A, B and C, all drawn with the same line"></canvas>
+<p>Every hill here is drawn with the same line. You get to make exactly one of them heavy.</p>
+<canvas id="freshCv" width="720" height="300" aria-label="Three overlapping hills labelled A, B and C, all drawn with the same line"></canvas>
   <p><b>Which hill gets the heavy line so it sits closest to you?</b></p>
-  <div class="row" id="hillPick">
-    <button data-v="A">Hill A</button><button data-v="B">Hill B</button><button data-v="C">Hill C</button>
-  </div>
-  <label for="hillWhy">Why that one?</label>
-  <textarea id="hillWhy" maxlength="400"></textarea>
-  <div class="row"><button class="go" id="hillGo">Lock in my answer</button></div>
-  <div class="status" id="hillStat"></div>
-  <div class="reveal hidden" id="hillReveal"></div>
+  <div class="row" id="freshPick"></div>
+  <label for="freshWhy">Why that one? Use at least one of today's studio words.</label>
+  <textarea id="freshWhy" maxlength="400"></textarea>
+  <div class="row"><button class="go" id="freshGo">Lock in my answer</button></div>
+  <div class="status" id="freshStat"></div>
+  <div class="reveal hidden" id="freshReveal"></div>
 </section>
 
-<section class="card pin g" id="c7">
+<section class="card pin g" id="cLast">
   <span class="num">Last step</span>
   <h2>Copy my answers for Rocky</h2>
   <div id="missing" class="todo"></div>
   <textarea id="copybox" readonly aria-label="Your answers"></textarea>
   <div class="row"><button class="go" id="copyBtn">Copy my answers for Rocky</button></div>
   <div class="status" id="copyStat"></div>
-  <p class="small">Paste this into your chat with Rocky. Keep this page open so Rocky can see your two versions in the slider.</p>
+  <p class="small">Paste this into your chat with Rocky. Keep this page open so Rocky can see your versions in the slider.</p>
 </section>
-
+<p class="walllink"><a href="../wall/">Open my wall: every piece I have made so far</a></p>
 <p class="small" style="color:#3b2a18;text-align:center">Rembrandt image: The Metropolitan Museum of Art, Open Access. All other drawings and words were made for this course.</p>
 </div>
-
 <script>
-(function(){
-"use strict";
-var KEY="eoa-m01-line-v1";
-var S={hookSide:null,hookPick:null,hookWhy:"",hookLocked:false,
-       a:{w:[2,2,2,2,2,2,2,2],tries:0,result:""},
-       b:{f:[2,2,2,2,2,2,2,2],k:[2,2,2,2,2,2,2,2],tries:0,result:""},
-       path:"",rule:"",did:"",hill:"",hillWhy:"",hillLocked:false,img1:false,img2:false};
-try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in o){if(k!=="img1"&&k!=="img2")S[k]=o[k];}}}catch(e){}
-if(S.hookSide!=="left"&&S.hookSide!=="right")S.hookSide=Math.random()<0.5?"left":"right";
-function save(){try{var c=JSON.parse(JSON.stringify(S));delete c.img1;delete c.img2;localStorage.setItem(KEY,JSON.stringify(c));return true;}catch(e){return false;}}
-function $(id){return document.getElementById(id);}
-var PX=[0,1.6,3.6,7.5], INK="#2a2622", PAPER="#fffdf7";
-var VARIED=[3,3,2,1.4,1,1,1.4,2];
+window.U={$:function(id){return document.getElementById(id);},INK:"#2a2622",PAPER:"#fffdf7",
+ clear:function(c){var x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle="#fffdf7";x.fillRect(0,0,c.width,c.height);return x;},
+ ball:function(x,cx,cy,r,ux,uy,lit){
+   if(lit===false){x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fillStyle="#cfc8bb";x.fill();x.lineWidth=2;x.strokeStyle="#2a2622";x.stroke();return;}
+   var g=x.createRadialGradient(cx+ux*r*0.5,cy+uy*r*0.5,r*0.05,cx,cy,r*1.05);
+   g.addColorStop(0,"#ffffff");g.addColorStop(0.45,"#b9b2a6");g.addColorStop(1,"#3a352f");
+   x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fillStyle=g;x.fill();},
+ shadow:function(x,cx,cy,rx,ry){x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);x.fillStyle="rgba(42,38,34,.55)";x.fill();},
+ lamp:function(x,px,py,word){x.save();x.translate(px,py);x.strokeStyle="#7a4fa3";x.fillStyle="#7a4fa3";x.lineWidth=3;x.lineCap="round";
+   x.beginPath();x.arc(0,0,16,0,Math.PI*2);x.stroke();
+   for(var i=0;i<8;i++){var a=i*Math.PI/4;x.beginPath();x.moveTo(Math.cos(a)*23,Math.sin(a)*23);x.lineTo(Math.cos(a)*32,Math.sin(a)*32);x.stroke();}
+   x.font="700 16px Arial";x.textAlign="center";x.fillText(word||"lamp",0,54);x.restore();},
+ tag:function(x,t,px,py){x.fillStyle="#7a4fa3";x.font="700 26px Arial";x.textAlign="center";x.fillText(t,px,py);},
+ rng:function(seed){var s=seed;return function(){s=(s*16807)%2147483647;return (s-1)/2147483646;};}
+};
+</script>
+<script>window.MOD={"id": "m01-line", "day": 1, "title": "Line: Thick, Thin and Why", "header": "ELEMENTS OF ART, DAY 1: LINE", "labName": "Line Lab", "reasons": [["light", "Where the light is"], ["distance", "What is nearest"], ["weight", "Where it rests"], ["my own reason", "My own reason"]], "reasonWord": "reason you used", "reasonLine": "Reason used", "versions": 2, "didLine": null, "didMiss": null, "recall": null, "look": {"notes": ["In the cloak of the standing woman at the lower left, and in the patch of shadow at the figures' feet.", "The faces. The clothing is broad and loose; the old woman's face is small, careful line.", "It works as a cast shadow, so the standing figures have ground under them and stop floating."]}, "words": ["line weight", "contour", "hatching", "implied line"]};
+(function(){var U=window.U,$=U.$,MOD=window.MOD;
 
-function arcs(ctx,cx,cy,r,weights,hi){
-  for(var i=0;i<8;i++){
-    var w=weights[i]; var px=(w===1.4)?2.4:PX[w];
-    ctx.beginPath();ctx.arc(cx,cy,r,i*Math.PI/4-0.012,(i+1)*Math.PI/4+0.012);
-    ctx.lineWidth=px;ctx.lineCap="round";ctx.strokeStyle=INK;ctx.stroke();
-  }
-}
-function stem(ctx,cx,cy,r,w){ctx.beginPath();ctx.moveTo(cx,cy-r+6);ctx.quadraticCurveTo(cx+6,cy-r-18,cx+18,cy-r-26);ctx.lineWidth=w;ctx.strokeStyle=INK;ctx.lineCap="round";ctx.stroke();}
-function table(ctx,x1,x2,y,w){ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.lineWidth=w;ctx.strokeStyle=INK;ctx.stroke();}
-function clear(c){var x=c.getContext("2d");x.fillStyle=PAPER;x.fillRect(0,0,c.width,c.height);return x;}
-
-/* Card 1 */
-function drawHook(){
-  var even=[2,2,2,2,2,2,2,2];
-  [["hookL","left"],["hookR","right"]].forEach(function(p){
-    var c=$(p[0]),x=clear(c),v=(S.hookSide===p[1]);
-    table(x,40,320,236,v?1.4:PX[2]);
-    arcs(x,180,150,86,v?VARIED:even);
-    stem(x,180,150,86,v?2.4:PX[2]);
-    if(v){x.beginPath();x.moveTo(150,236);x.lineTo(258,236);x.lineWidth=PX[3];x.strokeStyle=INK;x.lineCap="round";x.stroke();}
+var PX=[0,1.6,3.6,7.5],VARIED=[3,3,2,1.4,1,1,1.4,2],EVEN=[2,2,2,2,2,2,2,2];
+function arcs(x,o,w){for(var i=0;i<8;i++){var v=w[i],px=(v===1.4)?2.4:PX[v];x.beginPath();x.arc(o.cx,o.cy,o.r,i*Math.PI/4-0.012,(i+1)*Math.PI/4+0.012);x.lineWidth=px;x.lineCap="round";x.strokeStyle=U.INK;x.stroke();}}
+function stem(x,o,w){x.beginPath();x.moveTo(o.cx,o.cy-o.r+6);x.quadraticCurveTo(o.cx+6,o.cy-o.r-18,o.cx+18,o.cy-o.r-26);x.lineWidth=w;x.strokeStyle=U.INK;x.lineCap="round";x.stroke();}
+function tline(x,x1,x2,y,w){x.beginPath();x.moveTo(x1,y);x.lineTo(x2,y);x.lineWidth=w;x.strokeStyle=U.INK;x.lineCap="round";x.stroke();}
+MOD.hook={options:[["left","The left one"],["right","The right one"]],answer:function(side){return side;},
+  reveal:"The outline is identical in both. Only the <b>weight of the line</b> changed: heavier at the lower right and where the apple rests, lighter at the upper left.",
+  draw:function(side){[["hookL","left"],["hookR","right"]].forEach(function(p){var c=$(p[0]),x=U.clear(c),v=(side===p[1]),o={cx:180,cy:150,r:86};
+    tline(x,40,320,236,v?1.4:PX[2]);arcs(x,o,v?VARIED:EVEN);stem(x,o,v?2.4:PX[2]);if(v)tline(x,150,258,236,PX[3]);});}};
+MOD.lab=function(api){
+  var L=api.S,pen=2;
+  function fresh8(n){var a=[];for(var j=0;j<n;j++)a.push(EVEN.slice());return a;}
+  if(!L.a)L.a=fresh8(1);if(!L.b)L.b=fresh8(2);if(!L.c)L.c=fresh8(3);
+  var T=[{id:"lnA",key:"a",objs:[{cx:390,cy:196,r:120}],lamp:true},
+         {id:"lnB",key:"b",objs:[{cx:300,cy:214,r:112},{cx:452,cy:160,r:96}]},
+         {id:"lnC",key:"c",objs:[{cx:250,cy:228,r:112},{cx:400,cy:182,r:94},{cx:520,cy:140,r:76}]}];
+  function vis(objs,j,i){var o=objs[j],a=(i+0.5)*Math.PI/4,px=o.cx+Math.cos(a)*o.r,py=o.cy+Math.sin(a)*o.r;
+    for(var k=0;k<j;k++)if(Math.hypot(px-objs[k].cx,py-objs[k].cy)<=objs[k].r+4)return false;return true;}
+  function segs(objs){var s=[];for(var j=0;j<objs.length;j++)for(var i=0;i<8;i++)if(vis(objs,j,i))s.push([j,i]);return s;}
+  api.group("pens",[["1","Thin pen"],["2","Medium pen"],["3","Thick pen"]],function(){return pen;},function(v){pen=+v;});
+  T.forEach(function(t,ti){
+    var c=$(t.id),sel=0,foc=false;
+    t.draw=function(){var x=U.clear(c),W=L[t.key];
+      if(t.lamp){U.lamp(x,92,78);tline(x,150,660,t.objs[0].cy+t.objs[0].r,PX[2]);}
+      for(var j=t.objs.length-1;j>=0;j--){var o=t.objs[j];x.beginPath();x.arc(o.cx,o.cy,o.r,0,Math.PI*2);x.fillStyle=U.PAPER;x.fill();arcs(x,o,W[j]);stem(x,o,PX[2]);}
+      if(foc&&!api.locked(ti)){var s=segs(t.objs)[sel],o2=t.objs[s[0]],a=(s[1]+0.5)*Math.PI/4;
+        x.beginPath();x.arc(o2.cx+Math.cos(a)*o2.r,o2.cy+Math.sin(a)*o2.r,15,0,Math.PI*2);x.lineWidth=3;x.setLineDash([5,4]);x.strokeStyle="#7a4fa3";x.stroke();x.setLineDash([]);}};
+    c.addEventListener("click",function(e){if(api.locked(ti))return;var q=window.EOA.pos(c,e);
+      for(var j=0;j<t.objs.length;j++){var o=t.objs[j],d=Math.hypot(q[0]-o.cx,q[1]-o.cy);
+        if(Math.abs(d-o.r)<=42){var a=Math.atan2(q[1]-o.cy,q[0]-o.cx);if(a<0)a+=Math.PI*2;var i=Math.min(7,Math.floor(a/(Math.PI/4)));
+          if(vis(t.objs,j,i)){L[t.key][j][i]=pen;api.save();t.draw();return;}}}});
+    c.tabIndex=0;
+    c.addEventListener("focus",function(){foc=true;t.draw();});c.addEventListener("blur",function(){foc=false;t.draw();});
+    c.addEventListener("keydown",function(e){if(api.locked(ti))return;var s=segs(t.objs),n=s.length;
+      var step=(e.key==="ArrowRight"||e.key==="ArrowDown")?1:(e.key==="ArrowLeft"||e.key==="ArrowUp")?-1:0;
+      if(step){e.preventDefault();sel=(sel+step+n)%n;}
+      else if(e.key==="Enter"||e.key===" "){e.preventDefault();L[t.key][s[sel][0]][s[sel][1]]=pen;api.save();}
+      else return;t.draw();});
   });
-}
-function pickGroup(id,get,set,after){
-  var box=$(id);
-  function paint(){Array.prototype.forEach.call(box.querySelectorAll("button"),function(b){b.classList.toggle("on",b.getAttribute("data-v")===get());});}
+  function mm(t,j){var v=[],W=L[t.key][j];for(var i=0;i<8;i++)if(vis(t.objs,j,i))v.push(W[i]);return [Math.min.apply(null,v),Math.max.apply(null,v)];}
+  api.task(0,{solved:"Heaviest line away from the lamp, lightest line facing it.",redraw:T[0].draw,
+    check:function(){var w=L.a[0];if(w[0]===3&&w[1]===3&&w[4]===1&&w[5]===1)return true;
+      if(w.every(function(v){return v===3;}))return "Every line is heavy, so none of them says anything. Where should the line go quiet?";
+      if(w.every(function(v){return v===w[0];}))return "All one weight still. The outline cannot change, so something about the line has to.";
+      if(w[4]===3||w[5]===3)return "Your heaviest line is facing the lamp. Look at where the light cannot reach.";
+      if(w[0]===1||w[1]===1)return "The side away from the lamp went thin. What would a shadow do to that edge?";
+      return "Closer. Compare the edge nearest the lamp with the edge farthest from it: they should be as different as your pens allow.";},
+    show:function(){L.a[0]=[3,3,2,2,1,1,2,2];}});
+  api.task(1,{solved:"Every bit of the front outline is heavier than the back one.",redraw:T[1].draw,
+    check:function(){var f=mm(T[1],0),k=mm(T[1],1);if(f[0]>k[1])return true;
+      if(k[0]>f[1])return "The far apple has the louder line, so it jumps in front. Which apple should whisper?";
+      if(f[0]===f[1]&&k[0]===k[1]&&f[0]===k[0])return "Both apples speak at the same volume, so they sit flat together.";
+      return "Part of the front outline is as light as part of the back one. Look for the weakest piece of the front apple.";},
+    show:function(){L.b=[[3,3,3,3,3,3,3,3],[1,1,1,1,1,1,1,1]];}});
+  api.task(2,{solved:"Three distances, three weights: thick in front, medium in the middle, thin at the back.",redraw:T[2].draw,
+    check:function(){var f=mm(T[2],0),m=mm(T[2],1),k=mm(T[2],2);if(f[0]>m[1]&&m[0]>k[1])return true;
+      if(!(f[0]>m[1]))return "The nearest apple is not yet louder than the middle one all the way round.";
+      return "The middle apple and the far apple still share a weight somewhere. Three distances need three weights.";},
+    show:function(){L.c=[[3,3,3,3,3,3,3,3],[2,2,2,2,2,2,2,2],[1,1,1,1,1,1,1,1]];}});
+  T.forEach(function(t){t.draw();});
+};
+MOD.fresh={options:[["A","Hill A"],["B","Hill B"],["C","Hill C"]],answer:"C",
+  reveal:"Hill C overlaps the other two, so it is already in front; the heavy line agrees with that and pulls it closer.",
+  draw:function(){var c=$("freshCv"),x=U.clear(c);
+    function hill(cx,rx,ry,label,lx,ly){x.beginPath();x.ellipse(cx,300,rx,ry,0,Math.PI,0);x.closePath();x.fillStyle=U.PAPER;x.fill();
+      x.beginPath();x.ellipse(cx,300,rx,ry,0,Math.PI,0);x.lineWidth=PX[2];x.strokeStyle=U.INK;x.stroke();U.tag(x,label,lx,ly);}
+    hill(190,230,235,"A",150,120);hill(360,210,170,"B",350,175);hill(545,215,110,"C",560,240);}};
+
+})();</script>
+<script>(function(){
+"use strict";
+var MOD=window.MOD, KEY="eoa-"+MOD.id+"-v2", WKEY="eoa-wall-v1";
+var S={hook:{pick:"",why:"",locked:false,side:""},recall:{pick:"",locked:false},look:{a:["","",""],locked:false},
+       lab:{},tasks:[{r:"",t:0},{r:"",t:0},{r:"",t:0}],path:"",rule:"",did:"",
+       fresh:{pick:"",why:"",locked:false,used:[]},extra:{}};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in o)S[k]=o[k];}}catch(e){}
+if(S.hook.side!=="left"&&S.hook.side!=="right")S.hook.side=Math.random()<0.5?"left":"right";
+var IMG={1:false,2:false,3:false};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){return false;}}
+function $(id){return document.getElementById(id);}
+function msg(id,t,ok){var e=$(id);if(!e)return;e.textContent=t;e.className="status "+(ok?"ok":"no");}
+var INK="#2a2622",PAPER="#fffdf7";
+function clear(c){var x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle=PAPER;x.fillRect(0,0,c.width,c.height);return x;}
+function pos(c,ev){var r=c.getBoundingClientRect();return [(ev.clientX-r.left)*c.width/r.width,(ev.clientY-r.top)*c.height/r.height];}
+function group(id,opts,get,set,after){
+  var box=$(id);if(!box)return function(){};
+  if(opts){box.innerHTML="";opts.forEach(function(o){var b=document.createElement("button");b.setAttribute("data-v",String(o[0]));
+    if(o[2]){var sw=document.createElement("span");sw.className="sw";sw.style.background=o[2];b.appendChild(sw);}
+    b.appendChild(document.createTextNode(o[1]));box.appendChild(b);});}
+  function paint(){Array.prototype.forEach.call(box.querySelectorAll("button"),function(b){b.classList.toggle("on",b.getAttribute("data-v")===String(get()));});}
   box.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;set(b.getAttribute("data-v"));paint();save();if(after)after();refresh();});
   paint();return paint;
 }
-pickGroup("hookPick",function(){return S.hookPick;},function(v){if(!S.hookLocked)S.hookPick=v;});
-$("hookWhy").value=S.hookWhy;
-$("hookWhy").addEventListener("input",function(){if(!S.hookLocked){S.hookWhy=this.value;save();refresh();}});
-function showHook(){
-  if(!S.hookLocked)return;
-  var right=(S.hookPick===S.hookSide);
-  $("hookReveal").classList.remove("hidden");
-  $("hookReveal").innerHTML="<b>"+(right?"Your pick matches the course's.":"The course picks the "+S.hookSide+" one.")+
-    "</b> The outline is identical in both. Only the <b>weight of the line</b> changed: heavier at the lower right and where the apple rests, lighter at the upper left. "+
-    "Your guess was: <i></i>";
-  $("hookReveal").querySelector("i").textContent=S.hookWhy;
-  $("hookWhy").readOnly=true;$("hookGo").disabled=true;
-  Array.prototype.forEach.call($("hookPick").querySelectorAll("button"),function(b){b.disabled=true;});
-}
-$("hookGo").addEventListener("click",function(){
-  if(!S.hookPick){msg("hookStatus","Pick an apple first.",false);return;}
-  if(S.hookWhy.trim().length<3){msg("hookStatus","Write your guess first. Any guess counts.",false);return;}
-  S.hookLocked=true;save();msg("hookStatus","",true);showHook();refresh();
-});
-function msg(id,t,ok){var e=$(id);e.textContent=t;e.className="status "+(ok?"ok":"no");}
+function lockGroup(id){var b=$(id);if(b)Array.prototype.forEach.call(b.querySelectorAll("button"),function(x){x.disabled=true;});}
+function label(opts,v){for(var i=0;i<opts.length;i++)if(String(opts[i][0])===String(v))return opts[i][1];return v;}
+function clean(t){return String(t||"").replace(/\s+/g," ").trim();}
+function wordsUsed(t){var low=" "+String(t||"").toLowerCase()+" ",out=[];(MOD.words||[]).forEach(function(w){if(low.indexOf(w.toLowerCase())>=0)out.push(w);});return out;}
+window.EOA={$:$,clear:clear,pos:pos,group:group,INK:INK,PAPER:PAPER,msg:msg,S:S,save:save};
 
-/* Card 3: Line Lab */
-var pen=2;
-$("pens").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;pen=+b.getAttribute("data-w");
-  Array.prototype.forEach.call(this.querySelectorAll("button"),function(x){x.classList.toggle("on",x===b);});});
-var A={cx:390,cy:196,r:120}, F={cx:300,cy:214,r:112}, K={cx:452,cy:160,r:96};
-function lamp(x){
-  x.save();x.translate(92,78);x.strokeStyle="#7a4fa3";x.fillStyle="#7a4fa3";x.lineWidth=3;x.lineCap="round";
-  x.beginPath();x.arc(0,0,20,0,Math.PI*2);x.stroke();
-  for(var i=0;i<8;i++){var a=i*Math.PI/4;x.beginPath();x.moveTo(Math.cos(a)*29,Math.sin(a)*29);x.lineTo(Math.cos(a)*40,Math.sin(a)*40);x.stroke();}
-  x.font="700 17px Arial";x.textAlign="center";x.fillText("lamp",0,66);x.restore();
+/* commit-then-reveal card (guess, warm-up and fresh look) */
+function commit(prefix,cfg,st,minWhy,needWord){
+  if(!cfg)return;
+  var why=$(prefix+"Why");
+  function ans(){return typeof cfg.answer==="function"?cfg.answer(S.hook.side):cfg.answer;}
+  function draw(){if(cfg.draw)cfg.draw(S.hook.side,st.locked);}
+  group(prefix+"Pick",cfg.options,function(){return st.pick;},function(v){if(!st.locked)st.pick=v;});
+  if(why){why.value=st.why||"";why.addEventListener("input",function(){if(!st.locked){st.why=this.value;save();refresh();}});}
+  function show(){
+    if(!st.locked)return;
+    var a=ans(),box=$(prefix+"Reveal");box.classList.remove("hidden");
+    var head=(a===null)?"There is no single right answer here.":
+      (String(st.pick)===String(a)?"Your pick matches the course's.":"The course picks: "+label(cfg.options,a)+".");
+    box.innerHTML="<b></b> <span></span>"+(why?" You wrote: <i></i>":"");
+    box.querySelector("b").textContent=head;box.querySelector("span").innerHTML=cfg.reveal;
+    if(why){box.querySelector("i").textContent=st.why;why.readOnly=true;}
+    $(prefix+"Go").disabled=true;lockGroup(prefix+"Pick");draw();
+  }
+  $(prefix+"Go").addEventListener("click",function(){
+    if(!st.pick){msg(prefix+"Stat","Pick an answer first.",false);return;}
+    if(why&&clean(st.why).length<minWhy){msg(prefix+"Stat",minWhy>3?"Give your reason in a few words first.":"Write your guess first. Any guess counts.",false);return;}
+    if(needWord&&MOD.words&&MOD.words.length){st.used=wordsUsed(st.why);
+      if(!st.used.length){msg(prefix+"Stat","Use at least one of today's studio words in your reason.",false);return;}}
+    st.locked=true;save();msg(prefix+"Stat","",true);show();refresh();
+  });
+  draw();show();
 }
-function drawA(){var c=$("labA"),x=clear(c);lamp(x);table(x,150,660,A.cy+A.r,PX[2]);arcs(x,A.cx,A.cy,A.r,S.a.w);stem(x,A.cx,A.cy,A.r,PX[2]);}
-function backVisible(i){var a=(i+0.5)*Math.PI/4,px=K.cx+Math.cos(a)*K.r,py=K.cy+Math.sin(a)*K.r;return Math.hypot(px-F.cx,py-F.cy)>F.r+4;}
-function drawB(){
-  var c=$("labB"),x=clear(c);
-  arcs(x,K.cx,K.cy,K.r,S.b.k);stem(x,K.cx,K.cy,K.r,PX[2]);
-  x.beginPath();x.arc(F.cx,F.cy,F.r,0,Math.PI*2);x.fillStyle=PAPER;x.fill();
-  arcs(x,F.cx,F.cy,F.r,S.b.f);stem(x,F.cx,F.cy,F.r,PX[2]);
-  x.fillStyle="#6a6259";x.font="700 17px Arial";x.textAlign="center";
-  x.fillText("front",F.cx,F.cy+6);x.fillText("back",K.cx+34,K.cy-20);
-}
-function hit(c,ev,o){
-  var r=c.getBoundingClientRect(),px=(ev.clientX-r.left)*c.width/r.width,py=(ev.clientY-r.top)*c.height/r.height;
-  var d=Math.hypot(px-o.cx,py-o.cy);if(Math.abs(d-o.r)>42)return -1;
-  var a=Math.atan2(py-o.cy,px-o.cx);if(a<0)a+=Math.PI*2;return Math.min(7,Math.floor(a/(Math.PI/4)));
-}
-$("labA").addEventListener("click",function(e){if(S.a.result)return;var i=hit(this,e,A);if(i<0)return;S.a.w[i]=pen;save();drawA();});
-$("labB").addEventListener("click",function(e){if(S.b.result)return;
-  var i=hit(this,e,F);if(i>=0){S.b.f[i]=pen;}else{i=hit(this,e,K);if(i<0||!backVisible(i))return;S.b.k[i]=pen;}
-  save();drawB();});
-function doneA(how){S.a.result=how;save();$("checkA").disabled=true;$("showA").classList.add("hidden");
-  msg("statA",(how==="Solved"?"Solved. ":"Shown. ")+"Heaviest line away from the lamp, lightest line facing it.",true);refresh();}
-$("checkA").addEventListener("click",function(){
-  var w=S.a.w, ok=(w[0]===3&&w[1]===3&&w[4]===1&&w[5]===1);
-  if(ok){doneA("Solved");return;}
-  S.a.tries++;save();
-  var t;
-  if(w.every(function(v){return v===3;}))t="Every line is heavy, so none of them says anything. Where should the line go quiet?";
-  else if(w.every(function(v){return v===w[0];}))t="All one weight still. The outline cannot change, so something about the line has to.";
-  else if(w[4]===3||w[5]===3)t="Your heaviest line is facing the lamp. Look at where the light cannot reach.";
-  else if(w[0]===1||w[1]===1)t="The side away from the lamp went thin. What would a shadow do to that edge?";
-  else t="Closer. Compare the edge nearest the lamp with the edge farthest from it: they should be as different as your pens allow.";
-  msg("statA",t,false);
-  if(S.a.tries>=2)$("showA").classList.remove("hidden");
-  refresh();
-});
-$("showA").addEventListener("click",function(){S.a.w=VARIED.map(function(v){return v===1.4?2:v;});drawA();doneA("Shown");});
-function doneB(how){S.b.result=how;save();$("checkB").disabled=true;$("showB").classList.add("hidden");
-  msg("statB",(how==="Solved"?"Solved. ":"Shown. ")+"Every bit of the front outline is heavier than the back one.",true);refresh();}
-$("checkB").addEventListener("click",function(){
-  var minF=Math.min.apply(null,S.b.f),maxF=Math.max.apply(null,S.b.f),vis=[];
-  for(var i=0;i<8;i++)if(backVisible(i))vis.push(S.b.k[i]);
-  var maxK=Math.max.apply(null,vis),minK=Math.min.apply(null,vis);
-  if(minF>maxK){doneB("Solved");return;}
-  S.b.tries++;save();
-  var t;
-  if(minK>maxF)t="The far apple has the louder line, so it jumps in front. Which apple should whisper?";
-  else if(minF===maxF&&minK===maxK&&minF===minK)t="Both apples speak at the same volume, so they sit flat together.";
-  else t="Part of the front outline is as light as part of the back one. Look for the weakest piece of the front apple.";
-  msg("statB",t,false);
-  if(S.b.tries>=2)$("showB").classList.remove("hidden");
-  refresh();
-});
-$("showB").addEventListener("click",function(){S.b.f=[3,3,3,3,3,3,3,3];S.b.k=[1,1,1,1,1,1,1,1];drawB();doneB("Shown");});
 
-/* Card 4 and 5 */
-pickGroup("pathPick",function(){return S.path;},function(v){S.path=v;});
-pickGroup("rulePick",function(){return S.rule;},function(v){S.rule=v;});
-$("did").value=S.did;$("did").addEventListener("input",function(){S.did=this.value;save();refresh();});
-function load(inputId,imgId,flag){
-  $(inputId).addEventListener("change",function(){
+/* look closer: three typed observations, then the course's own */
+function look(){
+  if(!MOD.look)return;
+  var st=S.look;
+  [0,1,2].forEach(function(i){var f=$("look"+i);f.value=st.a[i]||"";f.addEventListener("input",function(){if(!st.locked){st.a[i]=this.value;save();refresh();}});});
+  function show(){if(!st.locked)return;[0,1,2].forEach(function(i){var r=$("lookR"+i);r.classList.remove("hidden");r.innerHTML="<b>The course noticed:</b> "+MOD.look.notes[i];$("look"+i).readOnly=true;});$("lookGo").disabled=true;}
+  $("lookGo").addEventListener("click",function(){
+    for(var i=0;i<3;i++)if(clean(st.a[i]).length<3){msg("lookStat","Answer all three first. Short is fine.",false);return;}
+    st.locked=true;save();msg("lookStat","",true);show();refresh();});
+  show();
+}
+
+/* lab tasks */
+var TASKS=[];
+var api={S:S.lab,save:save,$:$,clear:clear,pos:pos,group:group,INK:INK,PAPER:PAPER,
+  locked:function(i){return !!S.tasks[i].r;},
+  task:function(i,t){
+    TASKS[i]=t;var L="ABC".charAt(i),foot=document.querySelector('[data-task="'+i+'"]');
+    foot.innerHTML='<div class="row"><button class="go" id="chk'+i+'">Check '+L+'</button><button id="shw'+i+'" class="hidden">Show me</button></div><div class="status" id="tst'+i+'"></div>';
+    function fin(how){S.tasks[i].r=how;save();$("chk"+i).disabled=true;$("shw"+i).classList.add("hidden");
+      msg("tst"+i,(how==="Solved"?"Solved. ":"Shown. ")+t.solved,true);if(t.redraw)t.redraw();refresh();}
+    $("chk"+i).addEventListener("click",function(){
+      var r=t.check();if(r===true){fin("Solved");return;}
+      S.tasks[i].t++;save();msg("tst"+i,r,false);if(S.tasks[i].t>=2)$("shw"+i).classList.remove("hidden");refresh();});
+    $("shw"+i).addEventListener("click",function(){t.show();fin("Shown");});
+    if(S.tasks[i].r)fin(S.tasks[i].r);
+  }};
+
+commit("recall",MOD.recall,S.recall,0,false);
+commit("hook",MOD.hook,S.hook,3,false);
+look();
+if(MOD.lab)MOD.lab(api);
+if(MOD.plan)MOD.plan({S:S.extra,save:save,$:$,group:group,refresh:function(){refresh();}});
+commit("fresh",MOD.fresh,S.fresh,10,true);
+
+/* the wall: small copies of each version, kept on this device only */
+function wallGet(){try{return JSON.parse(localStorage.getItem(WKEY)||"{}");}catch(e){return {};}}
+function wallPut(fn){try{var w=wallGet();if(!w[MOD.id])w[MOD.id]={day:MOD.day,title:MOD.title,imgs:{},did:""};w[MOD.id].day=MOD.day;w[MOD.id].title=MOD.title;fn(w[MOD.id]);localStorage.setItem(WKEY,JSON.stringify(w));return true;}catch(e){return false;}}
+
+/* make + compare */
+group("pathPick",null,function(){return S.path;},function(v){S.path=v;});
+group("rulePick",MOD.reasons,function(){return S.rule;},function(v){S.rule=v;});
+$("did").value=S.did;$("did").addEventListener("input",function(){S.did=this.value;save();wallPut(function(m){m.did=clean(S.did);});refresh();});
+var NV=MOD.versions||2, right=2;
+function showImgs(){
+  $("img1").classList.toggle("hidden",!IMG[1]);
+  $("img2").classList.toggle("hidden",!(IMG[2]&&right===2));
+  if($("img3"))$("img3").classList.toggle("hidden",!(IMG[3]&&right===3));
+  $("cmpEmpty").classList.toggle("hidden",IMG[1]||IMG[2]||IMG[3]);
+  $("tagR").textContent="Version "+right;
+}
+function loadImg(n){
+  var inp=$("f"+n);if(!inp)return;
+  inp.addEventListener("change",function(){
     var f=this.files&&this.files[0];if(!f)return;
-    var img=$(imgId);if(img.src&&img.src.indexOf("blob:")===0)URL.revokeObjectURL(img.src);
-    img.src=URL.createObjectURL(f);img.classList.remove("hidden");S[flag]=true;
-    if(S.img1||S.img2)$("cmpEmpty").classList.add("hidden");
-    refresh();
+    var url=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){
+      var k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+      var data="";try{c.getContext("2d").drawImage(im,0,0,c.width,c.height);data=c.toDataURL("image/jpeg",0.72);}catch(e){}
+      $("img"+n).src=data||url;IMG[n]=true;
+      var ok=data&&wallPut(function(m){m.imgs[n]=data;});
+      msg("wallStat",ok?"Saved to your wall on this device.":"Shown here, but it could not be saved to your wall.",!!ok);
+      showImgs();refresh();
+    };
+    im.onerror=function(){msg("wallStat","That file could not be read as a picture.",false);};
+    im.src=url;
   });
 }
-load("f1","img1","img1");load("f2","img2","img2");
+(function(){var w=wallGet()[MOD.id];if(w&&w.imgs)for(var n=1;n<=3;n++)if(w.imgs[n]&&$("img"+n)){$("img"+n).src=w.imgs[n];IMG[n]=true;}})();
+for(var n=1;n<=3;n++)loadImg(n);
+if($("whichPick"))group("whichPick",[[2,"Compare with Version 2"],[3,"Compare with Version 3"]],function(){return right;},function(v){right=+v;showImgs();});
 function setSlide(v){v=Math.max(0,Math.min(100,+v));$("slide").value=v;
   $("topClip").style.clipPath="inset(0 "+(100-v)+"% 0 0)";$("bar").style.left="calc("+v+"% - 1px)";}
 $("slide").addEventListener("input",function(){setSlide(this.value);});
 Array.prototype.forEach.call(document.querySelectorAll("button[data-s]"),function(b){b.addEventListener("click",function(){setSlide(b.getAttribute("data-s"));});});
-setSlide(50);
+setSlide(50);showImgs();
 
-/* Card 6 */
-function drawHills(){
-  var c=$("hills"),x=clear(c);
-  function hill(cx,rx,ry,label,lx,ly){
-    x.beginPath();x.ellipse(cx,300,rx,ry,0,Math.PI,0);x.lineTo(cx+rx,300);x.lineTo(cx-rx,300);x.closePath();
-    x.fillStyle=PAPER;x.fill();
-    x.beginPath();x.ellipse(cx,300,rx,ry,0,Math.PI,0);x.lineWidth=PX[2];x.strokeStyle=INK;x.stroke();
-    x.fillStyle="#7a4fa3";x.font="700 26px Arial";x.textAlign="center";x.fillText(label,lx,ly);
-  }
-  hill(190,230,235,"A",150,120);
-  hill(360,210,170,"B",350,175);
-  hill(545,215,110,"C",560,240);
-}
-pickGroup("hillPick",function(){return S.hill;},function(v){if(!S.hillLocked)S.hill=v;});
-$("hillWhy").value=S.hillWhy;$("hillWhy").addEventListener("input",function(){if(!S.hillLocked){S.hillWhy=this.value;save();refresh();}});
-function showHill(){
-  if(!S.hillLocked)return;
-  $("hillReveal").classList.remove("hidden");
-  $("hillReveal").innerHTML="<b>"+(S.hill==="C"?"Your pick matches the course's: Hill C.":"The course picks Hill C.")+
-    "</b> It overlaps the other two, so it is already in front; the heavy line agrees with that and pulls it closer. Compare that with the reason you wrote.";
-  $("hillWhy").readOnly=true;$("hillGo").disabled=true;
-  Array.prototype.forEach.call($("hillPick").querySelectorAll("button"),function(b){b.disabled=true;});
-}
-$("hillGo").addEventListener("click",function(){
-  if(!S.hill){msg("hillStat","Pick a hill first.",false);return;}
-  if(S.hillWhy.trim().length<10){msg("hillStat","Give your reason in a few words first.",false);return;}
-  S.hillLocked=true;save();msg("hillStat","",true);showHill();refresh();
-});
-
-/* Copy box */
-function clean(t){return String(t||"").replace(/\s+/g," ").trim();}
+/* copy box */
 function build(){
-  var miss=[];
-  if(!S.hookLocked)miss.push("Card 1 guess");
-  if(!S.a.result)miss.push("Line Lab task A");
-  if(!S.b.result)miss.push("Line Lab task B");
-  if(!S.img1||!S.img2)miss.push("both versions loaded in Compare");
-  if(!S.rule)miss.push("which reason you used");
-  if(clean(S.did).length<8)miss.push("what the change did");
-  if(!S.hillLocked)miss.push("Fresh Look");
-  var L=[];
-  L.push("ELEMENTS OF ART, DAY 1: LINE");
-  L.push("Card 1 guess: "+(S.hookLocked?("picked the "+S.hookPick+" apple (course picks "+S.hookSide+"); guessed: "+clean(S.hookWhy)):"not done"));
-  L.push("Line Lab A: "+(S.a.result?(S.a.result+" after "+S.a.tries+" miss"+(S.a.tries===1?"":"es")):"not done"));
-  L.push("Line Lab B: "+(S.b.result?(S.b.result+" after "+S.b.tries+" miss"+(S.b.tries===1?"":"es")):"not done"));
+  var miss=[],L=[MOD.header];
+  if(MOD.recall){if(!S.recall.locked)miss.push("Warm-up");
+    L.push("Warm-up: "+(S.recall.locked?("picked "+label(MOD.recall.options,S.recall.pick)+" (course picks "+label(MOD.recall.options,MOD.recall.answer)+")"):"not done"));}
+  if(MOD.hook){
+    if(!S.hook.locked)miss.push("Guess card");
+    var a=typeof MOD.hook.answer==="function"?MOD.hook.answer(S.hook.side):MOD.hook.answer;
+    L.push("Guess: "+(S.hook.locked?("picked "+label(MOD.hook.options,S.hook.pick)+" (course picks "+label(MOD.hook.options,a)+"); wrote: "+clean(S.hook.why)):"not done"));
+  }
+  if(MOD.look){if(!S.look.locked)miss.push("Look Closer");
+    [0,1,2].forEach(function(i){L.push("Look Closer "+(i+1)+": "+(clean(S.look.a[i])||"not written"));});}
+  if(MOD.extraLines)MOD.extraLines(S.extra,L,miss,clean);
+  if(MOD.lab){for(var i=0;i<TASKS.length;i++){var n="ABC".charAt(i);
+    if(!S.tasks[i].r)miss.push(MOD.labName+" task "+n);
+    L.push(MOD.labName+" "+n+": "+(S.tasks[i].r?(S.tasks[i].r+" after "+S.tasks[i].t+" miss"+(S.tasks[i].t===1?"":"es")):"not done"));}}
   L.push("Made with: "+(S.path||"not chosen"));
-  L.push("Versions in the Compare slider: "+(S.img1&&S.img2?"both loaded":(S.img1||S.img2?"one loaded":"none loaded")));
-  L.push("Reason used: "+(S.rule||"not chosen"));
-  L.push("What the change did: "+(clean(S.did)||"not written"));
-  L.push("Fresh Look: "+(S.hillLocked?("picked Hill "+S.hill+" (course picks C); reason: "+clean(S.hillWhy)):"not done"));
+  var have=0;for(var v=1;v<=NV;v++)if(IMG[v])have++;
+  if(have<NV)miss.push("all "+NV+" versions loaded in Compare");
+  L.push("Versions in the Compare slider: "+have+" of "+NV+" loaded");
+  if(MOD.reasons){if(!S.rule)miss.push("the "+MOD.reasonWord);L.push(MOD.reasonLine+": "+(S.rule||"not chosen"));}
+  if(clean(S.did).length<8)miss.push(MOD.didMiss||"what the change did");
+  L.push((MOD.didLine||"What the change did")+": "+(clean(S.did)||"not written"));
+  if(MOD.fresh){
+    if(!S.fresh.locked)miss.push("Fresh Look");
+    var fa=typeof MOD.fresh.answer==="function"?MOD.fresh.answer():MOD.fresh.answer;
+    L.push("Fresh Look: "+(S.fresh.locked?("picked "+label(MOD.fresh.options,S.fresh.pick)+(fa===null?"":" (course picks "+label(MOD.fresh.options,fa)+")")+"; reason: "+clean(S.fresh.why)):"not done"));
+    if(S.fresh.locked)L.push("Studio words used: "+((S.fresh.used||[]).join(", ")||"none"));
+  }
   L.push("Still missing: "+(miss.length?miss.join("; "):"nothing"));
   return {text:L.join("\n"),miss:miss};
 }
 function refresh(){var b=build();$("copybox").value=b.text;
-  $("missing").textContent=b.miss.length?("Still to do: "+b.miss.join("; ")+"."):"";
-  if(!b.miss.length){$("missing").textContent="Everything is done.";$("missing").style.color="#3f8f5b";}else{$("missing").style.color="";}
-}
+  $("missing").textContent=b.miss.length?("Still to do: "+b.miss.join("; ")+"."):"Everything is done.";
+  $("missing").style.color=b.miss.length?"":"#3f8f5b";}
+window.EOA.refresh=refresh;
 function fallbackCopy(box){try{box.focus();box.select();box.setSelectionRange(0,box.value.length);return document.execCommand("copy");}catch(e){return false;}}
 $("copyBtn").addEventListener("click",function(){
   refresh();var box=$("copybox"),text=box.value;
-  function fin(ok){
-    var saved=save();
+  function fin(ok){var saved=save();
     if(ok)msg("copyStat","Copied! Paste it into your chat with Rocky."+(saved?"":" (Your progress could not be saved on this device, but the copy worked.)"),true);
-    else{box.focus();box.select();msg("copyStat","The copy did not work. The text above is selected: copy it by hand, then paste it to Rocky.",false);}
-  }
+    else{box.focus();box.select();msg("copyStat","The copy did not work. The text above is selected: copy it by hand, then paste it to Rocky.",false);}}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){fin(true);},function(){fin(fallbackCopy(box));});}
   else fin(fallbackCopy(box));
 });
-
-
-/* keyboard access for the Line Lab */
-(function(){
-  var selA=0,selB=0,focA=false,focB=false;
-  function ring(x,o,i){var a=(i+0.5)*Math.PI/4;x.beginPath();x.arc(o.cx+Math.cos(a)*o.r,o.cy+Math.sin(a)*o.r,15,0,Math.PI*2);x.lineWidth=3;x.setLineDash([5,4]);x.strokeStyle="#7a4fa3";x.stroke();x.setLineDash([]);}
-  function segsB(){var s=[],i;for(i=0;i<8;i++)s.push(["f",i]);for(i=0;i<8;i++)if(backVisible(i))s.push(["k",i]);return s;}
-  var dA0=drawA,dB0=drawB;
-  drawA=function(){dA0();if(focA&&!S.a.result)ring($("labA").getContext("2d"),A,selA);};
-  drawB=function(){dB0();if(focB&&!S.b.result){var s=segsB()[selB];ring($("labB").getContext("2d"),s[0]==="f"?F:K,s[1]);}};
-  function wire(id,isA){var c=$(id);c.tabIndex=0;
-    c.addEventListener("focus",function(){if(isA)focA=true;else focB=true;isA?drawA():drawB();});
-    c.addEventListener("blur",function(){if(isA)focA=false;else focB=false;isA?drawA():drawB();});
-    c.addEventListener("keydown",function(e){
-      if((isA&&S.a.result)||(!isA&&S.b.result))return;
-      var n=isA?8:segsB().length,step=(e.key==="ArrowRight"||e.key==="ArrowDown")?1:(e.key==="ArrowLeft"||e.key==="ArrowUp")?-1:0;
-      if(step){e.preventDefault();if(isA)selA=(selA+step+n)%n;else selB=(selB+step+n)%n;}
-      else if(e.key==="Enter"||e.key===" "){e.preventDefault();
-        if(isA)S.a.w[selA]=pen;else{var s=segsB()[selB];if(s[0]==="f")S.b.f[s[1]]=pen;else S.b.k[s[1]]=pen;}save();}
-      else return;
-      isA?drawA():drawB();});}
-  wire("labA",true);wire("labB",false);
-})();
-drawHook();drawA();drawB();drawHills();showHook();showHill();
-if(S.a.result)doneA(S.a.result);if(S.b.result)doneB(S.b.result);
 refresh();
 })();
 </script>

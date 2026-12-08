@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Wall: The Elements of Art</title><style>
+:root{
+  --cork:#b98a5a; --cork2:#a97a4c; --paper:#fbf7ee; --ink:#2a2622; --soft:#6a6259;
+  --green:#3f8f5b; --purple:#7a4fa3; --tape:#e9dfb4; --line:#d9d0bf; --warn:#a4452c;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);line-height:1.5;
+  background-color:var(--cork);
+  background-image:radial-gradient(var(--cork2) 1.2px,transparent 1.3px),radial-gradient(#c79a6b 1px,transparent 1.2px);
+  background-size:13px 13px,19px 19px;background-position:0 0,6px 9px;}
+.wrap{max-width:760px;margin:0 auto;padding:22px 14px 60px}
+h1,h2,.hand{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive}
+header.card{text-align:center}
+h1{margin:.1em 0;font-size:1.9rem}
+h2{margin:0 0 .4em;font-size:1.35rem}
+.card{position:relative;background:var(--paper);padding:26px 20px 20px;margin:30px 0;
+  box-shadow:0 3px 9px rgba(40,25,10,.38);border-radius:2px}
+.card:nth-of-type(odd){transform:rotate(-.35deg)}
+.card:nth-of-type(even){transform:rotate(.3deg)}
+.card::before{content:"";position:absolute;top:-11px;left:50%;width:92px;height:24px;margin-left:-46px;
+  background:var(--tape);opacity:.9;transform:rotate(-2deg);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.card.pin::before{width:18px;height:18px;margin-left:-9px;border-radius:50%;top:-8px;background:var(--purple);
+  box-shadow:inset -3px -3px 4px rgba(0,0,0,.3),0 2px 3px rgba(0,0,0,.4);opacity:1}
+.card.pin.g::before{background:var(--green)}
+.num{display:inline-block;font:700 .78rem/1 Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;
+  color:#fff;background:var(--purple);padding:5px 9px;border-radius:3px;margin-bottom:8px}
+.num.g{background:var(--green)}
+p{margin:.55em 0}
+.small{font-size:.9rem;color:var(--soft)}
+canvas{display:block;width:100%;height:auto;background:#fffdf7;border:1px solid var(--line);touch-action:manipulation}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair>*{min-width:0}
+.pair.files{grid-template-columns:1fr 1fr}
+button{font:600 1rem Arial,sans-serif;padding:11px 15px;border:2px solid var(--ink);background:#fff;color:var(--ink);
+  border-radius:6px;cursor:pointer;min-height:46px}
+button.on{background:var(--purple);border-color:var(--purple);color:#fff}
+button.go{background:var(--green);border-color:var(--green);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+textarea,input[type=text]{width:100%;font:1rem Georgia,serif;padding:10px;border:1px solid #9c9282;border-radius:4px;background:#fff}
+textarea{min-height:70px}
+label{display:block;font-weight:700;margin:10px 0 4px}
+.status{min-height:1.6em;font:600 .98rem Arial,sans-serif;margin:8px 0}
+.status.ok{color:var(--green)} .status.no{color:var(--warn)}
+.reveal{border-left:5px solid var(--green);background:#eef6ee;padding:10px 14px;margin:12px 0}
+.hidden{display:none !important}
+figure{margin:12px 0}
+figure img{width:100%;height:auto;border:1px solid var(--line);background:#efe8d8;min-height:120px}
+figcaption{font-size:.86rem;color:var(--soft);margin-top:4px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.note{background:#fff;border:1px solid var(--line);padding:10px 12px;border-top:4px solid var(--purple)}
+.note:nth-child(2){border-top-color:var(--green)} .note:nth-child(3){border-top-color:var(--ink)}
+.note b{display:block;font-family:"Segoe Print","Bradley Hand",cursive}
+ul.paths{padding-left:1.1em} ul.paths li{margin:.4em 0}
+.cmp{position:relative;width:100%;aspect-ratio:4/3;background:#efe8d8;border:1px solid var(--line);overflow:hidden}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cmp .top{position:absolute;inset:0;overflow:hidden}
+.cmp .bar{position:absolute;top:0;bottom:0;width:3px;background:var(--purple);pointer-events:none}
+.cmp .tag{position:absolute;bottom:6px;font:700 .75rem Arial,sans-serif;background:rgba(42,38,34,.75);color:#fff;padding:3px 7px;border-radius:3px}
+.cmp .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--soft);text-align:center;padding:20px}
+input[type=range]{width:100%;margin:12px 0;accent-color:var(--purple);height:30px}
+input[type=file]{font:1rem Arial,sans-serif;max-width:100%;width:100%}
+#copybox{font:0.92rem/1.4 Consolas,monospace;min-height:210px;background:#fff}
+.todo{color:var(--warn);font:600 .95rem Arial,sans-serif}
+@media(max-width:560px){.pair.files{grid-template-columns:1fr}.three{grid-template-columns:1fr}.pair{gap:6px}h1{font-size:1.5rem}}
+
+.sw{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid #2a2622;vertical-align:-3px;margin-right:6px}
+.ctl{margin:8px 0}.ctl>b{display:block;font:700 .9rem Arial,sans-serif;margin-bottom:2px}
+.ctl .row{margin:4px 0}
+.linkout{background:#fff;border:1px dashed #9c9282;padding:8px 12px;margin:10px 0;font-size:.95rem}
+
+details.more{margin:10px 0;border:1px solid var(--line);background:#fff;border-radius:6px}
+details.more summary{cursor:pointer;font:600 1rem Arial,sans-serif;padding:12px 14px;min-height:46px}
+details.more summary:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+details.more ul{margin:0 0 10px;padding-right:12px}
+p.seen{border-left:5px solid var(--purple);background:#f3eef8;padding:10px 14px;margin:14px 0}
+canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.kbd{font-size:.88rem;color:var(--soft)}
+
+.words{background:#fff;border:1px solid var(--line);border-top:4px solid var(--green);padding:10px 14px;margin:14px 0}
+.words b.h{font-family:"Segoe Print","Bradley Hand",cursive;display:block;margin-bottom:4px}
+.words dl{margin:0}.words dt{font-weight:700;display:inline}.words dd{display:inline;margin:0}
+.words div{margin:.3em 0}
+.lookr{border-left:5px solid var(--green);background:#eef6ee;padding:8px 12px;margin:6px 0 14px;font-size:.96rem}
+.walllink{text-align:center;margin:18px 0}
+.walllink a{display:inline-block;background:var(--paper);padding:10px 16px;border-radius:6px;font:600 1rem Arial,sans-serif;color:var(--ink)}
+
+.day{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.day figure{margin:0}.day img{min-height:0;background:#fff}
+</style></head><body><div class="wrap">
+<header class="card"><div class="hand" style="color:var(--purple)">The Elements of Art</div><h1>My Wall</h1>
+<p>Every version you have loaded into a Compare slider, kept on this device only.</p></header>
+<div id="wall"></div>
+<section class="card"><h2>Housekeeping</h2><p class="small">Clearing the wall removes these small copies from this device. Your original files are not touched.</p>
+<div class="row"><button id="clr">Clear my wall</button></div><div class="status" id="clrStat"></div></section>
+</div><script>
+(function(){var K="eoa-wall-v1",w={};try{w=JSON.parse(localStorage.getItem(K)||"{}");}catch(e){}
+var box=document.getElementById("wall"),ids=Object.keys(w).sort(function(a,b){return (w[a].day||0)-(w[b].day||0);}),any=false;
+ids.forEach(function(id){var m=w[id],ns=Object.keys(m.imgs||{}).sort();if(!ns.length)return;any=true;
+  var s=document.createElement("section");s.className="card";
+  var h=document.createElement("h2");h.textContent="Day "+m.day+": "+m.title;s.appendChild(h);
+  var d=document.createElement("div");d.className="day";
+  ns.forEach(function(n){var f=document.createElement("figure"),i=document.createElement("img"),c=document.createElement("figcaption");
+    i.src=m.imgs[n];i.alt="Day "+m.day+", Version "+n;c.textContent="Version "+n;f.appendChild(i);f.appendChild(c);d.appendChild(f);});
+  s.appendChild(d);if(m.did){var p=document.createElement("p");p.textContent="What the change did: "+m.did;s.appendChild(p);}
+  var a=document.createElement("a");a.href="../"+id+"/";a.textContent="Back to this day";s.appendChild(a);box.appendChild(s);});
+if(!any){var e=document.createElement("section");e.className="card";e.innerHTML="<h2>Nothing here yet</h2><p>Load your versions into a day's Compare slider and they will appear here.</p>";box.appendChild(e);}
+var armed=false,b=document.getElementById("clr"),st=document.getElementById("clrStat");
+b.addEventListener("click",function(){if(!armed){armed=true;b.textContent="Tap again to clear everything";return;}
+  try{localStorage.removeItem(K);st.textContent="Cleared.";st.className="status ok";box.innerHTML="";}catch(e){st.textContent="Could not clear.";st.className="status no";}
+  armed=false;b.textContent="Clear my wall";});
+})();
+</script></body></html>

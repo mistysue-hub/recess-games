@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color: Bright, Dull, Light, Dark</title>
+<style>
+:root{
+  --cork:#b98a5a; --cork2:#a97a4c; --paper:#fbf7ee; --ink:#2a2622; --soft:#6a6259;
+  --green:#3f8f5b; --purple:#7a4fa3; --tape:#e9dfb4; --line:#d9d0bf; --warn:#a4452c;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);line-height:1.5;
+  background-color:var(--cork);
+  background-image:radial-gradient(var(--cork2) 1.2px,transparent 1.3px),radial-gradient(#c79a6b 1px,transparent 1.2px);
+  background-size:13px 13px,19px 19px;background-position:0 0,6px 9px;}
+.wrap{max-width:760px;margin:0 auto;padding:22px 14px 60px}
+h1,h2,.hand{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive}
+header.card{text-align:center}
+h1{margin:.1em 0;font-size:1.9rem}
+h2{margin:0 0 .4em;font-size:1.35rem}
+.card{position:relative;background:var(--paper);padding:26px 20px 20px;margin:30px 0;
+  box-shadow:0 3px 9px rgba(40,25,10,.38);border-radius:2px}
+.card:nth-of-type(odd){transform:rotate(-.35deg)}
+.card:nth-of-type(even){transform:rotate(.3deg)}
+.card::before{content:"";position:absolute;top:-11px;left:50%;width:92px;height:24px;margin-left:-46px;
+  background:var(--tape);opacity:.9;transform:rotate(-2deg);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.card.pin::before{width:18px;height:18px;margin-left:-9px;border-radius:50%;top:-8px;background:var(--purple);
+  box-shadow:inset -3px -3px 4px rgba(0,0,0,.3),0 2px 3px rgba(0,0,0,.4);opacity:1}
+.card.pin.g::before{background:var(--green)}
+.num{display:inline-block;font:700 .78rem/1 Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;
+  color:#fff;background:var(--purple);padding:5px 9px;border-radius:3px;margin-bottom:8px}
+.num.g{background:var(--green)}
+p{margin:.55em 0}
+.small{font-size:.9rem;color:var(--soft)}
+canvas{display:block;width:100%;height:auto;background:#fffdf7;border:1px solid var(--line);touch-action:manipulation}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair>*{min-width:0}
+.pair.files{grid-template-columns:1fr 1fr}
+button{font:600 1rem Arial,sans-serif;padding:11px 15px;border:2px solid var(--ink);background:#fff;color:var(--ink);
+  border-radius:6px;cursor:pointer;min-height:46px}
+button.on{background:var(--purple);border-color:var(--purple);color:#fff}
+button.go{background:var(--green);border-color:var(--green);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+textarea,input[type=text]{width:100%;font:1rem Georgia,serif;padding:10px;border:1px solid #9c9282;border-radius:4px;background:#fff}
+textarea{min-height:70px}
+label{display:block;font-weight:700;margin:10px 0 4px}
+.status{min-height:1.6em;font:600 .98rem Arial,sans-serif;margin:8px 0}
+.status.ok{color:var(--green)} .status.no{color:var(--warn)}
+.reveal{border-left:5px solid var(--green);background:#eef6ee;padding:10px 14px;margin:12px 0}
+.hidden{display:none !important}
+figure{margin:12px 0}
+figure img{width:100%;height:auto;border:1px solid var(--line);background:#efe8d8;min-height:120px}
+figcaption{font-size:.86rem;color:var(--soft);margin-top:4px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.note{background:#fff;border:1px solid var(--line);padding:10px 12px;border-top:4px solid var(--purple)}
+.note:nth-child(2){border-top-color:var(--green)} .note:nth-child(3){border-top-color:var(--ink)}
+.note b{display:block;font-family:"Segoe Print","Bradley Hand",cursive}
+ul.paths{padding-left:1.1em} ul.paths li{margin:.4em 0}
+.cmp{position:relative;width:100%;aspect-ratio:4/3;background:#efe8d8;border:1px solid var(--line);overflow:hidden}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cmp .top{position:absolute;inset:0;overflow:hidden}
+.cmp .bar{position:absolute;top:0;bottom:0;width:3px;background:var(--purple);pointer-events:none}
+.cmp .tag{position:absolute;bottom:6px;font:700 .75rem Arial,sans-serif;background:rgba(42,38,34,.75);color:#fff;padding:3px 7px;border-radius:3px}
+.cmp .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--soft);text-align:center;padding:20px}
+input[type=range]{width:100%;margin:12px 0;accent-color:var(--purple);height:30px}
+input[type=file]{font:1rem Arial,sans-serif;max-width:100%;width:100%}
+#copybox{font:0.92rem/1.4 Consolas,monospace;min-height:210px;background:#fff}
+.todo{color:var(--warn);font:600 .95rem Arial,sans-serif}
+@media(max-width:560px){.pair.files{grid-template-columns:1fr}.three{grid-template-columns:1fr}.pair{gap:6px}h1{font-size:1.5rem}}
+
+.sw{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid #2a2622;vertical-align:-3px;margin-right:6px}
+.ctl{margin:8px 0}.ctl>b{display:block;font:700 .9rem Arial,sans-serif;margin-bottom:2px}
+.ctl .row{margin:4px 0}
+.linkout{background:#fff;border:1px dashed #9c9282;padding:8px 12px;margin:10px 0;font-size:.95rem}
+
+details.more{margin:10px 0;border:1px solid var(--line);background:#fff;border-radius:6px}
+details.more summary{cursor:pointer;font:600 1rem Arial,sans-serif;padding:12px 14px;min-height:46px}
+details.more summary:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+details.more ul{margin:0 0 10px;padding-right:12px}
+p.seen{border-left:5px solid var(--purple);background:#f3eef8;padding:10px 14px;margin:14px 0}
+canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.kbd{font-size:.88rem;color:var(--soft)}
+
+.words{background:#fff;border:1px solid var(--line);border-top:4px solid var(--green);padding:10px 14px;margin:14px 0}
+.words b.h{font-family:"Segoe Print","Bradley Hand",cursive;display:block;margin-bottom:4px}
+.words dl{margin:0}.words dt{font-weight:700;display:inline}.words dd{display:inline;margin:0}
+.words div{margin:.3em 0}
+.lookr{border-left:5px solid var(--green);background:#eef6ee;padding:8px 12px;margin:6px 0 14px;font-size:.96rem}
+.walllink{text-align:center;margin:18px 0}
+.walllink a{display:inline-block;background:var(--paper);padding:10px 16px;border-radius:6px;font:600 1rem Arial,sans-serif;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="card">
+  <div class="hand" style="color:var(--purple)">The Elements of Art &middot; Day 6</div>
+  <h1>Color: Bright, Dull, Light, Dark</h1>
+  <p>Make one picture in full colour. Make it again with every colour quietened but one.</p>
+</header>
+<section class="card pin" id="c-recall">
+  <span class="num">Card 1 &middot; Warm-up</span>
+  <h2>Yesterday: warm and cool</h2>
+  <p>One question about yesterday's colours, from memory. No peeking.</p>
+  <p><b>Which colour comes forward most from a blue-green background?</b></p>
+  <div class="row" id="recallPick"></div>
+  <div class="row"><button class="go" id="recallGo">Lock in</button></div>
+  <div class="status" id="recallStat"></div>
+  <div class="reveal hidden" id="recallReveal"></div>
+</section>
+<section class="card" id="c-hook">
+  <span class="num g">Card 2 &middot; Guess</span>
+  <h2>Red patch, green patch</h2>
+<p>Imagine photographing these two patches in black and white. Answer before you read on.</p>
+<canvas id="hookCv" width="720" height="250" aria-label="A red patch and a green patch side by side"></canvas>
+  <p><b>Which patch would come out lighter in the black-and-white photo?</b></p>
+  <div class="row" id="hookPick"></div>
+  <label for="hookWhy">What makes you think so?</label>
+  <input type="text" id="hookWhy" maxlength="200" placeholder="Your guess">
+  <div class="row"><button class="go" id="hookGo">Lock in my guess</button></div>
+  <div class="status" id="hookStat"></div>
+  <div class="reveal hidden" id="hookReveal"></div>
+</section>
+<section class="card pin g" id="c-read">
+  <span class="num">Card 3 &middot; Read</span>
+  <h2>Every colour has three dials</h2>
+  <p>Yesterday was about one property of colour, its temperature. A colour actually has three dials, and you can turn each one without touching the others.</p>
+  <div class="three">
+    <div class="note"><b>Hue</b>The colour's family name: red, orange, blue-green. It is where the colour sits on the colour wheel.</div>
+    <div class="note"><b>Value</b>How light or dark it is. Squint, or picture it in a black-and-white photo, and value is all that is left.</div>
+    <div class="note"><b>Saturation</b>How vivid or how grey it is. A fire engine and a brick can share a hue and a value; the brick is less saturated.</div>
+  </div>
+  <p>Two traps. Dull is not the same as dark: adding black changes value, not just saturation. And hue hides value: two bright colours can be exactly as light as each other, so a picture built only on hue falls apart in black and white.</p>
+  <h2 style="margin-top:18px">Classic: Vermeer</h2>
+  <p>Around 1662 Johannes Vermeer painted a woman at a window, one hand on the frame and the other on a metal water pitcher. Most of the picture is quiet: soft greys, off-whites and muted blues. A few small areas are allowed to be saturated, and they glow because everything round them is not.</p>
+  <p class="linkout">Ask Rocky to open <a href="https://www.metmuseum.org/art/collection/search/437881"><i>Young Woman with a Water Pitcher</i> at The Met</a>. You will need it for the next card.</p>
+  <h2 style="margin-top:18px">Modern: Josef Albers</h2>
+  <p>Josef Albers (1888 to 1976) spent his last twenty-six years painting one format, squares inside squares, in a series called <i>Homage to the Square</i>. He wanted nothing in the picture except colours meeting each other. His 1963 book <i>Interaction of Color</i> starts from one claim: we almost never see a colour as it physically is, because its neighbours change it. His work is under copyright, so it is not copied here. Ask Rocky to open <a href="https://www.metmuseum.org/art/collection/search/489056"><i>Homage to the Square: With Rays</i> at The Met</a>: a dull grey square inside three yellows.</p>
+  <div class="words"><b class="h">Studio words</b><dl><div><dt>Hue:</dt> <dd>a colour's family name.</dd></div><div><dt>Value:</dt> <dd>how light or dark a colour is.</dd></div><div><dt>Saturation:</dt> <dd>how vivid or how grey a colour is.</dd></div><div><dt>Complement:</dt> <dd>the hue directly opposite on the colour wheel.</dd></div><div><dt>Tint:</dt> <dd>a colour made lighter by adding white.</dd></div><div><dt>Shade:</dt> <dd>a colour made darker by adding black.</dd></div></dl></div>
+  <p class="seen"><b>Where you have seen this.</b> Film colourists mute a whole scene and leave one saturated object for the eye to find. Interface designers check their screens in greyscale, because a button that only differs by hue disappears for colour-blind players.</p>
+</section>
+<section class="card pin" id="c-look">
+  <span class="num g">Card 4 &middot; Look Closer</span>
+  <h2>Look closer: Vermeer</h2>
+  <p>Use the Vermeer that Rocky opened from the link above. Answer from what you can see, then compare with what the course noticed.</p>
+  <label for="look0">1. Squint at the picture. Where is the lightest value?</label>
+  <input type="text" id="look0" maxlength="240">
+  <div class="lookr hidden" id="lookR0"></div>
+  <label for="look1">2. Where are the most saturated colours, and how much of the picture do they cover?</label>
+  <input type="text" id="look1" maxlength="240">
+  <div class="lookr hidden" id="lookR1"></div>
+  <label for="look2">3. Look at the edges of the metal pitcher and basin. What is the light doing there?</label>
+  <input type="text" id="look2" maxlength="240">
+  <div class="lookr hidden" id="lookR2"></div>
+  <div class="row"><button class="go" id="lookGo">Lock in my three</button></div>
+  <div class="status" id="lookStat"></div>
+</section>
+<section class="card" id="c-lab">
+  <span class="num">Card 5 &middot; Color Lab 2</span>
+  <h2>Turn one dial at a time</h2>
+  <p>Each row of buttons is one dial. Hue stays fixed unless a task says otherwise.</p>
+  <p><b>Task A.</b> Make this orange duller, but not darker, not lighter, and not grey.</p>
+  <canvas id="vlA" width="720" height="220" aria-label="Color Lab 2 task A: one large colour swatch beside a small reference swatch"></canvas>
+  <div class="ctl"><b>Saturation</b><div class="row" id="sA"></div></div>
+  <div class="ctl"><b>Value</b><div class="row" id="lA"></div></div>
+  <div data-task="0"></div>
+  <p style="margin-top:22px"><b>Task B.</b> The red door should be the star of this house front. You may only change the wall.</p>
+  <canvas id="vlB" width="720" height="300" aria-label="Color Lab 2 task B: a wall with a red door"></canvas>
+  <div class="ctl"><b>Wall saturation</b><div class="row" id="sB"></div></div>
+  <div class="ctl"><b>Wall value</b><div class="row" id="lB"></div></div>
+  <div data-task="1"></div>
+  <p style="margin-top:22px"><b>Task C.</b> Send the far hill as far away as you can, using all three dials.</p>
+  <canvas id="vlC" width="720" height="300" aria-label="Color Lab 2 task C: a far hill behind a near hill"></canvas>
+  <div class="ctl"><b>Far hill temperature</b><div class="row" id="tC"></div></div>
+  <div class="ctl"><b>Far hill saturation</b><div class="row" id="sC"></div></div>
+  <div class="ctl"><b>Far hill value</b><div class="row" id="lC"></div></div>
+  <div data-task="2"></div>
+</section>
+<section class="card pin g" id="c-make">
+  <span class="num g">Card 6 &middot; Make</span>
+  <h2>Your turn: loud, then quiet</h2>
+  <p><b>Version 1 (about 10 minutes).</b> Make a simple picture with four or five colours, all as vivid as your tools allow.</p>
+  <p><b>Version 2 (about 12 minutes).</b> Same picture, same hues, same lights and darks. Change <i>only saturation</i>: quieten every colour toward grey except one.</p>
+    <p><b>Rough is fine.</b> Nobody is grading polish. The one change is what counts.</p>
+  <details class="more"><summary>Ideas for your tools: tap to open</summary><ul class="paths">
+    <li><b>Paint or pencil path.</b> To dull a colour without darkening it, mix in a little of its complement, the colour opposite it on the wheel, or go over it lightly in grey.</li>
+    <li><b>Camera path.</b> Photograph something colourful. Copy the photo and pull the saturation slider most of the way down, then brush or mask one object back to full colour. If your phone cannot do that, photograph one bright object among grey or beige things.</li>
+    <li><b>Digital path.</b> Duplicate the picture and lower saturation area by area by hand, leaving one area alone.</li>
+    <li><b>Want more?</b> Make a Version 3 in pure black, white and grey. Does the picture still read? That is its value structure.</li>
+  </ul></details>
+  <p>Which tools are you using?</p>
+  <div class="row" id="pathPick"><button data-v="pencil or pen">Pencil or pen</button><button data-v="paint or brush">Paint or brush</button><button data-v="digital">Digital</button><button data-v="camera">Camera</button></div>
+</section>
+<section class="card pin" id="c-compare">
+  <span class="num">Card 7 &middot; Compare</span>
+  <h2>Before and after</h2>
+  <p>Load your versions. They stay on this device; nothing is uploaded.</p>
+  <div class="pair files">
+<div><label for="f1">Version 1 (all vivid)</label><input type="file" id="f1" accept="image/*"></div>
+<div><label for="f2">Version 2 (one colour left vivid)</label><input type="file" id="f2" accept="image/*"></div>
+  </div>
+  <div class="status" id="wallStat"></div>
+  
+  <div class="cmp" id="cmp" style="margin-top:12px">
+    <img id="img2" alt="Your Version 2" class="hidden">
+    <div class="top" id="topClip"><img id="img1" alt="Your Version 1" class="hidden"></div>
+    <div class="bar" id="bar" style="left:50%"></div>
+    <span class="tag" style="left:6px">Version 1</span><span class="tag" id="tagR" style="right:6px">Version 2</span>
+    <div class="empty" id="cmpEmpty">Your versions will appear here.</div>
+  </div>
+  <input type="range" id="slide" min="0" max="100" value="50" aria-label="Slide between versions">
+  <div class="row">
+    <button data-s="100">All Version 1</button><button data-s="50">Half and half</button><button data-s="0">All the other version</button>
+  </div>
+  <label>What did you want the quiet version to do?</label>
+  <div class="row" id="rulePick"></div>
+  <label for="did">What did lowering the saturation do to your picture? One sentence.</label>
+  <textarea id="did" maxlength="600"></textarea>
+</section>
+<section class="card" id="c-fresh">
+  <span class="num g">Card 8 &middot; Fresh Look</span>
+  <h2>The newspaper logo</h2>
+<p>A logo has to work in full colour and also in a black-and-white newspaper.</p>
+
+  <p><b>Which pair of colours will fail in the newspaper?</b></p>
+  <div class="row" id="freshPick"></div>
+  <label for="freshWhy">Why that one? Use at least one of today's studio words.</label>
+  <textarea id="freshWhy" maxlength="400"></textarea>
+  <div class="row"><button class="go" id="freshGo">Lock in my answer</button></div>
+  <div class="status" id="freshStat"></div>
+  <div class="reveal hidden" id="freshReveal"></div>
+</section>
+
+<section class="card pin g" id="cLast">
+  <span class="num">Last step</span>
+  <h2>Copy my answers for Rocky</h2>
+  <div id="missing" class="todo"></div>
+  <textarea id="copybox" readonly aria-label="Your answers"></textarea>
+  <div class="row"><button class="go" id="copyBtn">Copy my answers for Rocky</button></div>
+  <div class="status" id="copyStat"></div>
+  <p class="small">Paste this into your chat with Rocky. Keep this page open so Rocky can see your versions in the slider.</p>
+</section>
+<p class="walllink"><a href="../wall/">Open my wall: every piece I have made so far</a></p>
+<p class="small" style="color:#3b2a18;text-align:center"> All other drawings and words were made for this course.</p>
+</div>
+<script>
+window.U={$:function(id){return document.getElementById(id);},INK:"#2a2622",PAPER:"#fffdf7",
+ clear:function(c){var x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle="#fffdf7";x.fillRect(0,0,c.width,c.height);return x;},
+ ball:function(x,cx,cy,r,ux,uy,lit){
+   if(lit===false){x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fillStyle="#cfc8bb";x.fill();x.lineWidth=2;x.strokeStyle="#2a2622";x.stroke();return;}
+   var g=x.createRadialGradient(cx+ux*r*0.5,cy+uy*r*0.5,r*0.05,cx,cy,r*1.05);
+   g.addColorStop(0,"#ffffff");g.addColorStop(0.45,"#b9b2a6");g.addColorStop(1,"#3a352f");
+   x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fillStyle=g;x.fill();},
+ shadow:function(x,cx,cy,rx,ry){x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);x.fillStyle="rgba(42,38,34,.55)";x.fill();},
+ lamp:function(x,px,py,word){x.save();x.translate(px,py);x.strokeStyle="#7a4fa3";x.fillStyle="#7a4fa3";x.lineWidth=3;x.lineCap="round";
+   x.beginPath();x.arc(0,0,16,0,Math.PI*2);x.stroke();
+   for(var i=0;i<8;i++){var a=i*Math.PI/4;x.beginPath();x.moveTo(Math.cos(a)*23,Math.sin(a)*23);x.lineTo(Math.cos(a)*32,Math.sin(a)*32);x.stroke();}
+   x.font="700 16px Arial";x.textAlign="center";x.fillText(word||"lamp",0,54);x.restore();},
+ tag:function(x,t,px,py){x.fillStyle="#7a4fa3";x.font="700 26px Arial";x.textAlign="center";x.fillText(t,px,py);},
+ rng:function(seed){var s=seed;return function(){s=(s*16807)%2147483647;return (s-1)/2147483646;};}
+};
+</script>
+<script>window.MOD={"id": "m06-value", "day": 6, "title": "Color: Bright, Dull, Light, Dark", "header": "ELEMENTS OF ART, DAY 6: COLOR: VALUE AND SATURATION", "labName": "Color Lab 2", "reasons": [["one bright spot", "Send the eye to one spot"], ["a quieter mood", "A quieter mood"], ["older or faded", "Look older or faded"], ["my own idea", "My own idea"]], "reasonWord": "aim for the quiet version", "reasonLine": "Aimed for", "versions": 2, "didLine": null, "didMiss": null, "recall": {"options": [["A", "Violet"], ["B", "Teal"], ["C", "Orange"]], "answer": "C", "reveal": "Warm steps forward from cool. Violet and teal are cool too, so they settle in."}, "look": {"notes": ["Most people pick the white linen on her head and shoulders, next to the window.", "Small areas: the red in the cloth on the table and the blue and yellow of what she is wearing. Most of the picture is quiet, which is why those few colours glow.", "The Met's guide points out that the light gilds and defines their edges, which makes them look more solid."]}, "words": ["hue", "value", "saturation", "complement", "tint", "shade"]};
+(function(){var U=window.U,$=U.$,MOD=window.MOD;
+
+var SAT=[90,60,30,0],LIT=[72,50,30];
+var SO=[["0","Vivid"],["1","Medium"],["2","Dull"],["3","Grey"]],LO=[["0","Light"],["1","Middle"],["2","Dark"]];
+function hsl(h,s,l){return "hsl("+h+","+SAT[s]+"%,"+LIT[l]+"%)";}
+function frame(x,X,Y,W,H){x.lineWidth=2;x.strokeStyle=U.INK;x.strokeRect(X,Y,W,H);}
+function cap(x,t,px,py){x.fillStyle=U.INK;x.font="700 15px Arial";x.textAlign="center";x.fillText(t,px,py);}
+MOD.hook={options:[["red","The red one"],["green","The green one"],["same","About the same"]],answer:"same",
+  reveal:"These two were chosen to have the same value. Hue is so loud that it hides value: take the hue away and the two patches are one grey. A picture that separates things only by hue goes flat in black and white.",
+  draw:function(side,locked){var c=$("hookCv"),x=U.clear(c);
+    [["rgb(205,60,50)",70],["rgb(30,111,60)",390]].forEach(function(p){x.fillStyle=p[0];x.fillRect(p[1],20,260,locked?120:190);frame(x,p[1],20,260,locked?120:190);
+      if(locked){x.fillStyle="rgb(90,90,90)";x.fillRect(p[1],150,260,60);frame(x,p[1],150,260,60);cap(x,"in black and white",p[1]+130,232);}});}};
+MOD.lab=function(api){
+  var L=api.S;if(!L.a)L.a={s:0,l:1};if(!L.b)L.b={s:0,l:1};if(!L.c)L.c={t:0,s:0,l:2};
+  function dA(){var x=U.clear($("vlA"));x.fillStyle=hsl(28,0,1);x.fillRect(40,50,150,120);frame(x,40,50,150,120);cap(x,"where you started",115,195);
+    x.fillStyle=hsl(28,L.a.s,L.a.l);x.fillRect(250,20,430,180);frame(x,250,20,430,180);}
+  function dB(){var x=U.clear($("vlB"));x.fillStyle=hsl(32,L.b.s,L.b.l);x.fillRect(40,20,640,240);frame(x,40,20,640,240);
+    x.fillStyle="hsl(4,85%,50%)";x.fillRect(300,80,120,180);frame(x,300,80,120,180);x.beginPath();x.arc(400,175,6,0,Math.PI*2);x.fillStyle=U.INK;x.fill();
+    x.fillStyle="#8a8272";x.fillRect(40,260,640,30);frame(x,40,260,640,30);}
+  function dC(){var x=U.clear($("vlC"));x.fillStyle="#eef1f4";x.fillRect(0,0,720,300);
+    x.beginPath();x.ellipse(260,300,330,210,0,Math.PI,0);x.closePath();x.fillStyle=hsl(L.c.t?215:25,L.c.s,L.c.l);x.fill();x.lineWidth=2;x.strokeStyle=U.INK;x.stroke();
+    x.beginPath();x.ellipse(520,300,340,110,0,Math.PI,0);x.closePath();x.fillStyle="hsl(120,35%,28%)";x.fill();x.stroke();
+    x.fillStyle="rgba(255,253,247,.82)";x.fillRect(150,150,90,22);x.fillRect(470,240,100,22);cap(x,"far hill",195,166);cap(x,"near hill",520,256);}
+  function dial(id,opts,o,k,i,d){api.group(id,opts,function(){return o[k];},function(v){if(!api.locked(i))o[k]=+v;},d);}
+  dial("sA",SO,L.a,"s",0,dA);dial("lA",LO,L.a,"l",0,dA);
+  dial("sB",SO,L.b,"s",1,dB);dial("lB",LO,L.b,"l",1,dB);
+  dial("tC",[["0","Warm"],["1","Cool"]],L.c,"t",2,dC);dial("sC",SO,L.c,"s",2,dC);dial("lC",LO,L.c,"l",2,dC);
+  api.task(0,{solved:"Saturation went down and value stayed where it was. Dull and dark are different dials.",redraw:dA,
+    check:function(){var s=L.a;if(s.s===2&&s.l===1)return true;
+      if(s.l===2)return "That is darker, not duller. Compare it with the swatch you started from: has its value changed?";
+      if(s.l===0)return "That is lighter, which painters call a tint. The task is about a different dial.";
+      if(s.s===3)return "All the way to grey, and the orange is gone. Stop one step sooner.";
+      return "Still close to where you started. Which dial controls how vivid a colour is?";},
+    show:function(){L.a.s=2;L.a.l=1;}});
+  api.task(1,{solved:"A quiet wall with a different value lets the door do the shouting.",redraw:dB,
+    check:function(){var s=L.b;if(s.s>=2&&s.l!==1)return true;
+      if(s.s<2)return "The wall is nearly as vivid as the door, so they compete. Which dial quietens the wall?";
+      return "Squint. The wall and the door are about the same lightness, so the door's edge melts into the wall.";},
+    show:function(){L.b.s=2;L.b.l=0;}});
+  api.task(2,{solved:"Far things turn cooler, greyer and lighter, because you see them through more air.",redraw:dC,
+    check:function(){var s=L.c;if(s.t===1&&s.s>=2&&s.l===0)return true;
+      if(s.t===0)return "A warm hill comes toward you. Think back to yesterday's mountains.";
+      if(s.s<2)return "That colour is still vivid, and vivid things feel close enough to touch.";
+      return "It is as dark as the near hill, or darker. What does a mile of air do to a dark shape?";},
+    show:function(){L.c.t=1;L.c.s=2;L.c.l=0;}});
+  dA();dB();dC();
+};
+MOD.fresh={options:[["A","Navy blue and pale yellow"],["B","Red and green of the same lightness"],["C","Black and pale pink"]],answer:"B",
+  reveal:"In black and white only value survives. Navy against pale yellow and black against pale pink are far apart in value, so they still read. A red and a green of equal value turn into the same grey, and the logo vanishes."};
+
+})();</script>
+<script>(function(){
+"use strict";
+var MOD=window.MOD, KEY="eoa-"+MOD.id+"-v2", WKEY="eoa-wall-v1";
+var S={hook:{pick:"",why:"",locked:false,side:""},recall:{pick:"",locked:false},look:{a:["","",""],locked:false},
+       lab:{},tasks:[{r:"",t:0},{r:"",t:0},{r:"",t:0}],path:"",rule:"",did:"",
+       fresh:{pick:"",why:"",locked:false,used:[]},extra:{}};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in o)S[k]=o[k];}}catch(e){}
+if(S.hook.side!=="left"&&S.hook.side!=="right")S.hook.side=Math.random()<0.5?"left":"right";
+var IMG={1:false,2:false,3:false};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){return false;}}
+function $(id){return document.getElementById(id);}
+function msg(id,t,ok){var e=$(id);if(!e)return;e.textContent=t;e.className="status "+(ok?"ok":"no");}
+var INK="#2a2622",PAPER="#fffdf7";
+function clear(c){var x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle=PAPER;x.fillRect(0,0,c.width,c.height);return x;}
+function pos(c,ev){var r=c.getBoundingClientRect();return [(ev.clientX-r.left)*c.width/r.width,(ev.clientY-r.top)*c.height/r.height];}
+function group(id,opts,get,set,after){
+  var box=$(id);if(!box)return function(){};
+  if(opts){box.innerHTML="";opts.forEach(function(o){var b=document.createElement("button");b.setAttribute("data-v",String(o[0]));
+    if(o[2]){var sw=document.createElement("span");sw.className="sw";sw.style.background=o[2];b.appendChild(sw);}
+    b.appendChild(document.createTextNode(o[1]));box.appendChild(b);});}
+  function paint(){Array.prototype.forEach.call(box.querySelectorAll("button"),function(b){b.classList.toggle("on",b.getAttribute("data-v")===String(get()));});}
+  box.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;set(b.getAttribute("data-v"));paint();save();if(after)after();refresh();});
+  paint();return paint;
+}
+function lockGroup(id){var b=$(id);if(b)Array.prototype.forEach.call(b.querySelectorAll("button"),function(x){x.disabled=true;});}
+function label(opts,v){for(var i=0;i<opts.length;i++)if(String(opts[i][0])===String(v))return opts[i][1];return v;}
+function clean(t){return String(t||"").replace(/\s+/g," ").trim();}
+function wordsUsed(t){var low=" "+String(t||"").toLowerCase()+" ",out=[];(MOD.words||[]).forEach(function(w){if(low.indexOf(w.toLowerCase())>=0)out.push(w);});return out;}
+window.EOA={$:$,clear:clear,pos:pos,group:group,INK:INK,PAPER:PAPER,msg:msg,S:S,save:save};
+
+/* commit-then-reveal card (guess, warm-up and fresh look) */
+function commit(prefix,cfg,st,minWhy,needWord){
+  if(!cfg)return;
+  var why=$(prefix+"Why");
+  function ans(){return typeof cfg.answer==="function"?cfg.answer(S.hook.side):cfg.answer;}
+  function draw(){if(cfg.draw)cfg.draw(S.hook.side,st.locked);}
+  group(prefix+"Pick",cfg.options,function(){return st.pick;},function(v){if(!st.locked)st.pick=v;});
+  if(why){why.value=st.why||"";why.addEventListener("input",function(){if(!st.locked){st.why=this.value;save();refresh();}});}
+  function show(){
+    if(!st.locked)return;
+    var a=ans(),box=$(prefix+"Reveal");box.classList.remove("hidden");
+    var head=(a===null)?"There is no single right answer here.":
+      (String(st.pick)===String(a)?"Your pick matches the course's.":"The course picks: "+label(cfg.options,a)+".");
+    box.innerHTML="<b></b> <span></span>"+(why?" You wrote: <i></i>":"");
+    box.querySelector("b").textContent=head;box.querySelector("span").innerHTML=cfg.reveal;
+    if(why){box.querySelector("i").textContent=st.why;why.readOnly=true;}
+    $(prefix+"Go").disabled=true;lockGroup(prefix+"Pick");draw();
+  }
+  $(prefix+"Go").addEventListener("click",function(){
+    if(!st.pick){msg(prefix+"Stat","Pick an answer first.",false);return;}
+    if(why&&clean(st.why).length<minWhy){msg(prefix+"Stat",minWhy>3?"Give your reason in a few words first.":"Write your guess first. Any guess counts.",false);return;}
+    if(needWord&&MOD.words&&MOD.words.length){st.used=wordsUsed(st.why);
+      if(!st.used.length){msg(prefix+"Stat","Use at least one of today's studio words in your reason.",false);return;}}
+    st.locked=true;save();msg(prefix+"Stat","",true);show();refresh();
+  });
+  draw();show();
+}
+
+/* look closer: three typed observations, then the course's own */
+function look(){
+  if(!MOD.look)return;
+  var st=S.look;
+  [0,1,2].forEach(function(i){var f=$("look"+i);f.value=st.a[i]||"";f.addEventListener("input",function(){if(!st.locked){st.a[i]=this.value;save();refresh();}});});
+  function show(){if(!st.locked)return;[0,1,2].forEach(function(i){var r=$("lookR"+i);r.classList.remove("hidden");r.innerHTML="<b>The course noticed:</b> "+MOD.look.notes[i];$("look"+i).readOnly=true;});$("lookGo").disabled=true;}
+  $("lookGo").addEventListener("click",function(){
+    for(var i=0;i<3;i++)if(clean(st.a[i]).length<3){msg("lookStat","Answer all three first. Short is fine.",false);return;}
+    st.locked=true;save();msg("lookStat","",true);show();refresh();});
+  show();
+}
+
+/* lab tasks */
+var TASKS=[];
+var api={S:S.lab,save:save,$:$,clear:clear,pos:pos,group:group,INK:INK,PAPER:PAPER,
+  locked:function(i){return !!S.tasks[i].r;},
+  task:function(i,t){
+    TASKS[i]=t;var L="ABC".charAt(i),foot=document.querySelector('[data-task="'+i+'"]');
+    foot.innerHTML='<div class="row"><button class="go" id="chk'+i+'">Check '+L+'</button><button id="shw'+i+'" class="hidden">Show me</button></div><div class="status" id="tst'+i+'"></div>';
+    function fin(how){S.tasks[i].r=how;save();$("chk"+i).disabled=true;$("shw"+i).classList.add("hidden");
+      msg("tst"+i,(how==="Solved"?"Solved. ":"Shown. ")+t.solved,true);if(t.redraw)t.redraw();refresh();}
+    $("chk"+i).addEventListener("click",function(){
+      var r=t.check();if(r===true){fin("Solved");return;}
+      S.tasks[i].t++;save();msg("tst"+i,r,false);if(S.tasks[i].t>=2)$("shw"+i).classList.remove("hidden");refresh();});
+    $("shw"+i).addEventListener("click",function(){t.show();fin("Shown");});
+    if(S.tasks[i].r)fin(S.tasks[i].r);
+  }};
+
+commit("recall",MOD.recall,S.recall,0,false);
+commit("hook",MOD.hook,S.hook,3,false);
+look();
+if(MOD.lab)MOD.lab(api);
+if(MOD.plan)MOD.plan({S:S.extra,save:save,$:$,group:group,refresh:function(){refresh();}});
+commit("fresh",MOD.fresh,S.fresh,10,true);
+
+/* the wall: small copies of each version, kept on this device only */
+function wallGet(){try{return JSON.parse(localStorage.getItem(WKEY)||"{}");}catch(e){return {};}}
+function wallPut(fn){try{var w=wallGet();if(!w[MOD.id])w[MOD.id]={day:MOD.day,title:MOD.title,imgs:{},did:""};w[MOD.id].day=MOD.day;w[MOD.id].title=MOD.title;fn(w[MOD.id]);localStorage.setItem(WKEY,JSON.stringify(w));return true;}catch(e){return false;}}
+
+/* make + compare */
+group("pathPick",null,function(){return S.path;},function(v){S.path=v;});
+group("rulePick",MOD.reasons,function(){return S.rule;},function(v){S.rule=v;});
+$("did").value=S.did;$("did").addEventListener("input",function(){S.did=this.value;save();wallPut(function(m){m.did=clean(S.did);});refresh();});
+var NV=MOD.versions||2, right=2;
+function showImgs(){
+  $("img1").classList.toggle("hidden",!IMG[1]);
+  $("img2").classList.toggle("hidden",!(IMG[2]&&right===2));
+  if($("img3"))$("img3").classList.toggle("hidden",!(IMG[3]&&right===3));
+  $("cmpEmpty").classList.toggle("hidden",IMG[1]||IMG[2]||IMG[3]);
+  $("tagR").textContent="Version "+right;
+}
+function loadImg(n){
+  var inp=$("f"+n);if(!inp)return;
+  inp.addEventListener("change",function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    var url=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){
+      var k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+      var data="";try{c.getContext("2d").drawImage(im,0,0,c.width,c.height);data=c.toDataURL("image/jpeg",0.72);}catch(e){}
+      $("img"+n).src=data||url;IMG[n]=true;
+      var ok=data&&wallPut(function(m){m.imgs[n]=data;});
+      msg("wallStat",ok?"Saved to your wall on this device.":"Shown here, but it could not be saved to your wall.",!!ok);
+      showImgs();refresh();
+    };
+    im.onerror=function(){msg("wallStat","That file could not be read as a picture.",false);};
+    im.src=url;
+  });
+}
+(function(){var w=wallGet()[MOD.id];if(w&&w.imgs)for(var n=1;n<=3;n++)if(w.imgs[n]&&$("img"+n)){$("img"+n).src=w.imgs[n];IMG[n]=true;}})();
+for(var n=1;n<=3;n++)loadImg(n);
+if($("whichPick"))group("whichPick",[[2,"Compare with Version 2"],[3,"Compare with Version 3"]],function(){return right;},function(v){right=+v;showImgs();});
+function setSlide(v){v=Math.max(0,Math.min(100,+v));$("slide").value=v;
+  $("topClip").style.clipPath="inset(0 "+(100-v)+"% 0 0)";$("bar").style.left="calc("+v+"% - 1px)";}
+$("slide").addEventListener("input",function(){setSlide(this.value);});
+Array.prototype.forEach.call(document.querySelectorAll("button[data-s]"),function(b){b.addEventListener("click",function(){setSlide(b.getAttribute("data-s"));});});
+setSlide(50);showImgs();
+
+/* copy box */
+function build(){
+  var miss=[],L=[MOD.header];
+  if(MOD.recall){if(!S.recall.locked)miss.push("Warm-up");
+    L.push("Warm-up: "+(S.recall.locked?("picked "+label(MOD.recall.options,S.recall.pick)+" (course picks "+label(MOD.recall.options,MOD.recall.answer)+")"):"not done"));}
+  if(MOD.hook){
+    if(!S.hook.locked)miss.push("Guess card");
+    var a=typeof MOD.hook.answer==="function"?MOD.hook.answer(S.hook.side):MOD.hook.answer;
+    L.push("Guess: "+(S.hook.locked?("picked "+label(MOD.hook.options,S.hook.pick)+" (course picks "+label(MOD.hook.options,a)+"); wrote: "+clean(S.hook.why)):"not done"));
+  }
+  if(MOD.look){if(!S.look.locked)miss.push("Look Closer");
+    [0,1,2].forEach(function(i){L.push("Look Closer "+(i+1)+": "+(clean(S.look.a[i])||"not written"));});}
+  if(MOD.extraLines)MOD.extraLines(S.extra,L,miss,clean);
+  if(MOD.lab){for(var i=0;i<TASKS.length;i++){var n="ABC".charAt(i);
+    if(!S.tasks[i].r)miss.push(MOD.labName+" task "+n);
+    L.push(MOD.labName+" "+n+": "+(S.tasks[i].r?(S.tasks[i].r+" after "+S.tasks[i].t+" miss"+(S.tasks[i].t===1?"":"es")):"not done"));}}
+  L.push("Made with: "+(S.path||"not chosen"));
+  var have=0;for(var v=1;v<=NV;v++)if(IMG[v])have++;
+  if(have<NV)miss.push("all "+NV+" versions loaded in Compare");
+  L.push("Versions in the Compare slider: "+have+" of "+NV+" loaded");
+  if(MOD.reasons){if(!S.rule)miss.push("the "+MOD.reasonWord);L.push(MOD.reasonLine+": "+(S.rule||"not chosen"));}
+  if(clean(S.did).length<8)miss.push(MOD.didMiss||"what the change did");
+  L.push((MOD.didLine||"What the change did")+": "+(clean(S.did)||"not written"));
+  if(MOD.fresh){
+    if(!S.fresh.locked)miss.push("Fresh Look");
+    var fa=typeof MOD.fresh.answer==="function"?MOD.fresh.answer():MOD.fresh.answer;
+    L.push("Fresh Look: "+(S.fresh.locked?("picked "+label(MOD.fresh.options,S.fresh.pick)+(fa===null?"":" (course picks "+label(MOD.fresh.options,fa)+")")+"; reason: "+clean(S.fresh.why)):"not done"));
+    if(S.fresh.locked)L.push("Studio words used: "+((S.fresh.used||[]).join(", ")||"none"));
+  }
+  L.push("Still missing: "+(miss.length?miss.join("; "):"nothing"));
+  return {text:L.join("\n"),miss:miss};
+}
+function refresh(){var b=build();$("copybox").value=b.text;
+  $("missing").textContent=b.miss.length?("Still to do: "+b.miss.join("; ")+"."):"Everything is done.";
+  $("missing").style.color=b.miss.length?"":"#3f8f5b";}
+window.EOA.refresh=refresh;
+function fallbackCopy(box){try{box.focus();box.select();box.setSelectionRange(0,box.value.length);return document.execCommand("copy");}catch(e){return false;}}
+$("copyBtn").addEventListener("click",function(){
+  refresh();var box=$("copybox"),text=box.value;
+  function fin(ok){var saved=save();
+    if(ok)msg("copyStat","Copied! Paste it into your chat with Rocky."+(saved?"":" (Your progress could not be saved on this device, but the copy worked.)"),true);
+    else{box.focus();box.select();msg("copyStat","The copy did not work. The text above is selected: copy it by hand, then paste it to Rocky.",false);}}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){fin(true);},function(){fin(fallbackCopy(box));});}
+  else fin(fallbackCopy(box));
+});
+refresh();
+})();
+</script>
+</body>
+</html>

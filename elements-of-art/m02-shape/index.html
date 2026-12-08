@@ -83,6 +83,14 @@ details.more ul{margin:0 0 10px;padding-right:12px}
 p.seen{border-left:5px solid var(--purple);background:#f3eef8;padding:10px 14px;margin:14px 0}
 canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
 .kbd{font-size:.88rem;color:var(--soft)}
+
+.words{background:#fff;border:1px solid var(--line);border-top:4px solid var(--green);padding:10px 14px;margin:14px 0}
+.words b.h{font-family:"Segoe Print","Bradley Hand",cursive;display:block;margin-bottom:4px}
+.words dl{margin:0}.words dt{font-weight:700;display:inline}.words dd{display:inline;margin:0}
+.words div{margin:.3em 0}
+.lookr{border-left:5px solid var(--green);background:#eef6ee;padding:8px 12px;margin:6px 0 14px;font-size:.96rem}
+.walllink{text-align:center;margin:18px 0}
+.walllink a{display:inline-block;background:var(--paper);padding:10px 16px;border-radius:6px;font:600 1rem Arial,sans-serif;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -92,8 +100,18 @@ canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
   <h1>Shape: Built or Grown</h1>
   <p>Make one picture from ruler-and-compass shapes. Make it again from shapes no ruler could draw.</p>
 </header>
-<section class="card pin" id="c1">
-  <span class="num">Card 1 &middot; Guess</span>
+<section class="card pin" id="c-recall">
+  <span class="num">Card 1 &middot; Warm-up</span>
+  <h2>Yesterday: line</h2>
+  <p>One question about yesterday's lines, from memory. No peeking.</p>
+  <p><b>One mug sits in front of another. Which outline do you give the front mug?</b></p>
+  <div class="row" id="recallPick"></div>
+  <div class="row"><button class="go" id="recallGo">Lock in</button></div>
+  <div class="status" id="recallStat"></div>
+  <div class="reveal hidden" id="recallReveal"></div>
+</section>
+<section class="card" id="c-hook">
+  <span class="num g">Card 2 &middot; Guess</span>
   <h2>One circle, one question</h2>
 <p>Artists sort shapes into two families: <b>geometric</b> and <b>organic</b>. Guess before you read on.</p>
 <canvas id="hookCv" width="720" height="240" aria-label="A plain filled circle"></canvas>
@@ -105,8 +123,8 @@ canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
   <div class="status" id="hookStat"></div>
   <div class="reveal hidden" id="hookReveal"></div>
 </section>
-<section class="card" id="c2">
-  <span class="num g">Card 2 &middot; Read</span>
+<section class="card pin g" id="c-read">
+  <span class="num">Card 3 &middot; Read</span>
   <h2>Two families of shape</h2>
   <p>A shape is a flat area with an edge. Every shape leans toward one of two families.</p>
   <div class="three">
@@ -119,10 +137,27 @@ canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
   <p>Find the two families in one picture. The wave is all organic shape: no two fingers of foam match. Far away, Mount Fuji is a small, steady triangle. The print works because the grown shape towers over the built one.</p>
   <h2 style="margin-top:18px">Modern and contemporary: Matisse and Carmen Herrera</h2>
   <p>Late in life, when illness kept him from painting, Henri Matisse cut shapes straight out of painted paper with scissors: leaves, animals, dancers. Carmen Herrera (1915 to 2022) spent decades painting razor-sharp geometric shapes in two or three flat colours. Their work is under copyright, so it is not copied here. Ask Rocky to open <a href="https://www.tate.org.uk/whats-on/tate-modern/henri-matisse-cut-outs">Matisse's cut-outs at Tate</a> and <a href="https://whitney.org/exhibitions/carmen-herrera">Herrera's show at the Whitney</a>, and decide which family each shape belongs to.</p>
+  <div class="words"><b class="h">Studio words</b><dl><div><dt>Geometric:</dt> <dd>regular and repeatable, like a circle or square.</dd></div><div><dt>Organic:</dt> <dd>irregular, like something grown, torn or worn.</dd></div><div><dt>Positive shape:</dt> <dd>the shape of the thing itself.</dd></div><div><dt>Negative shape:</dt> <dd>the shape of the space around and between things.</dd></div><div><dt>Silhouette:</dt> <dd>a shape filled in flat, with no detail inside.</dd></div></dl></div>
   <p class="seen"><b>Where you have seen this.</b> Character designers pick a shape family on purpose: round and soft for someone friendly, sharp and angular for someone dangerous. Road signs and game icons lean geometric so you can read them in a blink.</p>
 </section>
-<section class="card pin g" id="c3">
-  <span class="num">Card 3 &middot; Shape Lab</span>
+<section class="card pin" id="c-look">
+  <span class="num g">Card 4 &middot; Look Closer</span>
+  <h2>Look closer: Hokusai</h2>
+  <p>Scroll back to the wave. Answer from what you can see, then compare with what the course noticed.</p>
+  <label for="look0">1. Find the one clearly geometric shape in the print. What is it?</label>
+  <input type="text" id="look0" maxlength="240">
+  <div class="lookr hidden" id="lookR0"></div>
+  <label for="look1">2. What do the tips of the foam remind you of, and are any two the same?</label>
+  <input type="text" id="look1" maxlength="240">
+  <div class="lookr hidden" id="lookR1"></div>
+  <label for="look2">3. Look at the empty sky inside the curl of the wave. What shape is it, and what sits in it?</label>
+  <input type="text" id="look2" maxlength="240">
+  <div class="lookr hidden" id="lookR2"></div>
+  <div class="row"><button class="go" id="lookGo">Lock in my three</button></div>
+  <div class="status" id="lookStat"></div>
+</section>
+<section class="card" id="c-lab">
+  <span class="num">Card 5 &middot; Shape Lab</span>
   <h2>One shape, two dials</h2>
   <p>Each row of buttons changes one thing about the shape. Tap to try, then check.</p>
   <p><b>Task A.</b> Turn this cut crystal into a river pebble.</p>
@@ -135,9 +170,16 @@ canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
   <div class="ctl"><b>Corners</b><div class="row" id="cB"></div></div>
   <div class="ctl"><b>Sides</b><div class="row" id="eB"></div></div>
   <div data-task="1"></div>
+  <p style="margin-top:22px"><b>Task C.</b> A stop sign stands in front of a cloud. Give each one its shape family, then use line weight from Day 1 to put the sign in front.</p>
+  <canvas id="shC" width="720" height="300" aria-label="Shape Lab task C: a sign in front of a cloud"></canvas>
+  <div class="ctl"><b>Sign shape</b><div class="row" id="c1C"></div></div>
+  <div class="ctl"><b>Sign outline</b><div class="row" id="c2C"></div></div>
+  <div class="ctl"><b>Cloud shape</b><div class="row" id="c3C"></div></div>
+  <div class="ctl"><b>Cloud outline</b><div class="row" id="c4C"></div></div>
+  <div data-task="2"></div>
 </section>
-<section class="card" id="c4">
-  <span class="num g">Card 4 &middot; Make</span>
+<section class="card pin g" id="c-make">
+  <span class="num g">Card 6 &middot; Make</span>
   <h2>Your turn: built, then grown</h2>
   <p><b>Version 1 (about 10 minutes).</b> Make a simple picture of one thing (a face, a tree, a city block, a robot) using <i>only geometric shapes</i>. Five to nine shapes is plenty.</p>
   <p><b>Version 2 (about 10 minutes).</b> Same picture, same sizes, places and colours. Change <i>only</i> the family: every shape becomes organic.</p>
@@ -151,14 +193,15 @@ canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
   <p>Which tools are you using?</p>
   <div class="row" id="pathPick"><button data-v="pencil or pen">Pencil or pen</button><button data-v="paint or brush">Paint or brush</button><button data-v="digital">Digital</button><button data-v="camera">Camera</button></div>
 </section>
-<section class="card pin" id="c5">
-  <span class="num">Card 5 &middot; Compare</span>
+<section class="card pin" id="c-compare">
+  <span class="num">Card 7 &middot; Compare</span>
   <h2>Before and after</h2>
   <p>Load your versions. They stay on this device; nothing is uploaded.</p>
   <div class="pair files">
 <div><label for="f1">Version 1 (geometric)</label><input type="file" id="f1" accept="image/*"></div>
 <div><label for="f2">Version 2 (organic)</label><input type="file" id="f2" accept="image/*"></div>
   </div>
+  <div class="status" id="wallStat"></div>
   
   <div class="cmp" id="cmp" style="margin-top:12px">
     <img id="img2" alt="Your Version 2" class="hidden">
@@ -176,14 +219,14 @@ canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
   <label for="did">What did changing the shape family do to your picture? One sentence.</label>
   <textarea id="did" maxlength="600"></textarea>
 </section>
-<section class="card" id="c6">
-  <span class="num g">Card 6 &middot; Fresh Look</span>
+<section class="card" id="c-fresh">
+  <span class="num g">Card 8 &middot; Fresh Look</span>
   <h2>Three shapes, one stranger</h2>
 <p>Two of these shapes belong to one family. One belongs to the other.</p>
 <canvas id="freshCv" width="720" height="240" aria-label="Three shapes labelled A, B and C"></canvas>
   <p><b>Which one is the organic shape?</b></p>
   <div class="row" id="freshPick"></div>
-  <label for="freshWhy">Why that one?</label>
+  <label for="freshWhy">Why that one? Use at least one of today's studio words.</label>
   <textarea id="freshWhy" maxlength="400"></textarea>
   <div class="row"><button class="go" id="freshGo">Lock in my answer</button></div>
   <div class="status" id="freshStat"></div>
@@ -199,6 +242,7 @@ canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
   <div class="status" id="copyStat"></div>
   <p class="small">Paste this into your chat with Rocky. Keep this page open so Rocky can see your versions in the slider.</p>
 </section>
+<p class="walllink"><a href="../wall/">Open my wall: every piece I have made so far</a></p>
 <p class="small" style="color:#3b2a18;text-align:center">Hokusai image: The Metropolitan Museum of Art, Open Access. All other drawings and words were made for this course.</p>
 </div>
 <script>
@@ -218,7 +262,7 @@ window.U={$:function(id){return document.getElementById(id);},INK:"#2a2622",PAPE
  rng:function(seed){var s=seed;return function(){s=(s*16807)%2147483647;return (s-1)/2147483646;};}
 };
 </script>
-<script>window.MOD={"id": "m02-shape", "header": "ELEMENTS OF ART, DAY 2: SHAPE", "labName": "Shape Lab", "reasons": [["alive", "More alive"], ["soft", "Softer or calmer"], ["wild", "Wilder or messier"], ["my own idea", "My own idea"]], "reasonWord": "feeling you aimed for", "reasonLine": "Aimed for", "versions": 2, "didLine": null, "didMiss": null};
+<script>window.MOD={"id": "m02-shape", "day": 2, "title": "Shape: Built or Grown", "header": "ELEMENTS OF ART, DAY 2: SHAPE", "labName": "Shape Lab", "reasons": [["alive", "More alive"], ["soft", "Softer or calmer"], ["wild", "Wilder or messier"], ["my own idea", "My own idea"]], "reasonWord": "feeling you aimed for", "reasonLine": "Aimed for", "versions": 2, "didLine": null, "didMiss": null, "recall": {"options": [["A", "A thinner one"], ["B", "The same as the back mug"], ["C", "A heavier one"]], "answer": "C", "reveal": "Near things get the louder line."}, "look": {"notes": ["Mount Fuji: a small, steady triangle low in the middle.", "Many people see claws or fingers reaching down at the boats. No two match, which is what makes them organic.", "A rounded hollow, almost a circle, with Fuji sitting inside it. The empty shape is doing as much work as the wave."]}, "words": ["geometric", "organic", "positive shape", "negative shape", "silhouette"]};
 (function(){var U=window.U,$=U.$,MOD=window.MOD;
 
 var NO=[0.9,-0.7,0.5,-1,0.8,-0.4,0.6,-0.9];
@@ -262,12 +306,30 @@ MOD.fresh={options:[["A","Shape A"],["B","Shape B"],["C","Shape C"]],answer:"B",
     x.beginPath();x.roundRect?x.roundRect(500,45,180,130,34):x.rect(500,45,180,130);x.fillStyle="#2a2622";x.fill();
     U.tag(x,"A",130,225);U.tag(x,"B",360,225);U.tag(x,"C",590,225);}};
 
+
+var lab0=MOD.lab;MOD.lab=function(api){lab0(api);var L=api.S;if(!L.c)L.c={sf:1,sw:1,cf:0,cw:3};
+  var FAM=[["0","Geometric"],["1","Organic"]],WT=[["1","Thin"],["2","Medium"],["3","Thick"]],PXW=[0,2,4.5,8];
+  function dC(){var x=U.clear($("shC"));x.lineJoin="round";x.strokeStyle=U.INK;
+    shape(x,450,115,95,L.c.cf?3:0,L.c.cf?2:0,"#dfe6ea",L.c.cf?8:6);x.lineWidth=PXW[L.c.cw];x.stroke();
+    x.fillStyle="#6a6259";x.fillRect(292,210,16,90);
+    shape(x,300,165,84,L.c.sf?3:0,L.c.sf?2:0,"#c8452e",8);x.lineWidth=PXW[L.c.sw];x.stroke();}
+  function g(id,o,k){api.group(id,o,function(){return L.c[k];},function(v){if(!api.locked(2))L.c[k]=+v;},dC);}
+  g("c1C",FAM,"sf");g("c2C",WT,"sw");g("c3C",FAM,"cf");g("c4C",WT,"cw");
+  api.task(2,{solved:"The made thing is geometric, the grown thing is organic, and the heavier line puts the sign in front.",redraw:dC,
+    check:function(){var s=L.c;if(s.sf===0&&s.cf===1&&s.sw>s.cw)return true;
+      if(s.sf!==0)return "A road sign comes out of a factory. Which family does that put it in?";
+      if(s.cf!==1)return "Has any cloud ever had ruler-straight sides?";
+      return "Both shapes are in the right family. Now the sign has to sit in front of the cloud: think back to Day 1.";},
+    show:function(){L.c={sf:0,sw:3,cf:1,cw:1};api.S.c=L.c;}});
+  dC();};
+
 })();</script>
 <script>(function(){
 "use strict";
-var MOD=window.MOD, KEY="eoa-"+MOD.id+"-v1";
-var S={hook:{pick:"",why:"",locked:false,side:""},lab:{},tasks:[{r:"",t:0},{r:"",t:0}],path:"",rule:"",did:"",
-       fresh:{pick:"",why:"",locked:false},extra:{}};
+var MOD=window.MOD, KEY="eoa-"+MOD.id+"-v2", WKEY="eoa-wall-v1";
+var S={hook:{pick:"",why:"",locked:false,side:""},recall:{pick:"",locked:false},look:{a:["","",""],locked:false},
+       lab:{},tasks:[{r:"",t:0},{r:"",t:0},{r:"",t:0}],path:"",rule:"",did:"",
+       fresh:{pick:"",why:"",locked:false,used:[]},extra:{}};
 try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in o)S[k]=o[k];}}catch(e){}
 if(S.hook.side!=="left"&&S.hook.side!=="right")S.hook.side=Math.random()<0.5?"left":"right";
 var IMG={1:false,2:false,3:false};
@@ -288,31 +350,48 @@ function group(id,opts,get,set,after){
 }
 function lockGroup(id){var b=$(id);if(b)Array.prototype.forEach.call(b.querySelectorAll("button"),function(x){x.disabled=true;});}
 function label(opts,v){for(var i=0;i<opts.length;i++)if(String(opts[i][0])===String(v))return opts[i][1];return v;}
+function clean(t){return String(t||"").replace(/\s+/g," ").trim();}
+function wordsUsed(t){var low=" "+String(t||"").toLowerCase()+" ",out=[];(MOD.words||[]).forEach(function(w){if(low.indexOf(w.toLowerCase())>=0)out.push(w);});return out;}
 window.EOA={$:$,clear:clear,pos:pos,group:group,INK:INK,PAPER:PAPER,msg:msg,S:S,save:save};
 
-/* commit-then-reveal card (hook and fresh look) */
-function commit(prefix,cfg,st,minWhy){
+/* commit-then-reveal card (guess, warm-up and fresh look) */
+function commit(prefix,cfg,st,minWhy,needWord){
   if(!cfg)return;
+  var why=$(prefix+"Why");
   function ans(){return typeof cfg.answer==="function"?cfg.answer(S.hook.side):cfg.answer;}
   function draw(){if(cfg.draw)cfg.draw(S.hook.side,st.locked);}
   group(prefix+"Pick",cfg.options,function(){return st.pick;},function(v){if(!st.locked)st.pick=v;});
-  $(prefix+"Why").value=st.why;
-  $(prefix+"Why").addEventListener("input",function(){if(!st.locked){st.why=this.value;save();refresh();}});
+  if(why){why.value=st.why||"";why.addEventListener("input",function(){if(!st.locked){st.why=this.value;save();refresh();}});}
   function show(){
     if(!st.locked)return;
     var a=ans(),box=$(prefix+"Reveal");box.classList.remove("hidden");
     var head=(a===null)?"There is no single right answer here.":
       (String(st.pick)===String(a)?"Your pick matches the course's.":"The course picks: "+label(cfg.options,a)+".");
-    box.innerHTML="<b></b> <span></span> You wrote: <i></i>";
-    box.querySelector("b").textContent=head;box.querySelector("span").innerHTML=cfg.reveal;box.querySelector("i").textContent=st.why;
-    $(prefix+"Why").readOnly=true;$(prefix+"Go").disabled=true;lockGroup(prefix+"Pick");draw();
+    box.innerHTML="<b></b> <span></span>"+(why?" You wrote: <i></i>":"");
+    box.querySelector("b").textContent=head;box.querySelector("span").innerHTML=cfg.reveal;
+    if(why){box.querySelector("i").textContent=st.why;why.readOnly=true;}
+    $(prefix+"Go").disabled=true;lockGroup(prefix+"Pick");draw();
   }
   $(prefix+"Go").addEventListener("click",function(){
     if(!st.pick){msg(prefix+"Stat","Pick an answer first.",false);return;}
-    if(st.why.trim().length<minWhy){msg(prefix+"Stat",minWhy>3?"Give your reason in a few words first.":"Write your guess first. Any guess counts.",false);return;}
+    if(why&&clean(st.why).length<minWhy){msg(prefix+"Stat",minWhy>3?"Give your reason in a few words first.":"Write your guess first. Any guess counts.",false);return;}
+    if(needWord&&MOD.words&&MOD.words.length){st.used=wordsUsed(st.why);
+      if(!st.used.length){msg(prefix+"Stat","Use at least one of today's studio words in your reason.",false);return;}}
     st.locked=true;save();msg(prefix+"Stat","",true);show();refresh();
   });
   draw();show();
+}
+
+/* look closer: three typed observations, then the course's own */
+function look(){
+  if(!MOD.look)return;
+  var st=S.look;
+  [0,1,2].forEach(function(i){var f=$("look"+i);f.value=st.a[i]||"";f.addEventListener("input",function(){if(!st.locked){st.a[i]=this.value;save();refresh();}});});
+  function show(){if(!st.locked)return;[0,1,2].forEach(function(i){var r=$("lookR"+i);r.classList.remove("hidden");r.innerHTML="<b>The course noticed:</b> "+MOD.look.notes[i];$("look"+i).readOnly=true;});$("lookGo").disabled=true;}
+  $("lookGo").addEventListener("click",function(){
+    for(var i=0;i<3;i++)if(clean(st.a[i]).length<3){msg("lookStat","Answer all three first. Short is fine.",false);return;}
+    st.locked=true;save();msg("lookStat","",true);show();refresh();});
+  show();
 }
 
 /* lab tasks */
@@ -320,7 +399,7 @@ var TASKS=[];
 var api={S:S.lab,save:save,$:$,clear:clear,pos:pos,group:group,INK:INK,PAPER:PAPER,
   locked:function(i){return !!S.tasks[i].r;},
   task:function(i,t){
-    TASKS[i]=t;var L="AB".charAt(i),foot=document.querySelector('[data-task="'+i+'"]');
+    TASKS[i]=t;var L="ABC".charAt(i),foot=document.querySelector('[data-task="'+i+'"]');
     foot.innerHTML='<div class="row"><button class="go" id="chk'+i+'">Check '+L+'</button><button id="shw'+i+'" class="hidden">Show me</button></div><div class="status" id="tst'+i+'"></div>';
     function fin(how){S.tasks[i].r=how;save();$("chk"+i).disabled=true;$("shw"+i).classList.add("hidden");
       msg("tst"+i,(how==="Solved"?"Solved. ":"Shown. ")+t.solved,true);if(t.redraw)t.redraw();refresh();}
@@ -331,24 +410,22 @@ var api={S:S.lab,save:save,$:$,clear:clear,pos:pos,group:group,INK:INK,PAPER:PAP
     if(S.tasks[i].r)fin(S.tasks[i].r);
   }};
 
-commit("hook",MOD.hook,S.hook,3);
+commit("recall",MOD.recall,S.recall,0,false);
+commit("hook",MOD.hook,S.hook,3,false);
+look();
 if(MOD.lab)MOD.lab(api);
 if(MOD.plan)MOD.plan({S:S.extra,save:save,$:$,group:group,refresh:function(){refresh();}});
-commit("fresh",MOD.fresh,S.fresh,10);
+commit("fresh",MOD.fresh,S.fresh,10,true);
+
+/* the wall: small copies of each version, kept on this device only */
+function wallGet(){try{return JSON.parse(localStorage.getItem(WKEY)||"{}");}catch(e){return {};}}
+function wallPut(fn){try{var w=wallGet();if(!w[MOD.id])w[MOD.id]={day:MOD.day,title:MOD.title,imgs:{},did:""};w[MOD.id].day=MOD.day;w[MOD.id].title=MOD.title;fn(w[MOD.id]);localStorage.setItem(WKEY,JSON.stringify(w));return true;}catch(e){return false;}}
 
 /* make + compare */
 group("pathPick",null,function(){return S.path;},function(v){S.path=v;});
 group("rulePick",MOD.reasons,function(){return S.rule;},function(v){S.rule=v;});
-$("did").value=S.did;$("did").addEventListener("input",function(){S.did=this.value;save();refresh();});
+$("did").value=S.did;$("did").addEventListener("input",function(){S.did=this.value;save();wallPut(function(m){m.did=clean(S.did);});refresh();});
 var NV=MOD.versions||2, right=2;
-function loadImg(n){
-  var inp=$("f"+n);if(!inp)return;
-  inp.addEventListener("change",function(){
-    var f=this.files&&this.files[0];if(!f)return;
-    var img=$("img"+n);if(img.src&&img.src.indexOf("blob:")===0)URL.revokeObjectURL(img.src);
-    img.src=URL.createObjectURL(f);IMG[n]=true;showImgs();refresh();
-  });
-}
 function showImgs(){
   $("img1").classList.toggle("hidden",!IMG[1]);
   $("img2").classList.toggle("hidden",!(IMG[2]&&right===2));
@@ -356,6 +433,25 @@ function showImgs(){
   $("cmpEmpty").classList.toggle("hidden",IMG[1]||IMG[2]||IMG[3]);
   $("tagR").textContent="Version "+right;
 }
+function loadImg(n){
+  var inp=$("f"+n);if(!inp)return;
+  inp.addEventListener("change",function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    var url=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){
+      var k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+      var data="";try{c.getContext("2d").drawImage(im,0,0,c.width,c.height);data=c.toDataURL("image/jpeg",0.72);}catch(e){}
+      $("img"+n).src=data||url;IMG[n]=true;
+      var ok=data&&wallPut(function(m){m.imgs[n]=data;});
+      msg("wallStat",ok?"Saved to your wall on this device.":"Shown here, but it could not be saved to your wall.",!!ok);
+      showImgs();refresh();
+    };
+    im.onerror=function(){msg("wallStat","That file could not be read as a picture.",false);};
+    im.src=url;
+  });
+}
+(function(){var w=wallGet()[MOD.id];if(w&&w.imgs)for(var n=1;n<=3;n++)if(w.imgs[n]&&$("img"+n)){$("img"+n).src=w.imgs[n];IMG[n]=true;}})();
 for(var n=1;n<=3;n++)loadImg(n);
 if($("whichPick"))group("whichPick",[[2,"Compare with Version 2"],[3,"Compare with Version 3"]],function(){return right;},function(v){right=+v;showImgs();});
 function setSlide(v){v=Math.max(0,Math.min(100,+v));$("slide").value=v;
@@ -365,20 +461,23 @@ Array.prototype.forEach.call(document.querySelectorAll("button[data-s]"),functio
 setSlide(50);showImgs();
 
 /* copy box */
-function clean(t){return String(t||"").replace(/\s+/g," ").trim();}
 function build(){
   var miss=[],L=[MOD.header];
+  if(MOD.recall){if(!S.recall.locked)miss.push("Warm-up");
+    L.push("Warm-up: "+(S.recall.locked?("picked "+label(MOD.recall.options,S.recall.pick)+" (course picks "+label(MOD.recall.options,MOD.recall.answer)+")"):"not done"));}
   if(MOD.hook){
-    if(!S.hook.locked)miss.push("Card 1 guess");
+    if(!S.hook.locked)miss.push("Guess card");
     var a=typeof MOD.hook.answer==="function"?MOD.hook.answer(S.hook.side):MOD.hook.answer;
-    L.push("Card 1 guess: "+(S.hook.locked?("picked "+label(MOD.hook.options,S.hook.pick)+" (course picks "+label(MOD.hook.options,a)+"); wrote: "+clean(S.hook.why)):"not done"));
+    L.push("Guess: "+(S.hook.locked?("picked "+label(MOD.hook.options,S.hook.pick)+" (course picks "+label(MOD.hook.options,a)+"); wrote: "+clean(S.hook.why)):"not done"));
   }
+  if(MOD.look){if(!S.look.locked)miss.push("Look Closer");
+    [0,1,2].forEach(function(i){L.push("Look Closer "+(i+1)+": "+(clean(S.look.a[i])||"not written"));});}
   if(MOD.extraLines)MOD.extraLines(S.extra,L,miss,clean);
-  if(MOD.lab){["A","B"].forEach(function(n,i){
+  if(MOD.lab){for(var i=0;i<TASKS.length;i++){var n="ABC".charAt(i);
     if(!S.tasks[i].r)miss.push(MOD.labName+" task "+n);
-    L.push(MOD.labName+" "+n+": "+(S.tasks[i].r?(S.tasks[i].r+" after "+S.tasks[i].t+" miss"+(S.tasks[i].t===1?"":"es")):"not done"));});}
+    L.push(MOD.labName+" "+n+": "+(S.tasks[i].r?(S.tasks[i].r+" after "+S.tasks[i].t+" miss"+(S.tasks[i].t===1?"":"es")):"not done"));}}
   L.push("Made with: "+(S.path||"not chosen"));
-  var have=0;for(var n=1;n<=NV;n++)if(IMG[n])have++;
+  var have=0;for(var v=1;v<=NV;v++)if(IMG[v])have++;
   if(have<NV)miss.push("all "+NV+" versions loaded in Compare");
   L.push("Versions in the Compare slider: "+have+" of "+NV+" loaded");
   if(MOD.reasons){if(!S.rule)miss.push("the "+MOD.reasonWord);L.push(MOD.reasonLine+": "+(S.rule||"not chosen"));}
@@ -388,6 +487,7 @@ function build(){
     if(!S.fresh.locked)miss.push("Fresh Look");
     var fa=typeof MOD.fresh.answer==="function"?MOD.fresh.answer():MOD.fresh.answer;
     L.push("Fresh Look: "+(S.fresh.locked?("picked "+label(MOD.fresh.options,S.fresh.pick)+(fa===null?"":" (course picks "+label(MOD.fresh.options,fa)+")")+"; reason: "+clean(S.fresh.why)):"not done"));
+    if(S.fresh.locked)L.push("Studio words used: "+((S.fresh.used||[]).join(", ")||"none"));
   }
   L.push("Still missing: "+(miss.length?miss.join("; "):"nothing"));
   return {text:L.join("\n"),miss:miss};
