@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color: Warm and Cool</title>
+<style>
+:root{
+  --cork:#b98a5a; --cork2:#a97a4c; --paper:#fbf7ee; --ink:#2a2622; --soft:#6a6259;
+  --green:#3f8f5b; --purple:#7a4fa3; --tape:#e9dfb4; --line:#d9d0bf; --warn:#a4452c;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);line-height:1.5;
+  background-color:var(--cork);
+  background-image:radial-gradient(var(--cork2) 1.2px,transparent 1.3px),radial-gradient(#c79a6b 1px,transparent 1.2px);
+  background-size:13px 13px,19px 19px;background-position:0 0,6px 9px;}
+.wrap{max-width:760px;margin:0 auto;padding:22px 14px 60px}
+h1,h2,.hand{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive}
+header.card{text-align:center}
+h1{margin:.1em 0;font-size:1.9rem}
+h2{margin:0 0 .4em;font-size:1.35rem}
+.card{position:relative;background:var(--paper);padding:26px 20px 20px;margin:30px 0;
+  box-shadow:0 3px 9px rgba(40,25,10,.38);border-radius:2px}
+.card:nth-of-type(odd){transform:rotate(-.35deg)}
+.card:nth-of-type(even){transform:rotate(.3deg)}
+.card::before{content:"";position:absolute;top:-11px;left:50%;width:92px;height:24px;margin-left:-46px;
+  background:var(--tape);opacity:.9;transform:rotate(-2deg);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.card.pin::before{width:18px;height:18px;margin-left:-9px;border-radius:50%;top:-8px;background:var(--purple);
+  box-shadow:inset -3px -3px 4px rgba(0,0,0,.3),0 2px 3px rgba(0,0,0,.4);opacity:1}
+.card.pin.g::before{background:var(--green)}
+.num{display:inline-block;font:700 .78rem/1 Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;
+  color:#fff;background:var(--purple);padding:5px 9px;border-radius:3px;margin-bottom:8px}
+.num.g{background:var(--green)}
+p{margin:.55em 0}
+.small{font-size:.9rem;color:var(--soft)}
+canvas{display:block;width:100%;height:auto;background:#fffdf7;border:1px solid var(--line);touch-action:manipulation}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair>*{min-width:0}
+.pair.files{grid-template-columns:1fr 1fr}
+button{font:600 1rem Arial,sans-serif;padding:11px 15px;border:2px solid var(--ink);background:#fff;color:var(--ink);
+  border-radius:6px;cursor:pointer;min-height:46px}
+button.on{background:var(--purple);border-color:var(--purple);color:#fff}
+button.go{background:var(--green);border-color:var(--green);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+textarea,input[type=text]{width:100%;font:1rem Georgia,serif;padding:10px;border:1px solid #9c9282;border-radius:4px;background:#fff}
+textarea{min-height:70px}
+label{display:block;font-weight:700;margin:10px 0 4px}
+.status{min-height:1.6em;font:600 .98rem Arial,sans-serif;margin:8px 0}
+.status.ok{color:var(--green)} .status.no{color:var(--warn)}
+.reveal{border-left:5px solid var(--green);background:#eef6ee;padding:10px 14px;margin:12px 0}
+.hidden{display:none !important}
+figure{margin:12px 0}
+figure img{width:100%;height:auto;border:1px solid var(--line);background:#efe8d8;min-height:120px}
+figcaption{font-size:.86rem;color:var(--soft);margin-top:4px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.note{background:#fff;border:1px solid var(--line);padding:10px 12px;border-top:4px solid var(--purple)}
+.note:nth-child(2){border-top-color:var(--green)} .note:nth-child(3){border-top-color:var(--ink)}
+.note b{display:block;font-family:"Segoe Print","Bradley Hand",cursive}
+ul.paths{padding-left:1.1em} ul.paths li{margin:.4em 0}
+.cmp{position:relative;width:100%;aspect-ratio:4/3;background:#efe8d8;border:1px solid var(--line);overflow:hidden}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cmp .top{position:absolute;inset:0;overflow:hidden}
+.cmp .bar{position:absolute;top:0;bottom:0;width:3px;background:var(--purple);pointer-events:none}
+.cmp .tag{position:absolute;bottom:6px;font:700 .75rem Arial,sans-serif;background:rgba(42,38,34,.75);color:#fff;padding:3px 7px;border-radius:3px}
+.cmp .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--soft);text-align:center;padding:20px}
+input[type=range]{width:100%;margin:12px 0;accent-color:var(--purple);height:30px}
+input[type=file]{font:1rem Arial,sans-serif;max-width:100%;width:100%}
+#copybox{font:0.92rem/1.4 Consolas,monospace;min-height:210px;background:#fff}
+.todo{color:var(--warn);font:600 .95rem Arial,sans-serif}
+@media(max-width:560px){.pair.files{grid-template-columns:1fr}.three{grid-template-columns:1fr}.pair{gap:6px}h1{font-size:1.5rem}}
+
+.sw{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid #2a2622;vertical-align:-3px;margin-right:6px}
+.ctl{margin:8px 0}.ctl>b{display:block;font:700 .9rem Arial,sans-serif;margin-bottom:2px}
+.ctl .row{margin:4px 0}
+.linkout{background:#fff;border:1px dashed #9c9282;padding:8px 12px;margin:10px 0;font-size:.95rem}
+
+details.more{margin:10px 0;border:1px solid var(--line);background:#fff;border-radius:6px}
+details.more summary{cursor:pointer;font:600 1rem Arial,sans-serif;padding:12px 14px;min-height:46px}
+details.more summary:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+details.more ul{margin:0 0 10px;padding-right:12px}
+p.seen{border-left:5px solid var(--purple);background:#f3eef8;padding:10px 14px;margin:14px 0}
+canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.kbd{font-size:.88rem;color:var(--soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="card">
+  <div class="hand" style="color:var(--purple)">The Elements of Art &middot; Day 5</div>
+  <h1>Color: Warm and Cool</h1>
+  <p>Make one picture in warm colours. Make it again in cool ones.</p>
+</header>
+<section class="card pin" id="c1">
+  <span class="num">Card 1 &middot; Guess</span>
+  <h2>Two mountains</h2>
+<p>Same mountain, same size, same place in the frame. Only its colour is different. Answer before you read on.</p>
+<canvas id="hookCv" width="720" height="260" aria-label="Two pictures of the same mountain, one in a warm orange-brown and one in a pale blue"></canvas>
+  <p><b>Which mountain looks farther away?</b></p>
+  <div class="row" id="hookPick"></div>
+  <label for="hookWhy">What makes it look farther?</label>
+  <input type="text" id="hookWhy" maxlength="200" placeholder="Your guess">
+  <div class="row"><button class="go" id="hookGo">Lock in my guess</button></div>
+  <div class="status" id="hookStat"></div>
+  <div class="reveal hidden" id="hookReveal"></div>
+</section>
+<section class="card" id="c2">
+  <span class="num g">Card 2 &middot; Read</span>
+  <h2>Colour has a temperature</h2>
+  <p>Every colour leans warm or cool, and the lean does two jobs at once.</p>
+  <div class="three">
+    <div class="note"><b>Warm</b>Reds, oranges, yellows. They feel like sun and fire. They seem to come toward you.</div>
+    <div class="note"><b>Cool</b>Blues, blue-greens, violets. They feel like shade, water and dusk. They seem to move away.</div>
+    <div class="note"><b>Same thing, new hour</b>Keep every shape and swap the temperature, and the picture changes its time of day, its weather and its mood.</div>
+  </div>
+  <h2 style="margin-top:18px">Classic: Monet</h2>
+  <p>In 1892 and 1893 Claude Monet painted the front of Rouen Cathedral more than thirty times. He moved from one canvas to the next as the day went on. The stone never changed. The colour of the light did, so every canvas has its own palette.</p>
+  <p class="linkout">Ask Rocky to open two of them and put them side by side: <a href="https://www.metmuseum.org/art/collection/search/437124">Rouen Cathedral: The Portal (Sunlight)</a> at The Met, and <a href="https://www.nga.gov/artworks/46654-rouen-cathedral-west-facade-sunlight">Rouen Cathedral, West Fa&ccedil;ade, Sunlight</a> at the National Gallery of Art.</p>
+  <h2 style="margin-top:18px">Contemporary: Olafur Eliasson</h2>
+  <p>In 2003 Olafur Eliasson filled the Turbine Hall of Tate Modern in London with a glowing artificial sun and fine mist. Its lamps gave off a single colour of light, so the whole hall became a one-colour landscape. A mirrored ceiling let visitors see themselves as small figures under the sun. His work is under copyright, so it is not copied here. Ask Rocky to open <a href="https://www.tate.org.uk/whats-on/tate-modern/unilever-series/unilever-series-olafur-eliasson-weather-project"><i>The Weather Project</i> at Tate</a>, and notice what one warm colour does to a crowd.</p>
+  <p class="seen"><b>Where you have seen this.</b> Animated films are planned with a colour script: warm scenes for home and safety, cool ones for night and danger. Game worlds fade far mountains toward blue to make the map feel huge.</p>
+</section>
+<section class="card pin g" id="c3">
+  <span class="num">Card 3 &middot; Color Lab</span>
+  <h2>Paint by temperature</h2>
+  <p>Tap a colour, then tap a part of the scene to paint it. Three colours are warm and three are cool.</p>
+  <div class="row" id="pal"></div>
+  <p><b>Task A.</b> Heat wave. Make the whole scene feel hot.</p>
+  <canvas id="clA" width="720" height="360" aria-label="Color Lab task A: a scene with sky, far hill, near hill and house"></canvas>
+  <div class="ctl"><b>Or paint a part by name</b><div class="row" id="rgA"><button data-k="sky">Sky</button><button data-k="far">Far hill</button><button data-k="near">Near hill</button><button data-k="house">House</button></div></div>
+  <div data-task="0"></div>
+  <p style="margin-top:22px"><b>Task B.</b> Use temperature for depth. Push the far hill back and pull the house forward. Paint every part.</p>
+  <canvas id="clB" width="720" height="360" aria-label="Color Lab task B: the same scene, unpainted"></canvas>
+  <div class="ctl"><b>Or paint a part by name</b><div class="row" id="rgB"><button data-k="sky">Sky</button><button data-k="far">Far hill</button><button data-k="near">Near hill</button><button data-k="house">House</button></div></div>
+  <div data-task="1"></div>
+</section>
+<section class="card" id="c4">
+  <span class="num g">Card 4 &middot; Make</span>
+  <h2>Your turn: one picture, two temperatures</h2>
+  <p><b>Version 1 (about 10 minutes).</b> Make a simple picture of anything using <i>only warm colours</i>, plus white and black if you need them. Three warm colours is enough.</p>
+  <p><b>Version 2 (about 10 minutes).</b> Same picture, same shapes, same lights and darks. Swap every colour for a cool one.</p>
+    <p><b>Rough is fine.</b> Nobody is grading polish. The one change is what counts.</p>
+  <details class="more"><summary>Ideas for your tools: tap to open</summary><ul class="paths">
+    <li><b>Camera path, no drawing needed.</b> Photograph one object under a warm lamp at night. Photograph it again in the same spot by blue daylight from a window, or through a blue plastic folder.</li>
+    <li><b>Digital path.</b> Paint Version 1, duplicate it, and recolour each area by hand. Do not use a filter: choosing each colour is the point.</li>
+    <li><b>Want more?</b> Make a Version 3 that is cool everywhere except one warm spot. Where does the eye go?</li>
+  </ul></details>
+  <p>Which tools are you using?</p>
+  <div class="row" id="pathPick"><button data-v="pencil or pen">Pencil or pen</button><button data-v="paint or brush">Paint or brush</button><button data-v="digital">Digital</button><button data-v="camera">Camera</button></div>
+</section>
+<section class="card pin" id="c5">
+  <span class="num">Card 5 &middot; Compare</span>
+  <h2>Before and after</h2>
+  <p>Load your versions. They stay on this device; nothing is uploaded.</p>
+  <div class="pair files">
+<div><label for="f1">Version 1 (warm)</label><input type="file" id="f1" accept="image/*"></div>
+<div><label for="f2">Version 2 (cool)</label><input type="file" id="f2" accept="image/*"></div>
+  </div>
+  
+  <div class="cmp" id="cmp" style="margin-top:12px">
+    <img id="img2" alt="Your Version 2" class="hidden">
+    <div class="top" id="topClip"><img id="img1" alt="Your Version 1" class="hidden"></div>
+    <div class="bar" id="bar" style="left:50%"></div>
+    <span class="tag" style="left:6px">Version 1</span><span class="tag" id="tagR" style="right:6px">Version 2</span>
+    <div class="empty" id="cmpEmpty">Your versions will appear here.</div>
+  </div>
+  <input type="range" id="slide" min="0" max="100" value="50" aria-label="Slide between versions">
+  <div class="row">
+    <button data-s="100">All Version 1</button><button data-s="50">Half and half</button><button data-s="0">All the other version</button>
+  </div>
+  <label>What changed most when the temperature flipped?</label>
+  <div class="row" id="rulePick"></div>
+  <label for="did">What did swapping warm for cool do to your picture? One sentence.</label>
+  <textarea id="did" maxlength="600"></textarea>
+</section>
+<section class="card" id="c6">
+  <span class="num g">Card 6 &middot; Fresh Look</span>
+  <h2>The sale sign</h2>
+<p>A shop wants one word to jump off this blue-green poster.</p>
+<canvas id="freshCv" width="720" height="240" aria-label="A blue-green poster showing the word SALE three times, labelled A in deep blue, B in green and C in orange"></canvas>
+  <p><b>Which colour makes the word come forward the most?</b></p>
+  <div class="row" id="freshPick"></div>
+  <label for="freshWhy">Why that one?</label>
+  <textarea id="freshWhy" maxlength="400"></textarea>
+  <div class="row"><button class="go" id="freshGo">Lock in my answer</button></div>
+  <div class="status" id="freshStat"></div>
+  <div class="reveal hidden" id="freshReveal"></div>
+</section>
+
+<section class="card pin g" id="cLast">
+  <span class="num">Last step</span>
+  <h2>Copy my answers for Rocky</h2>
+  <div id="missing" class="todo"></div>
+  <textarea id="copybox" readonly aria-label="Your answers"></textarea>
+  <div class="row"><button class="go" id="copyBtn">Copy my answers for Rocky</button></div>
+  <div class="status" id="copyStat"></div>
+  <p class="small">Paste this into your chat with Rocky. Keep this page open so Rocky can see your versions in the slider.</p>
+</section>
+<p class="small" style="color:#3b2a18;text-align:center"> All other drawings and words were made for this course.</p>
+</div>
+<script>
+window.U={$:function(id){return document.getElementById(id);},INK:"#2a2622",PAPER:"#fffdf7",
+ clear:function(c){var x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle="#fffdf7";x.fillRect(0,0,c.width,c.height);return x;},
+ ball:function(x,cx,cy,r,ux,uy,lit){
+   if(lit===false){x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fillStyle="#cfc8bb";x.fill();x.lineWidth=2;x.strokeStyle="#2a2622";x.stroke();return;}
+   var g=x.createRadialGradient(cx+ux*r*0.5,cy+uy*r*0.5,r*0.05,cx,cy,r*1.05);
+   g.addColorStop(0,"#ffffff");g.addColorStop(0.45,"#b9b2a6");g.addColorStop(1,"#3a352f");
+   x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fillStyle=g;x.fill();},
+ shadow:function(x,cx,cy,rx,ry){x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);x.fillStyle="rgba(42,38,34,.55)";x.fill();},
+ lamp:function(x,px,py,word){x.save();x.translate(px,py);x.strokeStyle="#7a4fa3";x.fillStyle="#7a4fa3";x.lineWidth=3;x.lineCap="round";
+   x.beginPath();x.arc(0,0,16,0,Math.PI*2);x.stroke();
+   for(var i=0;i<8;i++){var a=i*Math.PI/4;x.beginPath();x.moveTo(Math.cos(a)*23,Math.sin(a)*23);x.lineTo(Math.cos(a)*32,Math.sin(a)*32);x.stroke();}
+   x.font="700 16px Arial";x.textAlign="center";x.fillText(word||"lamp",0,54);x.restore();},
+ tag:function(x,t,px,py){x.fillStyle="#7a4fa3";x.font="700 26px Arial";x.textAlign="center";x.fillText(t,px,py);},
+ rng:function(seed){var s=seed;return function(){s=(s*16807)%2147483647;return (s-1)/2147483646;};}
+};
+</script>
+<script>window.MOD={"id": "m05-color", "header": "ELEMENTS OF ART, DAY 5: COLOR", "labName": "Color Lab", "reasons": [["time of day", "The time of day"], ["mood", "The mood"], ["depth", "How near or far it feels"], ["something else", "Something else"]], "reasonWord": "biggest change", "reasonLine": "Biggest change", "versions": 2, "didLine": null, "didMiss": null};
+(function(){var U=window.U,$=U.$,MOD=window.MOD;
+
+var PAL=[["0","Red-orange","#d9482b"],["1","Orange","#f0a030"],["2","Yellow","#f2d24b"],["3","Blue","#2f5fa8"],["4","Teal","#3f8f8a"],["5","Violet","#7a6fc0"]];
+var NAMES={sky:"sky",far:"far hill",near:"near hill",house:"house"},ORDER=["house","near","far","sky"];
+function warm(i){return i>=0&&i<=2;}function cool(i){return i>=3;}
+function paths(){var p={};
+  p.sky=new Path2D();p.sky.rect(0,0,720,360);
+  p.far=new Path2D();p.far.ellipse(240,360,300,215,0,Math.PI,0);p.far.closePath();
+  p.near=new Path2D();p.near.ellipse(520,360,340,125,0,Math.PI,0);p.near.closePath();
+  p.house=new Path2D();p.house.rect(470,236,96,68);p.house.moveTo(458,238);p.house.lineTo(518,190);p.house.lineTo(578,238);p.house.closePath();
+  return p;}
+function scene(c,col){var x=U.clear(c),p=paths();
+  ["sky","far","near","house"].forEach(function(k){x.fillStyle=col[k]>=0?PAL[col[k]][2]:"#d8d2c6";x.fill(p[k]);x.lineWidth=2;x.strokeStyle=U.INK;x.stroke(p[k]);});
+  x.fillStyle=U.INK;x.font="700 15px Arial";x.textAlign="center";
+  function lb(k,t,px,py){var n=col[k]>=0?PAL[col[k]][1]:"unpainted";x.fillStyle="rgba(255,253,247,.82)";var w=x.measureText(t+": "+n).width+10;x.fillRect(px-w/2,py-15,w,20);x.fillStyle=U.INK;x.fillText(t+": "+n,px,py);}
+  lb("sky","sky",590,50);lb("far","far hill",190,225);lb("near","near hill",330,330);lb("house","house",518,222);}
+MOD.hook={options:[["left","The left one"],["right","The right one"]],answer:function(side){return side;},
+  reveal:"Distant things really do look paler and bluer, because you see them through more air. So a cool, pale mountain reads as far away, and a warm one steps forward.",
+  draw:function(side){var c=$("hookCv"),x=U.clear(c);
+    [0,1].forEach(function(i){var ox=i*360+20,isCool=(side==="left")===(i===0);
+      x.fillStyle="#f3ede0";x.fillRect(ox,20,320,220);
+      x.beginPath();x.moveTo(ox+40,200);x.lineTo(ox+150,70);x.lineTo(ox+190,110);x.lineTo(ox+225,85);x.lineTo(ox+290,200);x.closePath();
+      x.fillStyle=isCool?"#a9bbdc":"#c8642e";x.fill();
+      x.fillStyle="#8a8272";x.fillRect(ox,200,320,40);x.lineWidth=2;x.strokeStyle=U.INK;x.strokeRect(ox,20,320,220);});}};
+MOD.lab=function(api){
+  var L=api.S,sel=0;
+  if(!L.a)L.a={sky:-1,far:-1,near:-1,house:-1};if(!L.b)L.b={sky:-1,far:-1,near:-1,house:-1};
+  function dA(){scene($("clA"),L.a);}function dB(){scene($("clB"),L.b);}
+  api.group("pal",PAL,function(){return sel;},function(v){sel=+v;});
+  function tap(cv,st,i,dr){cv.addEventListener("click",function(e){if(api.locked(i))return;
+    var q=window.EOA.pos(cv,e),x=cv.getContext("2d"),p=paths();
+    for(var k=0;k<ORDER.length;k++){if(x.isPointInPath(p[ORDER[k]],q[0],q[1])){st[ORDER[k]]=sel;break;}}
+    api.save();dr();});
+    $("rg"+"AB".charAt(i)).addEventListener("click",function(e){var b=e.target.closest("button");if(!b||api.locked(i))return;st[b.getAttribute("data-k")]=sel;api.save();dr();});}
+  tap($("clA"),L.a,0,dA);tap($("clB"),L.b,1,dB);
+  function unpainted(st){for(var k in NAMES)if(st[k]<0)return NAMES[k];return "";}
+  api.task(0,{solved:"All warm: the whole scene bakes.",redraw:dA,
+    check:function(){var u=unpainted(L.a);if(u)return "The "+u+" is still unpainted.";
+      for(var k in NAMES)if(cool(L.a[k]))return "The "+NAMES[k]+" is a cool colour. It reads as shade or water, not heat.";return true;},
+    show:function(){L.a.sky=2;L.a.far=1;L.a.near=0;L.a.house=1;}});
+  api.task(1,{solved:"Cool falls back, warm comes forward. The sky and near hill could go either way.",redraw:dB,
+    check:function(){var u=unpainted(L.b);if(u)return "The "+u+" is still unpainted.";
+      if(warm(L.b.far)&&cool(L.b.house))return "It is the other way round: your far hill pushes toward you and your house sinks back.";
+      if(warm(L.b.far))return "Your far hill is a warm colour, so it pushes toward you.";
+      if(cool(L.b.house))return "Your house is a cool colour, so it sinks back with the distance.";return true;},
+    show:function(){L.b.sky=5;L.b.far=3;L.b.near=4;L.b.house=0;}});
+  dA();dB();
+};
+MOD.fresh={options:[["A","A, deep blue"],["B","B, green"],["C","C, orange"]],answer:"C",
+  reveal:"The poster is cool, and so are deep blue and green, so they settle into it. Orange is the only warm colour there, and warm steps forward from cool.",
+  draw:function(){var c=$("freshCv"),x=U.clear(c);x.fillStyle="#3f8f8a";x.fillRect(20,15,680,170);
+    [["#1f3f7a",130],["#4f9a4a",360],["#f0832a",590]].forEach(function(s,i){x.fillStyle=s[0];x.font="900 62px Arial";x.textAlign="center";x.fillText("SALE",s[1],122);
+      U.tag(x,"ABC".charAt(i),s[1],225);});}};
+
+})();</script>
+<script>(function(){
+"use strict";
+var MOD=window.MOD, KEY="eoa-"+MOD.id+"-v1";
+var S={hook:{pick:"",why:"",locked:false,side:""},lab:{},tasks:[{r:"",t:0},{r:"",t:0}],path:"",rule:"",did:"",
+       fresh:{pick:"",why:"",locked:false},extra:{}};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in o)S[k]=o[k];}}catch(e){}
+if(S.hook.side!=="left"&&S.hook.side!=="right")S.hook.side=Math.random()<0.5?"left":"right";
+var IMG={1:false,2:false,3:false};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){return false;}}
+function $(id){return document.getElementById(id);}
+function msg(id,t,ok){var e=$(id);if(!e)return;e.textContent=t;e.className="status "+(ok?"ok":"no");}
+var INK="#2a2622",PAPER="#fffdf7";
+function clear(c){var x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle=PAPER;x.fillRect(0,0,c.width,c.height);return x;}
+function pos(c,ev){var r=c.getBoundingClientRect();return [(ev.clientX-r.left)*c.width/r.width,(ev.clientY-r.top)*c.height/r.height];}
+function group(id,opts,get,set,after){
+  var box=$(id);if(!box)return function(){};
+  if(opts){box.innerHTML="";opts.forEach(function(o){var b=document.createElement("button");b.setAttribute("data-v",String(o[0]));
+    if(o[2]){var sw=document.createElement("span");sw.className="sw";sw.style.background=o[2];b.appendChild(sw);}
+    b.appendChild(document.createTextNode(o[1]));box.appendChild(b);});}
+  function paint(){Array.prototype.forEach.call(box.querySelectorAll("button"),function(b){b.classList.toggle("on",b.getAttribute("data-v")===String(get()));});}
+  box.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;set(b.getAttribute("data-v"));paint();save();if(after)after();refresh();});
+  paint();return paint;
+}
+function lockGroup(id){var b=$(id);if(b)Array.prototype.forEach.call(b.querySelectorAll("button"),function(x){x.disabled=true;});}
+function label(opts,v){for(var i=0;i<opts.length;i++)if(String(opts[i][0])===String(v))return opts[i][1];return v;}
+window.EOA={$:$,clear:clear,pos:pos,group:group,INK:INK,PAPER:PAPER,msg:msg,S:S,save:save};
+
+/* commit-then-reveal card (hook and fresh look) */
+function commit(prefix,cfg,st,minWhy){
+  if(!cfg)return;
+  function ans(){return typeof cfg.answer==="function"?cfg.answer(S.hook.side):cfg.answer;}
+  function draw(){if(cfg.draw)cfg.draw(S.hook.side,st.locked);}
+  group(prefix+"Pick",cfg.options,function(){return st.pick;},function(v){if(!st.locked)st.pick=v;});
+  $(prefix+"Why").value=st.why;
+  $(prefix+"Why").addEventListener("input",function(){if(!st.locked){st.why=this.value;save();refresh();}});
+  function show(){
+    if(!st.locked)return;
+    var a=ans(),box=$(prefix+"Reveal");box.classList.remove("hidden");
+    var head=(a===null)?"There is no single right answer here.":
+      (String(st.pick)===String(a)?"Your pick matches the course's.":"The course picks: "+label(cfg.options,a)+".");
+    box.innerHTML="<b></b> <span></span> You wrote: <i></i>";
+    box.querySelector("b").textContent=head;box.querySelector("span").innerHTML=cfg.reveal;box.querySelector("i").textContent=st.why;
+    $(prefix+"Why").readOnly=true;$(prefix+"Go").disabled=true;lockGroup(prefix+"Pick");draw();
+  }
+  $(prefix+"Go").addEventListener("click",function(){
+    if(!st.pick){msg(prefix+"Stat","Pick an answer first.",false);return;}
+    if(st.why.trim().length<minWhy){msg(prefix+"Stat",minWhy>3?"Give your reason in a few words first.":"Write your guess first. Any guess counts.",false);return;}
+    st.locked=true;save();msg(prefix+"Stat","",true);show();refresh();
+  });
+  draw();show();
+}
+
+/* lab tasks */
+var TASKS=[];
+var api={S:S.lab,save:save,$:$,clear:clear,pos:pos,group:group,INK:INK,PAPER:PAPER,
+  locked:function(i){return !!S.tasks[i].r;},
+  task:function(i,t){
+    TASKS[i]=t;var L="AB".charAt(i),foot=document.querySelector('[data-task="'+i+'"]');
+    foot.innerHTML='<div class="row"><button class="go" id="chk'+i+'">Check '+L+'</button><button id="shw'+i+'" class="hidden">Show me</button></div><div class="status" id="tst'+i+'"></div>';
+    function fin(how){S.tasks[i].r=how;save();$("chk"+i).disabled=true;$("shw"+i).classList.add("hidden");
+      msg("tst"+i,(how==="Solved"?"Solved. ":"Shown. ")+t.solved,true);if(t.redraw)t.redraw();refresh();}
+    $("chk"+i).addEventListener("click",function(){
+      var r=t.check();if(r===true){fin("Solved");return;}
+      S.tasks[i].t++;save();msg("tst"+i,r,false);if(S.tasks[i].t>=2)$("shw"+i).classList.remove("hidden");refresh();});
+    $("shw"+i).addEventListener("click",function(){t.show();fin("Shown");});
+    if(S.tasks[i].r)fin(S.tasks[i].r);
+  }};
+
+commit("hook",MOD.hook,S.hook,3);
+if(MOD.lab)MOD.lab(api);
+if(MOD.plan)MOD.plan({S:S.extra,save:save,$:$,group:group,refresh:function(){refresh();}});
+commit("fresh",MOD.fresh,S.fresh,10);
+
+/* make + compare */
+group("pathPick",null,function(){return S.path;},function(v){S.path=v;});
+group("rulePick",MOD.reasons,function(){return S.rule;},function(v){S.rule=v;});
+$("did").value=S.did;$("did").addEventListener("input",function(){S.did=this.value;save();refresh();});
+var NV=MOD.versions||2, right=2;
+function loadImg(n){
+  var inp=$("f"+n);if(!inp)return;
+  inp.addEventListener("change",function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    var img=$("img"+n);if(img.src&&img.src.indexOf("blob:")===0)URL.revokeObjectURL(img.src);
+    img.src=URL.createObjectURL(f);IMG[n]=true;showImgs();refresh();
+  });
+}
+function showImgs(){
+  $("img1").classList.toggle("hidden",!IMG[1]);
+  $("img2").classList.toggle("hidden",!(IMG[2]&&right===2));
+  if($("img3"))$("img3").classList.toggle("hidden",!(IMG[3]&&right===3));
+  $("cmpEmpty").classList.toggle("hidden",IMG[1]||IMG[2]||IMG[3]);
+  $("tagR").textContent="Version "+right;
+}
+for(var n=1;n<=3;n++)loadImg(n);
+if($("whichPick"))group("whichPick",[[2,"Compare with Version 2"],[3,"Compare with Version 3"]],function(){return right;},function(v){right=+v;showImgs();});
+function setSlide(v){v=Math.max(0,Math.min(100,+v));$("slide").value=v;
+  $("topClip").style.clipPath="inset(0 "+(100-v)+"% 0 0)";$("bar").style.left="calc("+v+"% - 1px)";}
+$("slide").addEventListener("input",function(){setSlide(this.value);});
+Array.prototype.forEach.call(document.querySelectorAll("button[data-s]"),function(b){b.addEventListener("click",function(){setSlide(b.getAttribute("data-s"));});});
+setSlide(50);showImgs();
+
+/* copy box */
+function clean(t){return String(t||"").replace(/\s+/g," ").trim();}
+function build(){
+  var miss=[],L=[MOD.header];
+  if(MOD.hook){
+    if(!S.hook.locked)miss.push("Card 1 guess");
+    var a=typeof MOD.hook.answer==="function"?MOD.hook.answer(S.hook.side):MOD.hook.answer;
+    L.push("Card 1 guess: "+(S.hook.locked?("picked "+label(MOD.hook.options,S.hook.pick)+" (course picks "+label(MOD.hook.options,a)+"); wrote: "+clean(S.hook.why)):"not done"));
+  }
+  if(MOD.extraLines)MOD.extraLines(S.extra,L,miss,clean);
+  if(MOD.lab){["A","B"].forEach(function(n,i){
+    if(!S.tasks[i].r)miss.push(MOD.labName+" task "+n);
+    L.push(MOD.labName+" "+n+": "+(S.tasks[i].r?(S.tasks[i].r+" after "+S.tasks[i].t+" miss"+(S.tasks[i].t===1?"":"es")):"not done"));});}
+  L.push("Made with: "+(S.path||"not chosen"));
+  var have=0;for(var n=1;n<=NV;n++)if(IMG[n])have++;
+  if(have<NV)miss.push("all "+NV+" versions loaded in Compare");
+  L.push("Versions in the Compare slider: "+have+" of "+NV+" loaded");
+  if(MOD.reasons){if(!S.rule)miss.push("the "+MOD.reasonWord);L.push(MOD.reasonLine+": "+(S.rule||"not chosen"));}
+  if(clean(S.did).length<8)miss.push(MOD.didMiss||"what the change did");
+  L.push((MOD.didLine||"What the change did")+": "+(clean(S.did)||"not written"));
+  if(MOD.fresh){
+    if(!S.fresh.locked)miss.push("Fresh Look");
+    var fa=typeof MOD.fresh.answer==="function"?MOD.fresh.answer():MOD.fresh.answer;
+    L.push("Fresh Look: "+(S.fresh.locked?("picked "+label(MOD.fresh.options,S.fresh.pick)+(fa===null?"":" (course picks "+label(MOD.fresh.options,fa)+")")+"; reason: "+clean(S.fresh.why)):"not done"));
+  }
+  L.push("Still missing: "+(miss.length?miss.join("; "):"nothing"));
+  return {text:L.join("\n"),miss:miss};
+}
+function refresh(){var b=build();$("copybox").value=b.text;
+  $("missing").textContent=b.miss.length?("Still to do: "+b.miss.join("; ")+"."):"Everything is done.";
+  $("missing").style.color=b.miss.length?"":"#3f8f5b";}
+window.EOA.refresh=refresh;
+function fallbackCopy(box){try{box.focus();box.select();box.setSelectionRange(0,box.value.length);return document.execCommand("copy");}catch(e){return false;}}
+$("copyBtn").addEventListener("click",function(){
+  refresh();var box=$("copybox"),text=box.value;
+  function fin(ok){var saved=save();
+    if(ok)msg("copyStat","Copied! Paste it into your chat with Rocky."+(saved?"":" (Your progress could not be saved on this device, but the copy worked.)"),true);
+    else{box.focus();box.select();msg("copyStat","The copy did not work. The text above is selected: copy it by hand, then paste it to Rocky.",false);}}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){fin(true);},function(){fin(fallbackCopy(box));});}
+  else fin(fallbackCopy(box));
+});
+refresh();
+})();
+</script>
+</body>
+</html>
