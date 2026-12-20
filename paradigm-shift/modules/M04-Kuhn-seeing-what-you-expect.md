@@ -45,7 +45,7 @@ As above.
 
 ## Completion reference images
 
-- ![Odd Card Out: Notebook closed screen](../resources/reference/M04/notebook-closed.png)
+- ![Odd Card Out: Notebook closed screen](resources/reference/M04/notebook-closed.png)
 
 ## Completion criteria
 

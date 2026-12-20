@@ -45,7 +45,7 @@ As above.
 
 ## Completion reference images
 
-- ![2-4-6 Rule Hunt: Notebook closed screen](../resources/reference/M03/notebook-closed.png)
+- ![2-4-6 Rule Hunt: Notebook closed screen](resources/reference/M03/notebook-closed.png)
 
 ## Completion criteria
 

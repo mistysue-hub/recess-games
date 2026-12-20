@@ -45,7 +45,7 @@ As above.
 
 ## Completion reference images
 
-- ![Save It or Scrap It: Notebook closed screen](../resources/reference/M05/notebook-closed.png)
+- ![Save It or Scrap It: Notebook closed screen](resources/reference/M05/notebook-closed.png)
 
 ## Completion criteria
 

@@ -45,7 +45,7 @@ As above.
 
 ## Completion reference images
 
-- ![Timeline Tidy-Up: Notebook closed screen](../resources/reference/M01/notebook-closed.png)
+- ![Timeline Tidy-Up: Notebook closed screen](resources/reference/M01/notebook-closed.png)
 
 ## Completion criteria
 

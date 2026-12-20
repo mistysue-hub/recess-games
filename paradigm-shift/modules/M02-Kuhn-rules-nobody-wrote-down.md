@@ -45,7 +45,7 @@ As above.
 
 ## Completion reference images
 
-- ![Guess the Hidden Rule: Notebook closed screen](../resources/reference/M02/notebook-closed.png)
+- ![Guess the Hidden Rule: Notebook closed screen](resources/reference/M02/notebook-closed.png)
 
 ## Completion criteria
 

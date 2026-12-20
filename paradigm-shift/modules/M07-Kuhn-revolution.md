@@ -47,7 +47,7 @@ As above.
 
 ## Completion reference images
 
-- ![Revolution: The Drifting Continents: Notebook closed screen](../resources/reference/M07/notebook-closed.png)
+- ![Revolution: The Drifting Continents: Notebook closed screen](resources/reference/M07/notebook-closed.png)
 
 ## Completion criteria
 

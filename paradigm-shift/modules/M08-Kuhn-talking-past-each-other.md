@@ -45,7 +45,7 @@ As above.
 
 ## Completion reference images
 
-- ![Talking Past Each Other: Notebook closed screen](../resources/reference/M08/notebook-closed.png)
+- ![Talking Past Each Other: Notebook closed screen](resources/reference/M08/notebook-closed.png)
 
 ## Completion criteria
 
