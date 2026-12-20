@@ -195,18 +195,26 @@ function revealHTML(){var r=compute4(),ws=[r.pw,r.ro,r.bw,r.con||"none"],uniq=ws
  h+="<p>Same ballots (everyone voting honestly), <b>"+uniq+" different winner"+(uniq===1?"":"s")+"</b>.</p>";
  if(r.con&&r.con!==r.pw){var nl=CLASS2.every(function(g){return g.r[2]!==r.con});h+="<p class=\"note\"><i>A trip can be "+(nl?"nobody's last choice":"a popular choice")+" and still lose when only first choices count.</i> Here "+r.con+" beats every other trip one on one, yet plurality picks "+r.pw+", because "+r.con+" has the fewest first-place votes ("+r.plur[r.con]+"), so it is squeezed out.</p>"}
  sys4=r;return h}
-var tried={},stage=0,tries=0,solvedOn=0,score=0,log=[],sincere=null,done=false;
+var tried={},stage=0,tries=0,solvedOn=0,score=0,log=[],sincere=null,done=false,bonusQ=null,bonusT=null,bonusLog=[];
 function h2h(x,y){var vx=0,vy=0;["A","B","C"].forEach(function(g){if(R[g].indexOf(x)<R[g].indexOf(y))vx+=7;else vy+=7});return [vx,vy]}
 var PAIRS=[["ZOO","MUSEUM","WATER PARK"],["MUSEUM","WATER PARK","ZOO"],["ZOO","WATER PARK","MUSEUM"]];
 function setup(){show("round",false);show("pick",true);el("rn").textContent=(stage+1)+"/2";
- if(stage===0){el("ptitle").textContent="STAGE 1: SET THE AGENDA (TRY "+(tries+1)+" OF 3)";
+ if(stage===0&&bonusT){el("ptitle").textContent="BONUS: MAKE THE "+bonusT+" WIN";
+  el("ask").innerHTML="You got your museum. Now see how much power the order really has. Same class, same opinions: this time make the <b>"+bonusT+"</b> win. Which two go first? <span class=\"note\">(Bonus round: no points.)</span>";
+  el("choices").innerHTML="<div class=\"agenda\">"+PAIRS.map(function(p,i){return "<button onclick=\"agenda("+i+")\">"+p[0]+" vs "+p[1]+(tried[i]?"<br><small>tried: "+tried[i]+" won</small>":"")+"</button>"}).join("<br>")+"</div>";}
+ else if(stage===0){el("ptitle").textContent="STAGE 1: SET THE AGENDA (TRY "+(tries+1)+" OF 3)";
   el("ask").innerHTML="Secret: <b>you</b> really want the <b>MUSEUM</b>. Votes are head-to-head: first two trips face off, then the winner faces the third. Which two go first?";
   el("choices").innerHTML="<div class=\"agenda\">"+PAIRS.map(function(p,i){return "<button"+(tried[i]?" disabled":"")+" onclick=\"agenda("+i+")\">"+p[0]+" vs "+p[1]+(tried[i]?"<br><small>tried: "+tried[i]+" won</small>":"")+"</button>"}).join("<br>")+"</div>";}
  else{el("ptitle").textContent="STAGE 2: A DIFFERENT CLASS";el("intro").innerHTML="Now a <b>different class</b> is picking a field trip.";el("ctab").innerHTML="<tr><th>Group</th><th>1st choice</th><th>2nd</th><th>3rd</th></tr><tr><td>Zoo Crew (9 kids)</td><td>ZOO</td><td>WATER PARK</td><td>MUSEUM</td></tr><tr><td>Museum Club (7 kids)</td><td>MUSEUM</td><td>WATER PARK</td><td>ZOO</td></tr><tr><td>Splash Squad (5 kids, your group)</td><td>WATER PARK</td><td>MUSEUM</td><td>ZOO</td></tr>";
   el("ask").innerHTML="A different class (different kids) uses one simple vote: everyone votes once, most votes wins.<br>Zoo Crew (9 kids): ZOO > WATER PARK > MUSEUM<br>Museum Club (7 kids): MUSEUM > WATER PARK > ZOO<br><b>Your group in that class, Splash Squad (5 kids): WATER PARK > MUSEUM > ZOO</b><br>How should your group vote?";
   el("choices").innerHTML="<button onclick=\"cast('WATER PARK')\">WATER PARK</button><button onclick=\"cast('MUSEUM')\">MUSEUM</button><button onclick=\"cast('ZOO')\">ZOO</button>";}
 }
-function agenda(i){var p=PAIRS[i],v1=h2h(p[0],p[1]),w1=v1[0]>v1[1]?p[0]:p[1],v2=h2h(w1,p[2]),w2=v2[0]>v2[1]?w1:p[2];tries++;tried[i]=w2;
+function agenda(i){var p=PAIRS[i],v1=h2h(p[0],p[1]),w1=v1[0]>v1[1]?p[0]:p[1],v2=h2h(w1,p[2]),w2=v2[0]>v2[1]?w1:p[2];
+ if(bonusT){var hit=w2===bonusT;tried[i]=w2;bonusLog.push("make "+bonusT+" win: "+p[0]+" vs "+p[1]+" first -> "+w2);
+  el("headline").textContent=hit?"THE "+bonusT+" WINS!":"The "+w2+" wins.";
+  el("detail").innerHTML="Vote 1: "+p[0]+" "+v1[0]+", "+p[1]+" "+v1[1]+" → <b>"+w1+"</b><br>Vote 2: "+w1+" "+v2[0]+", "+p[2]+" "+v2[1]+" → <b>"+w2+"</b><br>"+(hit?"Same kids, same opinions, a different winner. The trip left <b>out</b> of the first vote enters last and wins.":"<span class=\"note\">To make the "+bonusT+" win, leave it <b>out</b> of the first vote: it enters last and wins.</span>");
+  el("next").textContent=bonusQ.length?"NEXT BONUS":"NEXT STAGE";show("pick",false);show("round",true);return}
+ tries++;tried[i]=w2;
  log.push(p[0]+" vs "+p[1]+" first -> "+w2);var ok=w2==="MUSEUM";
  el("headline").textContent=ok?"THE MUSEUM WINS!":"The "+w2+" wins.";
  if(ok)el("headline").textContent+=" Congratulations, you are now a minor local politician.";
@@ -218,7 +226,10 @@ function cast(v){var t={"ZOO":9,"MUSEUM":7,"WATER PARK":0};t[v]+=5;var w=Object.
  el("headline").textContent=w+" WINS";
  el("detail").innerHTML="ZOO "+t["ZOO"]+" · MUSEUM "+t["MUSEUM"]+" · WATER PARK "+t["WATER PARK"]+"<br>"+(ok?"Your group couldn't win, so you helped your <b>2nd</b> choice beat your <b>last</b> choice. That's <b>strategic voting</b>.":(v==="WATER PARK"?"You voted for your favorite, and your <b>least</b> favorite (the zoo) won. Voting for the museum would have stopped it.":"You helped your least favorite win!"));
  done=true;el("next").textContent="FOUR WAYS TO COUNT";show("pick",false);show("round",true)}
-function nextStep(){if(stage===0&&!solvedOn&&tries<3){setup();return}if(stage===0){stage=1;setup();return}
+function nextStep(){if(stage===0&&!solvedOn&&tries<3){setup();return}
+ if(stage===0&&solvedOn&&bonusQ===null){var seen=Object.keys(tried).map(function(k){return tried[k]});bonusQ=["ZOO","WATER PARK"].filter(function(t){return seen.indexOf(t)<0})}
+ if(stage===0&&bonusQ&&bonusQ.length){bonusT=bonusQ.shift();setup();return}
+ if(stage===0){bonusT=null;stage=1;setup();return}
  if(!revealDone){revealDone=true;el("headline").textContent="FOUR SYSTEMS, SAME BALLOTS";el("detail").innerHTML=revealHTML();el("next").textContent="SEE RESULTS";return}
  finish()}
 function finish(){show("round",false);show("pick",false);
@@ -226,7 +237,7 @@ function finish(){show("round",false);show("pick",false);
  el("verdict").innerHTML="<p>Agenda tries: "+log.join(" · ")+".</p><p>Your group's vote in stage 2: <b>"+sincere+"</b>. Score: <b>"+score+"</b> of 4.</p><div class=\"rank\">RANK: "+rank+"</div>"+
  "<h2>REPLAY THE TAPE</h2><div class=\"tape\">Head to head: Zoo beats Museum, Museum beats Water Park, Water Park beats Zoo. It's a circle, so whoever goes <b>last</b> wins. Museum wins if Zoo and Water Park vote first.</div>"+
  "<div class=\"fact\">In 1785 the French thinker Marquis de Condorcet noticed that groups can prefer A to B, B to C, and C to A. Today that's called the Condorcet paradox.</div>";
- el("out").value="GN3-M07 | agenda tries: "+log.join("; ")+" | museum won on try: "+(solvedOn||"never")+" | stage 2 group vote: "+sincere+" | honest ballots: plurality "+sys4.pw+", runoff "+sys4.ro+", Borda "+sys4.bw+", Condorcet "+(sys4.con||"none")+" | score "+score+"/4 | rank "+rank;
+ el("out").value="GN3-M07 | agenda tries: "+log.join("; ")+" | museum won on try: "+(solvedOn||"never")+" | stage 2 group vote: "+sincere+" | honest ballots: plurality "+sys4.pw+", runoff "+sys4.ro+", Borda "+sys4.bw+", Condorcet "+(sys4.con||"none")+" | score "+score+"/4 | rank "+rank+(bonusLog.length?" | bonus rounds (no points): "+bonusLog.join("; "):"");
  if(rank==="AGENDA ACE"){var dl=el("decklink");dl.href+="&foil=1";dl.textContent="Top rank! See your GOLD FOIL card"}
  show("final",true)}
 setup();

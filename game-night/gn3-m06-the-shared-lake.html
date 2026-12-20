@@ -189,7 +189,14 @@ function setup(){el("rn").textContent=(s+1)+"/8";upd();show("round",false);show(
  el("ptitle").textContent="SEASON "+(s+1);
  el("ask").innerHTML="How many fish will you catch?"+(rule&&rule!=="A"?" <b>Limit this season: "+limit()+"</b> each (1 for every 10 fish).":(rule==="A"&&s>=3?" <b>Fair share: "+limit()+"</b> (1 for every 10 fish). No one will check, though.":""))+(s<3?"<br><span class=\"note\">Fair-share yardstick: 1 fish for every 10 in the lake, so "+limit()+" right now."+(s>1?" Last season Bo, Cam and Gil each took 9.":"")+"</span>":"");
  el("choices").innerHTML="<div class=\"amts\">"+[0,1,2,3,4,5,6,8,10].map(function(a){return "<button onclick=\"cast("+a+")\">"+a+"</button>"}).join("")+"</div>"}
-function choose(k){rule=k;meetingDone=true;setup()}
+var meetShown=false;
+function choose(k){rule=k;meetingDone=true;meetShown=true;
+ var R={A:"No rule it is. Bo shrugs: \"Fine by me.\" Gil is already rowing out. Nobody has agreed to anything, so watch what four fishers do with a shrinking lake.",
+  B:"Everyone shakes hands on the promise: 1 fish for every 10 in the lake. Gil promises loudest of all. Nobody is going to check, so watch whether a promise is enough.",
+  C:"The town sets up a lake council. Watchers will count every catch, and anyone over the limit sits out the next season. Gil looks at the watchtower and frowns. Watch what happens when someone tests the rule."};
+ el("headline").textContent="THE TOWN PICKS PLAN "+k;
+ el("detail").innerHTML=R[k]+"<br><span class=\"note\">The lake has "+fish+" fish, so the fair share this season is "+limit()+" each.</span>";
+ el("next").textContent="START SEASON 4";show("pick",false);show("round",true)}
 function cast(me){var lim=limit(),bots,note="";
  if(s<3||rule==="A")bots=[9,9,9];
  else if(rule==="B"){bots=[Math.min(9,lim+bx),Math.min(9,lim+bx),9];if(bx>0)note="Bo and Cam saw Gil get away with 9, so they took more too. ";bx+=2;}
@@ -207,7 +214,7 @@ function cast(me){var lim=limit(),bots,note="";
  el("headline").textContent=start<=0?"An empty lake.":"Season "+(s+1)+": "+caught+" fish caught";
  el("detail").innerHTML=start<=0?"No fish, no catch.":note+"You caught <b>"+got[0]+"</b>. Bo, Cam and Gil caught "+got[1]+", "+got[2]+" and "+got[3]+"."+(T>start?" (Everyone wanted more fish than the lake had, so the catch was split.)":"")+"<br>"+left+" fish were left. "+(left*2>60?"They refilled to <b>"+fish+"</b> (the lake holds 60 at most).":"They doubled to <b>"+fish+"</b>.")+(fish===0?" <b>The lake is empty.</b>":"");
  upd();el("next").textContent=s===7?"SEE RESULTS":(s===2?"GO TO THE TOWN MEETING":"NEXT SEASON");show("pick",false);show("round",true)}
-function nextSeason(){s++;if(s>=8){finish();return}setup()}
+function nextSeason(){if(meetShown){meetShown=false;setup();return}s++;if(s>=8){finish();return}setup()}
 function finish(){show("round",false);show("pick",false);
  el("log").innerHTML="<tr><th>Season</th><th>Fish at start</th><th>You</th><th>Bo/Cam/Gil</th><th>Left</th></tr>"+rows.join("");
  var FAIR=30,rank=(fish>=30&&over===0&&tot>=FAIR)?"COMMONS KEEPER":(fish>=10?"GOOD NEIGHBOR":"EMPTY NETS");

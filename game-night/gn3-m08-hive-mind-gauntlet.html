@@ -227,9 +227,10 @@ function el(i){return document.getElementById(i)}
 function show(id,on){el(id).style.display=on?"block":"none"}
 function rnd(n){var a=new Uint32Array(1);(window.crypto||window.msCrypto).getRandomValues(a);return a[0]%n}
 function setHP(){el("hp").textContent=hp;el("hpfill").style.width=(hp/8*100)+"%";el("lives").textContent=lives}
-function note(s){log.push(s);res[parseInt(s.slice(1),10)-1]=s.split(":")[1]}
-function begin(){lives=3;log=[];qi=0;r=queue[0];setHP();setup()}
-function start(){attempt=1;hp=8;hitSet=[];res=[];replayed=[];queue=[0,1,2,3,4,5,6,7];for(var i=0;i<8;i++)res[i]="not reached";begin()}
+var streak=0,best=0;
+function note(s){if(s.indexOf(":hit")>0){streak++;if(streak>best)best=streak}else streak=0;log.push(s);res[parseInt(s.slice(1),10)-1]=s.split(":")[1]}
+function begin(){streak=0;lives=3;log=[];qi=0;r=queue[0];setHP();setup()}
+function start(){best=0;attempt=1;hp=8;hitSet=[];res=[];replayed=[];queue=[0,1,2,3,4,5,6,7];for(var i=0;i<8;i++)res[i]="not reached";begin()}
 function setup(){
   var x=cur();tries=0;locked=false;firstMiss=false;
   el("rl").textContent=attempt>1?"REMATCH":"ROUND";el("rn").textContent=attempt>1?(qi+1)+"/"+queue.length:(r+1)+"/8";el("taunt").textContent="THE HIVE MIND: "+x.taunt;el("rtitle").textContent=x.t;
@@ -246,7 +247,7 @@ function pick(i){
   setTimeout(function(){
     if(i===x.a){
       el("c"+i).className="on";
-      if(tries===1){hp--;hitSet[r]=true;setHP();note("R"+(r+1)+":hit");el("fb").innerHTML="<b>HIT!</b> The Hive Mind loses 1 HP. "+x.short;}
+      if(tries===1){hp--;hitSet[r]=true;setHP();note("R"+(r+1)+":hit");el("fb").innerHTML="<b>HIT!</b> The Hive Mind loses 1 HP. "+x.short+(streak>=2?" <b>"+streak+" hits in a row!</b>":"");}
       else{note("R"+(r+1)+":fixed on try 2");el("fb").innerHTML="<b>Got it on try 2.</b> No damage this time. "+x.short;}
       endRound();
     } else if(tries>=2){
@@ -270,7 +271,7 @@ function throwIt(i){
     el("fb").innerHTML="Round "+rps.n+": You <b>"+me+"</b> &nbsp; Hive Mind <b>"+hive+"</b> &nbsp; +"+p+" (total "+rps.wins+")";
     if(rps.n<5){locked=false;return}
     var hit=rps.wins>=15;
-    if(hit){hp--;hitSet[r]=true;setHP();note("R8:hit ("+rps.wins+" pts)");el("fb").innerHTML+="<br><b>HIT!</b> You played the long game. "+cur().short;endRound();}
+    if(hit){hp--;hitSet[r]=true;setHP();note("R8:hit ("+rps.wins+" pts)");el("fb").innerHTML+="<br><b>HIT!</b> You played the long game. "+cur().short+"<br><span class=\"note\">"+(rps.wins>=17?"You shared four times, then grabbed on the very last round for 17. No round was left for revenge. That is the last-round problem from Trust Me: sharing only holds while there is a next round to protect.":"Sharing every round scores 15. Did you feel the pull to grab on the very last round? It would have scored 17, because no round was left for the Hive Mind to answer. That last-round temptation is why trust is hardest at the end, and why the long game works best when nobody knows which round is the last.")+"</span>";endRound();}
     else{note("R8:miss ("+rps.wins+" pts)");el("fb").innerHTML+="<br><b>The Hive Mind holds.</b> No hit. "+cur().short;endRound();}
   },650);
 }
@@ -290,11 +291,11 @@ function finish(lost){
   var won=(!lost&&hp===0),close=(!lost&&hp>0);
   el("verdict").innerHTML=(lost?"<p><b>You ran out of lives.</b> The Hive Mind has "+hp+" HP left. The answer to your last puzzle was <b>"+lastAns+"</b>. REMATCH replays just the "+hp+" puzzle"+(hp===1?"":"s")+" you haven't hit (missed or not reached), with 3 fresh lives.</p>":"")+
    (close?"<p><b>So close!</b> The Hive Mind has "+hp+" HP left. REMATCH replays just the "+hp+" puzzle"+(hp===1?"":"s")+" you missed, with 3 fresh lives. Beat it to unlock your last Strategy Card.</p>":"")+
-   "<div class=\"rank\">RANK: "+rank+"</div><p>You knocked off <b>"+hits+"</b> of 8 HP. Lives left: <b>"+lives+"</b>.</p><table><tr><th>Puzzle</th><th>Result</th></tr>"+rows+"</table>"+
+   "<div class=\"rank\">RANK: "+rank+"</div><p>You knocked off <b>"+hits+"</b> of 8 HP. Lives left: <b>"+lives+"</b>. Best streak: <b>"+best+"</b> first-try hit"+(best===1?"":"s")+" in a row.</p><table><tr><th>Puzzle</th><th>Result</th></tr>"+rows+"</table>"+
    (won?"<div class=\"tape\">STRATEGY CARD UNLOCKED: <b>LONG GAMER</b>"+(foil?" (GOLD FOIL!)":"")+". <a href=\"gn3-deck.html?card=8"+foil+"\">See your deck</a></div>":"")+
    "<div class=\"tape\"><b>"+(won?"YOU FINISHED GAME NIGHT!":"WANT MORE?")+"</b> See the real college course this whole series was built from, plus games and books to go deeper. <a href=\"gn3-read.html?m=9\" target=\"_blank\" rel=\"noopener\">Go deeper</a></div>";
   show("rematch",!won);
-  el("out").value="GN3-M08 | attempt "+attempt+" | "+(lost?"HIVE MIND WINS":(won?"BEAT THE GAUNTLET":"GAUNTLET OVER, Hive Mind survived"))+" | round results: "+log.join(", ")+" | lives left "+lives+" | Hive Mind HP left "+hp+" | rank "+rank+(attempt>1?" | replayed puzzles: "+replayed.map(function(i){return "R"+(i+1)}).join(", "):"");
+  el("out").value="GN3-M08 | attempt "+attempt+" | "+(lost?"HIVE MIND WINS":(won?"BEAT THE GAUNTLET":"GAUNTLET OVER, Hive Mind survived"))+" | round results: "+log.join(", ")+" | lives left "+lives+" | Hive Mind HP left "+hp+" | rank "+rank+" | best hit streak "+best+(attempt>1?" | replayed puzzles: "+replayed.map(function(i){return "R"+(i+1)}).join(", "):"");
   show("final",true);
 }
 function rematch(){attempt++;queue=[];for(var i=0;i<8;i++){if(!hitSet[i])queue.push(i);res[i]=hitSet[i]?"hit (earlier)":"not reached"}
