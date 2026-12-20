@@ -114,8 +114,8 @@ a[href*="-deck.html"]{display:inline-block;margin-top:8px;padding:10px 18px;bord
 </head>
 <body>
 <h1>VOTE!</h1>
-<p class="note">Your class is picking a field trip. You're the class president, so <b>you</b> decide the order of the votes.</p>
-<table>
+<p class="note" id="intro">Your class is picking a field trip. You're the class president, so <b>you</b> decide the order of the votes.</p>
+<table id="ctab">
   <tr><th>Group (7 kids each)</th><th>1st choice</th><th>2nd</th><th>3rd</th></tr>
   <tr><td>Animal Fans</td><td>ZOO</td><td>MUSEUM</td><td>WATER PARK</td></tr>
   <tr><td>History Buffs</td><td>MUSEUM</td><td>WATER PARK</td><td>ZOO</td></tr>
@@ -202,7 +202,7 @@ function setup(){show("round",false);show("pick",true);el("rn").textContent=(sta
  if(stage===0){el("ptitle").textContent="STAGE 1: SET THE AGENDA (TRY "+(tries+1)+" OF 3)";
   el("ask").innerHTML="Secret: <b>you</b> really want the <b>MUSEUM</b>. Votes are head-to-head: first two trips face off, then the winner faces the third. Which two go first?";
   el("choices").innerHTML="<div class=\"agenda\">"+PAIRS.map(function(p,i){return "<button"+(tried[i]?" disabled":"")+" onclick=\"agenda("+i+")\">"+p[0]+" vs "+p[1]+(tried[i]?"<br><small>tried: "+tried[i]+" won</small>":"")+"</button>"}).join("<br>")+"</div>";}
- else{el("ptitle").textContent="STAGE 2: A DIFFERENT CLASS";
+ else{el("ptitle").textContent="STAGE 2: A DIFFERENT CLASS";el("intro").innerHTML="Now a <b>different class</b> is picking a field trip.";el("ctab").innerHTML="<tr><th>Group</th><th>1st choice</th><th>2nd</th><th>3rd</th></tr><tr><td>Zoo Crew (9 kids)</td><td>ZOO</td><td>WATER PARK</td><td>MUSEUM</td></tr><tr><td>Museum Club (7 kids)</td><td>MUSEUM</td><td>WATER PARK</td><td>ZOO</td></tr><tr><td>Splash Squad (5 kids, your group)</td><td>WATER PARK</td><td>MUSEUM</td><td>ZOO</td></tr>";
   el("ask").innerHTML="A different class (different kids) uses one simple vote: everyone votes once, most votes wins.<br>Zoo Crew (9 kids): ZOO > WATER PARK > MUSEUM<br>Museum Club (7 kids): MUSEUM > WATER PARK > ZOO<br><b>Your group in that class, Splash Squad (5 kids): WATER PARK > MUSEUM > ZOO</b><br>How should your group vote?";
   el("choices").innerHTML="<button onclick=\"cast('WATER PARK')\">WATER PARK</button><button onclick=\"cast('MUSEUM')\">MUSEUM</button><button onclick=\"cast('ZOO')\">ZOO</button>";}
 }
@@ -219,7 +219,7 @@ function cast(v){var t={"ZOO":9,"MUSEUM":7,"WATER PARK":0};t[v]+=5;var w=Object.
  el("detail").innerHTML="ZOO "+t["ZOO"]+" · MUSEUM "+t["MUSEUM"]+" · WATER PARK "+t["WATER PARK"]+"<br>"+(ok?"Your group couldn't win, so you helped your <b>2nd</b> choice beat your <b>last</b> choice. That's <b>strategic voting</b>.":(v==="WATER PARK"?"You voted for your favorite, and your <b>least</b> favorite (the zoo) won. Voting for the museum would have stopped it.":"You helped your least favorite win!"));
  done=true;el("next").textContent="FOUR WAYS TO COUNT";show("pick",false);show("round",true)}
 function nextStep(){if(stage===0&&!solvedOn&&tries<3){setup();return}if(stage===0){stage=1;setup();return}
- if(!revealDone){revealDone=true;el("headline").textContent="FOUR SYSTEMS, FOUR WINNERS?";el("detail").innerHTML=revealHTML();el("next").textContent="SEE RESULTS";return}
+ if(!revealDone){revealDone=true;el("headline").textContent="FOUR SYSTEMS, SAME BALLOTS";el("detail").innerHTML=revealHTML();el("next").textContent="SEE RESULTS";return}
  finish()}
 function finish(){show("round",false);show("pick",false);
  var rank=score===4?"AGENDA ACE":(score>=2?"SMART VOTER":"FIRST-TIME VOTER");

@@ -193,7 +193,7 @@ function wesGuess(){var n=hist.length,pushes=0,cH=0,cL=0,sL=0;
 function wesChance(P){return Math.max(0,Math.min(1,(0.8-P)/0.15))}
 function wesChallenges(){var n=h-TESS;return dice[n]<wesChance(wesGuess())*24}
 function setup(){el("rn").textContent=(h+1)+"/"+TOTAL;var c=deck[h];
- el("who").innerHTML=h<TESS?"Rival: <b>Trusting Tess</b>"+(h===0?"<br><span class=\"note\">Tess thinks people only push with HIGH cards. She never challenges.</span>":""):"Rival: <b>Watchful Wes</b>"+(h===TESS?"<br><span class=\"note\">Wes learns from every card he sees: cards shown when you STAY, and cards shown when he challenges. He only misses your card when he backs down. Now the mix matters: 12 hands.</span>":"");
+ el("who").innerHTML=h<TESS?"Rival: <b>Trusting Tess</b>"+(h===0?"<br><span class=\"note\">Tess thinks people only push with HIGH cards. She never challenges.</span>":""):"Rival: <b>Watchful Wes</b>"+(h===TESS?"<br><span class=\"note\">Wes sees your card when you STAY and when he challenges, but not when he backs down. He also knows about half the cards are LOW, so if you push more often than that, some pushes must be bluffs. Now the mix matters: 12 hands.</span>":"");
  el("mycard").innerHTML="<div class=\"cardbig"+(c==="L"?" low":"")+"\">"+(c==="H"?"HIGH":"LOW")+"</div>";
  show("pick",true);show("round",false)}
 function play(m){var c=deck[h],res,txt,opp="",w=h>=TESS;
@@ -205,9 +205,9 @@ function play(m){var c=deck[h],res,txt,opp="",w=h>=TESS;
  pts+=res;if(w)ptsB+=res;else ptsA+=res;el("pts").textContent=pts;
  log.push({c:c,m:m,o:opp,r:res});
  el("headline").textContent="Your card: "+(c==="H"?"HIGH":"LOW")+"   You: "+m;
- var woke="";if(w&&!wesWoke&&(m==="STAY"||opp==="CHALLENGE")&&wesChance(lastGuess)>0){wesWoke=true;woke="<br><span class=\"note\"><b>Wes just learned something:</b> your pushes are not all HIGH anymore, so from now on he will sometimes challenge.</span>"}
- if(w&&m==="PUSH"&&opp==="CHALLENGE"&&c==="L")txt+=" Wes squints. Wes has seen this face before.";
- el("detail").innerHTML=txt+" <b>"+(res>0?"+":"")+res+"</b>"+(w?"<br><span class=\"note\">Wes now guesses about <b>"+Math.round(100*lastGuess)+"%</b> of your pushes are HIGH. He starts challenging when that drops below about 3 in 4.</span>"+woke:"");
+ var woke="";if(w&&!wesWoke&&(m==="STAY"||opp==="CHALLENGE")&&wesChance(lastGuess)>0){wesWoke=true;woke="<br><span class=\"note\"><b>Wes is getting suspicious:</b> you push more often than half the cards are HIGH, so some of your pushes must be bluffs. From now on he will sometimes challenge.</span>"}
+ if(w&&m==="PUSH"&&opp==="CHALLENGE"&&c==="L")txt+=" Wes squints. He had a feeling about that one.";
+ el("detail").innerHTML=txt+" <b>"+(res>0?"+":"")+res+"</b>"+(w?"<br><span class=\"note\">Wes now guesses about <b>"+Math.round(100*lastGuess)+"%</b> of your pushes are HIGH. The lower that guess, the more often he challenges.</span>"+woke:"");
  el("next").textContent=h===TOTAL-1?"SEE FINAL SCORE":(h===TESS-1?"MEET WATCHFUL WES":"NEXT HAND");
  show("pick",false);show("round",true)}
 function nextHand(){h++;if(h>=TOTAL){finish();return}setup()}
