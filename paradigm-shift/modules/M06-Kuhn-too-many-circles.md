@@ -45,7 +45,7 @@ As above.
 
 ## Completion reference images
 
-- ![Too Many Circles?: Notebook closed screen](resources/reference/M06/notebook-closed.png)
+- ![Too Many Circles?: Notebook closed screen](../resources/reference/M06/notebook-closed.png)
 
 ## Completion criteria
 

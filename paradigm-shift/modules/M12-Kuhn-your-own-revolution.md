@@ -45,7 +45,7 @@ As above.
 
 ## Completion reference images
 
-- ![Your Own Revolution: Notebook closed screen](resources/reference/M12/notebook-closed.png)
+- ![Your Own Revolution: Notebook closed screen](../resources/reference/M12/notebook-closed.png)
 
 ## Completion criteria
 

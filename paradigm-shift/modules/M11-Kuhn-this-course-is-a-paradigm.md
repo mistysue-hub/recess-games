@@ -45,7 +45,7 @@ As above.
 
 ## Completion reference images
 
-- ![This Course Is a Paradigm: Notebook closed screen](resources/reference/M11/notebook-closed.png)
+- ![This Course Is a Paradigm: Notebook closed screen](../resources/reference/M11/notebook-closed.png)
 
 ## Completion criteria
 

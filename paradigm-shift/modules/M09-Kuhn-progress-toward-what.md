@@ -44,7 +44,7 @@ As above.
 
 ## Completion reference images
 
-- None for PhET. Backup game's finish screen: resources/reference/M09/notebook-closed.png
+- None for PhET. Backup game's finish screen: ../resources/reference/M09/notebook-closed.png
 
 ## Completion criteria
 

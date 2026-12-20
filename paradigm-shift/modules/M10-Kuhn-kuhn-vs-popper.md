@@ -45,7 +45,7 @@ As above.
 
 ## Completion reference images
 
-- ![Kuhn vs. Popper, 1965: Notebook closed screen](resources/reference/M10/notebook-closed.png)
+- ![Kuhn vs. Popper, 1965: Notebook closed screen](../resources/reference/M10/notebook-closed.png)
 
 ## Completion criteria
 
