@@ -166,7 +166,7 @@ function bestList(pr,ph){
   return {profit:m,ps:list};
 }
 function rivalP(){
-  if(phase()===1)return r===0?10:Math.max(2,log[r-1].p-1);
+  if(phase()===1)return r===0?10:Math.max(2,Math.min(log[r-1].pr,log[r-1].p-1));
   if(r===half)return 10;
   return bestList(log[r-1].p,2).ps[0];
 }
@@ -176,7 +176,7 @@ function pvText(p){
     if(p<pr)t="At "+p+": you are cheaper than Penny, so you sell all 100 and earn "+e+".";
     else if(p===pr)t="At "+p+": same price as Penny, so you split the street, sell 50 and earn "+e+".";
     else t="At "+p+": Penny is cheaper, so you sell 0 and earn 0.";
-    if(r<half-1)t+=" Next round Penny will charge "+Math.max(2,p-1)+".";
+    if(r<half-1)t+=" Next round Penny will charge "+Math.max(2,Math.min(pr,p-1))+".";
     return t;
   }
   var h="<table class=\"rt\"><tr><th>If you charge</th><th>You sell</th><th>You earn</th></tr>";
@@ -204,7 +204,7 @@ function setup(){
     ?"RULE: the sodas are identical. Every customer buys from the cheaper store. Same price: split 50/50."
     :"NEW RULE: your sodas now taste different and each store has fans. Customers = 50 + 5 x (Penny's price minus yours), from 0 to 100.";
   var last=r>0?log[r-1]:null,who,pen=rivalP();
-  if(phase()===1){who=(last?"Penny undercut your last price of "+last.p+" and now charges <b>"+pen+"</b> coins.":"Penny's sign says <b>"+pen+"</b> coins.")+" She never goes below the 2-coin cost.";
+  if(phase()===1){who=(last?(last.p>last.pr?"You were above Penny last round, so she stays at <b>"+pen+"</b> coins.":"Penny undercut your last price of "+last.p+" and now charges <b>"+pen+"</b> coins."):"Penny's sign says <b>"+pen+"</b> coins.")+" She never goes below the 2-coin cost.";
     el("hint").textContent="Same soda: the cheaper store gets every customer. Can you steal them?";}
   else{who="Penny's price this round: <b>"+pen+"</b> coins"+(r===half?" (she reopens at 10 for the new rules)":" (her best reply to your "+last.p+" last round)")+". Your customers = 50 + 5 x ("+pen+" minus your price).";
     el("hint").textContent="Fans: every coin you charge below Penny adds 5 customers, but you earn less per soda. Tap a price to see it and its neighbors.";}
@@ -229,7 +229,7 @@ function play(p){
   }
   var why;
   if(ph===1){
-    why=(n===100?"You were cheaper, so every customer came to you.":(n===50?"Same price, so you split the street.":"Penny was cheaper, so every customer went to her."))+(r<half-1?" Next round Penny will charge "+Math.max(2,p-1)+", one coin below you.":"");
+    why=(n===100?"You were cheaper, so every customer came to you.":(n===50?"Same price, so you split the street.":"Penny was cheaper, so every customer went to her."))+(r<half-1?(p<=pr?" Next round Penny will charge "+Math.max(2,p-1)+", one coin below you.":" Penny keeps her price of "+pr+": she is already cheaper."):"");
   } else why="Your best reply to Penny's "+pr+" was "+showBest(b)+" ("+b.profit+" coins).";
   el("detail").innerHTML="Your profit: <b>"+mine+"</b>. Penny's profit: <b>"+his+"</b>.<br><span class=\"rival\">"+tl+"</span><br><span class=\"note\">"+why+"</span>"+(r===half-1?"<br>"+ledger(false):"");
   el("next").textContent=(r===total-1)?"SEE FINAL SCORE":(r===half-1?"NEW RULE AHEAD":"NEXT ROUND");
@@ -270,7 +270,7 @@ function finish(){
     "<p>Profit with same soda: <b>"+p1+"</b>. Profit with fans: <b>"+p2+"</b>. Best reply in <b>"+hits+"</b> of 3 fan rounds.</p>"+ledger(true)+
     "<div class=\"rank\">RANK: "+rank+"</div>"+
     "<h2>REPLAY THE TAPE</h2>"+
-    "<div class=\"tape\">Same soda: the cheaper store got every customer (a tie split the street), and Penny answered each of your prices with one coin lower. Your prices were <b>"+war.map(function(x){return x.p}).join(", ")+"</b> and Penny's were <b>"+war.map(function(x){return x.pr}).join(", ")+"</b>. Each time you undercut her you won everyone but earned less per soda, and each time you stayed above her you won no one. A price war pulls prices toward the 2-coin cost.</div>"+
+    "<div class=\"tape\">Same soda: the cheaper store got every customer (a tie split the street), and Penny answered each of your prices with one coin lower (or held her price when you were above her). Your prices were <b>"+war.map(function(x){return x.p}).join(", ")+"</b> and Penny's were <b>"+war.map(function(x){return x.pr}).join(", ")+"</b>. Each time you undercut her you won everyone but earned less per soda, and each time you stayed above her you won no one. A price war pulls prices toward the 2-coin cost.</div>"+
     "<div class=\"tape\">With fans: undercutting only steals a few customers, so prices settle near <b>11 to 12</b> and each store earns about <b>450 to 500</b>. In your game Penny's last price was <b>"+log[total-1].pr+"</b> and she earned <b>"+log[total-1].his+"</b> in the last round.</div>"+
     "<p class=\"note\">Same street, same cost. What made the second half so different?</p>"+
     "<div class=\"fact\">This is one reason companies spend so much on making their products feel different, even when they are nearly the same.</div>";
@@ -278,7 +278,7 @@ function finish(){
     " | Penny prices: "+log.map(function(x){return x.pr}).join(", ")+
     " | sold: "+log.map(function(x){return x.n}).join(", ")+
     " | my profits: "+log.map(function(x){return x.mine}).join(", ")+
-    " | same-soda total "+p1+", fans total "+p2+" | best reply in "+hits+" of 3 fan rounds";
+    " | same-soda total "+p1+", fans total "+p2+" | best reply in "+hits+" of 3 fan rounds | rank "+rank;
   if(rank==="PRICE PRO"){var dl=el("decklink");dl.href+="&foil=1";dl.textContent="Top rank! See your GOLD FOIL card"}
   show("final",true);
 }

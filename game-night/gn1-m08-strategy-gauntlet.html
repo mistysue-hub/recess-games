@@ -205,10 +205,10 @@ var R=[
   short:"Half LEFT scores 55% whichever way the keeper guesses.",
   why:"Keeper LEFT: 0.5×40 + 0.5×70 = 55%. Keeper RIGHT: 0.5×80 + 0.5×30 = 55%. Any fixed side gets read and drops to 40% or 30%."},
  {t:"ROUND 7: PRICE WAR",taunt:"\"Undercut me? Cute. Let's see your math.\"",
-  scene:"<div class=\"story\">Two stands sell the exact same phone case. Each case costs $2 to make. Every buyer goes to the cheaper stand; if prices tie, buyers split evenly. Your rival is charging <b>$6</b>.</div>",
-  q:"Which of these prices earns <b>you</b> the most profit?",ch:["$7","$6","$5","$2"],a:2,
-  short:"$5: you get every buyer and make $3 on each.",
-  why:"At $6 you split the buyers and make $4 each, only $2 per buyer on average. At $7 you sell nothing; at $2 you make nothing. That's how price wars start."},
+  scene:"<div class=\"story\">Two stands sell the exact same phone case. Each case costs 2 coins to make. Every buyer goes to the cheaper stand; if prices tie, buyers split evenly. Your rival is charging <b>6 coins</b>.</div>",
+  q:"Which of these prices earns <b>you</b> the most profit?",ch:["7 coins","6 coins","5 coins","2 coins"],a:2,
+  short:"5 coins: you get every buyer and make 3 coins on each.",
+  why:"At 6 coins you split the buyers and make 4 coins each, only 2 coins per buyer on average. At 7 coins you sell nothing; at 2 coins you make nothing. That's how price wars start."},
  {t:"ROUND 8: SHOWDOWN",taunt:"\"Rock, paper, scissors. Five throws. I never lose this one.\"",rps:true,
   scene:"<div class=\"story\">Final round: play rock-paper-scissors against the Glitch, 5 throws. Win at least 3 to land the hit. Word around the arcade is the Glitch <b>has a habit</b>...</div>",
   q:"Make your throw.",ch:["ROCK","PAPER","SCISSORS"],a:-1,
@@ -285,13 +285,13 @@ function finish(lost){
   var left=hp,plural=left===1?"":"s";
   var msg="";
   if(lost){var m=R[lastMiss];msg="<p><b>You ran out of lives</b> on "+m.t.replace(/^ROUND \d+: /,"")+". The answer was <b>"+m.ch[m.a]+"</b>. "+m.short+" The Glitch still has "+left+" HP. REMATCH replays just the "+left+" puzzle"+plural+" you haven't hit, with 3 fresh lives.</p>"}
-  else if(left>0){msg="<p><b>So close!</b> The Glitch has "+left+" HP left. REMATCH replays just the "+left+" puzzle"+plural+" you haven't hit, with 3 fresh lives. A perfect first attempt is the only way to earn gold foil.</p>"}
+  else if(left>0){msg="<p><b>So close!</b> The Glitch has "+left+" HP left. REMATCH replays just the "+left+" puzzle"+plural+" you haven't hit, with 3 fresh lives. Beat the Glitch to unlock the Strategist card.</p>"}
   else if(attempt>1){msg="<p>The Glitch is down! Gold foil needs a perfect first attempt, so this one earns the regular card.</p>"}
   el("verdict").innerHTML=msg+
    "<div class=\"rank\">RANK: "+rank+(attempt>1?" (after rematch)":"")+"</div><p>You knocked off <b>"+hits+"</b> of 8 HP. Lives left: <b>"+lives+"</b>.</p><table><tr><th>Puzzle</th><th>Result</th></tr>"+rows+"</table>"+
-   (lost?"":"<div class=\"tape\">STRATEGY CARD UNLOCKED: <b>STRATEGIST</b>"+(foil?" (GOLD FOIL!)":"")+". <a href=\"gn1-deck.html?card=8"+foil+"\" target=\"_blank\" rel=\"noopener\">See your deck</a></div>")+"<div class=\"tape\"><b>WANT MORE?</b> See the real college course this was built from, plus games and books to go deeper. <a href=\"gn1-read.html?m=9\" target=\"_blank\" rel=\"noopener\">Go deeper</a></div>";
+   (hp>0?"":"<div class=\"tape\">STRATEGY CARD UNLOCKED: <b>STRATEGIST</b>"+(foil?" (GOLD FOIL!)":"")+". <a href=\"gn1-deck.html?card=8"+foil+"\" target=\"_blank\" rel=\"noopener\">See your deck</a></div>")+"<div class=\"tape\"><b>WANT MORE?</b> See the real college course this was built from, plus games and books to go deeper. <a href=\"gn1-read.html?m=9\" target=\"_blank\" rel=\"noopener\">Go deeper</a></div>";
   show("rematch",hp>0);
-  el("out").value="GN1-M08 | attempt "+attempt+" | "+(lost?"GLITCH WINS":"BEAT THE GAUNTLET")+" | round results: "+log.join(", ")+" | lives left "+lives+" | Glitch HP left "+hp+" | rank "+rank+(attempt>1?" | replayed puzzles: "+replayed.map(function(i){return "R"+(i+1)}).join(", ")+" | attempt 1 missed: "+(firstMissed.length?firstMissed.map(function(i){return "R"+(i+1)}).join(", "):"none"):"");
+  el("out").value="GN1-M08 | attempt "+attempt+" | "+(lost?"GLITCH WINS":(hp===0?"BEAT THE GAUNTLET":"GAUNTLET OVER, Glitch survived"))+" | round results: "+log.join(", ")+" | lives left "+lives+" | Glitch HP left "+hp+" | rank "+rank+(attempt>1?" | replayed puzzles: "+replayed.map(function(i){return "R"+(i+1)}).join(", ")+" | attempt 1 missed: "+(firstMissed.length?firstMissed.map(function(i){return "R"+(i+1)}).join(", "):"none"):"");
   show("final",true);
 }
 function rematch(){if(attempt===1){firstMissed=[];for(var q=0;q<8;q++)if(/^(miss|fixed)/.test(res[q]||""))firstMissed.push(q)}

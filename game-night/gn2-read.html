@@ -133,7 +133,7 @@ th{color:var(--gold) !important;font-family:"Rubik",sans-serif;font-weight:800;b
   <div class="rank" id="rank"></div>
   <p id="verdict"></p>
   <div class="tape keyideas" id="keys"></div>
-  <p>This is your <b>reading</b> line (it starts with GN2-READ). It is a different line from the game one you pasted earlier. Copy it and paste it to Rocky in the chat. Rocky has two questions for you next.</p>
+  <p id="lineinfo">This is your <b>reading</b> line (it starts with GN2-READ). It is a different line from the game one you pasted earlier. Copy it and paste it to Rocky in the chat. Rocky has two questions for you next.</p>
   <textarea id="out" readonly></textarea><br>
   <button onclick="copyIt()">COPY MY RESULTS FOR ROCKY</button>
   <p class="note" id="status"></p>
@@ -182,15 +182,15 @@ var L={
 },
 {
 "h": "FIRST OR SECOND?",
-"b": "In Race to 21, the player who goes first can always win by saying 1. That's a <b>first-mover advantage</b>.<br><br>But change the target to <b>20</b> and the key numbers become 4, 8, 12, 16, 20. The first player can't reach 4 in one move, so the <b>second</b> player can always win."
+"b": "In Race to 21, the player who goes first can always win by saying 1. That's a <b>first-mover advantage</b>.<br><br>But change the target to <b>20</b>, like Castle Cass did in the bonus match, and the key numbers become 4, 8, 12, 16, 20. The first player can't reach 4 in one move, so the <b>second</b> player can always win."
 },
 {
 "h": "CHECK",
 "q": "New game: race to 14, and each turn you add 1 or 2 (not 3). With perfect play, would you rather go first or second?",
 "o": [
-"Second, the same as in the race to 20",
-"First, by saying 2 to start",
-"Neither: with perfect play it comes down to luck"
+"Second, just like the race to 20",
+"First",
+"It makes no difference with perfect play"
 ],
 "a": 1,
 "w": "Work back from 14 in steps of 3 (one more than the biggest step): 14, 11, 8, 5, 2. The first player can say 2, then keep landing on them."
@@ -801,6 +801,7 @@ var K={"1": ["Taking turns: you see each move before you choose.", "Backward ind
 var m=1;try{m=parseInt(new URLSearchParams(location.search).get("m"),10)||1}catch(e){}if(!L[m])m=1;
 var LS=L[m],i=0,first=0,checks=0,tried=false,skipped=0;
 function el(x){return document.getElementById(x)}
+try{if(m===8){document.getElementById("lineinfo").innerHTML="This is your <b>reading</b> line (it starts with GN2-READ). The boss game gives you a second, different line (it starts with GN2-M08) after you play. Copy this one and paste it to Rocky in the chat. Rocky has questions for you after the game."}}catch(e){}
 document.title="Lesson "+m+": "+LS.t;el("ttl").textContent=LS.t;el("sub").textContent=LS.s+". Tap through, answer the checks.";
 LS.S.forEach(function(s){if(s.q)checks++});var nzP=0;LS.S.forEach(function(s){if(s.q&&/^NERD ZONE/.test(s.h))nzP++});
 if(checks===0){el("sub").textContent=LS.s+". Tap through at your own pace.";try{el("ft").parentNode.style.display="none"}catch(e){}}
@@ -829,7 +830,7 @@ var lastNav=0;function nextScreen(){var now=Date.now();if(now-lastNav<350)return
 function finish(){el("round").style.display="none";
   var rk=first===checks?"PERFECT RUN":(first>=checks-1?"SHARP READER":"LEVEL CLEARED");el("rank").textContent=rk;
   el("verdict").textContent="You got "+first+" of "+checks+" checks right on the first try."+(skipped?" (You skipped the optional Nerd Zone"+(skipped>1?"s":"")+", so "+(skipped>1?"they don't":"it doesn't")+" count.)":"");
-  el("out").value="GN2-READ-M0"+m+" | lesson finished | checks right on first try "+first+"/"+checks;
+  el("out").value="GN2-READ-M0"+m+" | lesson finished | checks right on first try "+first+"/"+checks+(skipped?" | Nerd Zone skipped":"");
   el("keys").innerHTML="<b>KEY IDEAS</b> (keep this open while you talk to Rocky)<br>"+(K[m]||[]).map(function(x){return "• "+x}).join("<br>");if(checks===0){el("rank").textContent="EXPLORER";var lk=[];LS.S.forEach(function(x){var d=document.createElement("div");d.innerHTML=x.b||"";Array.prototype.forEach.call(d.querySelectorAll("a"),function(a){lk.push("<a href=\""+a.getAttribute("href")+"\" target=\"_blank\" rel=\"noopener\">"+a.textContent+"</a>")})});el("verdict").innerHTML="All the links in one place:<br>"+lk.join("<br>");el("out").style.display="none";Array.prototype.forEach.call(document.querySelectorAll("#final button, #final p"),function(x){if(x.id!=="verdict")x.style.display="none"});el("keys").style.display="none";}
   el("final").style.display="block";window.scrollTo(0,0);}
 // Returns a Promise<boolean>: true only if the text really reached the clipboard.
