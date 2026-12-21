@@ -122,7 +122,7 @@
     {k:'pluto', n:'Pluto', c:'#d9b38c', r:11, fact:'Found 1930 beyond Neptune. Round. Shares its zone with many icy objects.'},
     {k:'eris', n:'Eris', c:'#e8e8f0', r:11, fact:'Found 2005, beyond Pluto. Round, about Pluto\'s size. Shares its zone with many icy objects.'}
   ];
-  var P='planet', N='not', F='notfound';
+  var P='planet', N='not', F='notfound', D='dwarf';
   var BOOKS = [
     {yr:'1810', who:'Astronomers in 1810', rules:['Planets orbit the Sun. Moons orbit planets.','Ceres, found in 1801, is counted as a new planet.'],
       ans:{earth:P,jupiter:P,moon:N,ceres:P,pluto:F,eris:F},
@@ -130,14 +130,14 @@
     {yr:'1950', who:'A 1950 textbook', rules:['Nine planets orbit the Sun, Pluto the farthest.','Ceres is one of more than a thousand asteroids, not a planet.'],
       ans:{earth:P,jupiter:P,moon:N,ceres:N,pluto:P,eris:F},
       why:{ceres:'By the 1860s, Ceres was called an asteroid.', pluto:'From 1930 to 2006, Pluto was the ninth planet.', eris:'Eris wasn\'t found until 2005.', moon:'The Moon orbits Earth, so it\'s a moon.'}},
-    {yr:'2006', who:'The IAU rules, 2006', rules:['1. Orbits the Sun.','2. Big enough to pull itself round.','3. Has cleared the neighborhood around its orbit.','Round but not cleared = dwarf planet.'],
-      ans:{earth:P,jupiter:P,moon:N,ceres:N,pluto:N,eris:N},
+    {yr:'2006', who:'The IAU rules, 2006', dwarf:true, rules:['1. Orbits the Sun.','2. Big enough to pull itself round.','3. Has cleared the neighborhood around its orbit.','Round but not cleared = dwarf planet.'],
+      ans:{earth:P,jupiter:P,moon:N,ceres:D,pluto:D,eris:D},
       why:{ceres:'Ceres is round but shares its zone with many asteroids: a dwarf planet.', pluto:'Pluto fails rule 3: it shares its zone with many icy objects. A dwarf planet.', eris:'Eris also fails rule 3: a dwarf planet.', moon:'The Moon orbits Earth, not the Sun (rule 1).'}},
     {yr:'Today', who:'A definition some planetary scientists prefer', ext:true, rules:['Anything big enough to pull itself round counts as a planet, wherever it orbits.'],
       ans:{earth:P,jupiter:P,moon:P,ceres:P,pluto:P,eris:P},
       why:{ceres:'Ceres is round, so it counts.', pluto:'Pluto is round, so it counts.', eris:'Eris is round, so it counts.', moon:'The Moon is round, so under this definition it counts too.'}}
   ].filter(function(b){ return level==='extended' || !b.ext; });
-  var LABEL = {planet:'Planet', not:'Not a planet', notfound:'Not found yet'};
+  var LABEL = {planet:'Planet', not:'Not a planet', notfound:'Not found yet', dwarf:'Dwarf planet'};
   var answers = {}, right = 0, total = 0;
 
   function ball(o){ return '<svg width="70" height="70" viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="'+o.r+'" fill="'+o.c+'" stroke="#1f2a36" stroke-width="2"/></svg>'; }
@@ -146,7 +146,7 @@
   function intro(){
     el('<h1>Planet or Not?</h1>'+tag(8)+
       '<p>Six objects. '+BOOKS.length+' rule books from different times. The objects never change. Do their labels?</p>'+
-      '<div class="sticky">For each rule book, sort every object: <b>Planet</b>, <b>Not a planet</b>, or <b>Not found yet</b>. The rules stay on screen while you sort.</div>'+
+      '<div class="sticky">For each rule book, sort every object: <b>Planet</b>, <b>Not a planet</b>, or <b>Not found yet</b> (and <b>Dwarf planet</b> once the 2006 rules add it). The rules stay on screen while you sort.</div>'+
       '<button class="btn main" id="go">Open the first rule book</button>');
     document.getElementById('go').onclick = function(){ run(0, 0); };
   }
@@ -158,7 +158,7 @@
       el('<h2>Rule book '+(bi+1)+' of '+BOOKS.length+'</h2>'+book(b)+
         '<div class="obj">'+ball(o)+'<div><div class="nm">'+esc(o.n)+'</div><div class="fact">'+esc(o.fact)+'</div></div></div>'+
         (note||'')+'<p class="progress">Object '+(oi+1)+' of '+OBJECTS.length+'</p><div class="grid3" id="g"></div>');
-      choiceButtons('g', [{k:P,label:'Planet'},{k:N,label:'Not a planet'},{k:F,label:'Not found yet'}], pick);
+      choiceButtons('g', [{k:P,label:'Planet'}].concat(b.dwarf ? [{k:D,label:'Dwarf planet'}] : []).concat([{k:N,label:'Not a planet'},{k:F,label:'Not found yet'}]), pick);
     }
     function pick(c){
       var want = b.ans[o.k];

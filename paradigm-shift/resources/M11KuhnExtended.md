@@ -16,13 +16,13 @@ Fact-checking caught real errors in this course's first drafts. Here are three c
 
 1. An early Module 2 draft described the first Leyden jars as foil-coated. The first ones were partly filled with water; foil came in 1747.
 2. Module 6 was planned under the title "Too Many Circles," drawing on the "epicycles on epicycles" story. Fact-checking found that story to be a modern myth, so the module kept the title with a question mark.
-3. An early Module 3 draft said Edmond Halley lived to see his comet return in 1758, which "confirmed Newton's physics within his lifetime." Fact-checking found that Halley died in 1742, sixteen years before the comet came back, as Module 3 now says.
+3. An early Module 3 draft said Edmond Halley died in 1742, sixteen years before his comet came back. Fact-checking found that he lived to see it return in 1758, which "confirmed Newton's physics within his lifetime," as Module 3 now says.
 
 Reveal: Claim 3 is the planted error. It reads like the kind of satisfying ending that textbooks reach for — scientist predicts, scientist is vindicated, applause — and it contradicts what Module 3 plainly says. Claims 1 and 2 are real catches. The fact-checker also flagged traps the course avoided: claiming Copernicus was more accurate or used fewer circles overall (he needed fewer only to explain the backward loops, as Kuhn himself noted), claiming Thomson named the "plum pudding," and claiming Pluto was demoted for being too small. Kuhn would recognize the pattern: errors that fit the expected story are the hardest to see, just like the trick cards in Module 4.
 
 ## The planted anomalies
 
-Each module ended by pointing at a weakness in the course. Tick the ones you caught in your own log:
+Each module ended by pointing at a weakness in the course. After you play Audit the Course, open this list and tick the ones you caught in your own log:
 
 1. Tidy chronology (Module 1).
 2. One example standing for all pre-paradigm science, and only physics and chemistry so far (Module 2).
@@ -35,7 +35,7 @@ Each module ended by pointing at a weakness in the course. Tick the ones you cau
 9. A five-step staircase (Module 9).
 10. A crowded debate told as a duel (Module 10).
 
-Beyond those: biology and medicine are almost absent; science outside Europe and the United States appears only briefly, in Module 6; and the women you met are few: the chemist Marie-Anne Paulze Lavoisier (Module 1), the mathematician Nicole-Reine Lepaute (Module 3), the geologist Marie Tharp (Module 7), the 11-year-old Venetia Burney who named Pluto (Module 8), and the philosopher Helen Longino (Module 12).
+Beyond those: biology and medicine are almost absent; science outside Europe and the United States appears only briefly, in Module 6; and the women you met are few: the chemist Marie-Anne Paulze Lavoisier (Module 1), the mathematician Nicole-Reine Lepaute (Module 3), the geologist Marie Tharp (Module 7), the 11-year-old Venetia Burney who named Pluto (Module 8), and the philosopher Helen Longino (Module 10).
 
 ## Is it a paradigm?
 

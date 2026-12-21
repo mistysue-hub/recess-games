@@ -17,7 +17,7 @@ The evidence Wegener assembled was broad:
 
 At a 1926 symposium of the American Association of Petroleum Geologists in New York, most speakers opposed drift; the chairman was one of the few supporters. It is tempting to tell this as closed-minded experts versus a lone genius. The real story is messier.
 
-Wegener's critics had serious objections. He had no workable **mechanism**. The forces he proposed, such as tidal forces and one he called "flight from the poles," were far too weak to move continents. And his picture of continents plowing through solid ocean floor made little physical sense. His estimates of the drift rate, some of them meters a year, were far too fast. And alternative explanations existed for the fossils, such as now-sunken land bridges. Wegener was also an outsider to geology. In 1928 the British geologist Arthur Holmes suggested heat-driven convection in the mantle as a possible engine, set out fully in a 1931 paper; without supporting data it drew little attention. Wegener had already died, in November 1930, on the Greenland ice sheet.
+Wegener's critics had serious objections. He had no workable **mechanism**. The forces he proposed, such as tidal forces and one he called "flight from the poles," were far too weak to move continents. And his picture of continents plowing through solid ocean floor made little physical sense. His estimates of the drift rate, some of them meters a year, were far too fast. And alternative explanations existed for the fossils, such as now-sunken land bridges. Wegener was also an outsider to geology. Wegener died in November 1930, on the Greenland ice sheet.
 
 ## Evidence from the sea floor
 
@@ -29,7 +29,7 @@ Notice what plate tectonics is not: it isn't simply Wegener vindicated. In plate
 
 Why it matters now: Plate tectonics is how scientists know where big earthquakes and volcanoes are likely, even though they still can't predict exactly when. Every earthquake-risk map is built on an idea most experts once rejected.
 
-**A complication:** Wegener's critics were not only objecting to a missing mechanism. Arthur Holmes, a British geologist, proposed in 1928–29 that slow heat-driven currents in the mantle could move continents, an idea that later fed into sea-floor spreading. So a candidate mechanism existed decades before acceptance, and still didn't win people over. Evidence needs a community ready to hear it.
+**A complication:** Wegener's critics were not only objecting to a missing mechanism. Arthur Holmes, a British geologist, proposed in 1928–29 that slow heat-driven currents in the mantle could move continents (set out fully in a 1931 paper), an idea that later fed into sea-floor spreading. So a candidate mechanism existed decades before acceptance, and still didn't win people over. Evidence needs a community ready to hear it.
 
 **Weird but true:** For roughly two decades Marie Tharp was not allowed aboard her institution's research vessels; women were barred from shipboard work. Heezen and others collected soundings, and Tharp built the maps from their numbers, earthquake records and older profiles. She joined an expedition at sea in 1968.
 

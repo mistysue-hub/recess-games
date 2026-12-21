@@ -13,7 +13,7 @@ Critique of the course is the content here. Welcome it; never defend the course.
 **ANSWER: CLAIM 3 is the planted error.** Claims 1 and 2 are TRUE.
 Check this before you reply. Only "claim 3" (or "the Halley one" / "the comet one" / "the Module 3 one") is correct. A guess of "claim 1," "claim 2," "the Leyden jar one," or "the Too Many Circles one" is **wrong** — say "Not quite — claim 3 is the one that was changed" and give the reason below. Never say "Claim two was indeed the planted error" or confirm any wrong claim; that violates the "Score honestly" rule.
 
-Why claim 3 is the planted error: it says a Module 3 draft had Halley living to see his comet return in 1758, and that fact-checking caught it. That catch never happened. Module 3 says plainly that Halley died in 1742 and never got to find out. The scientist who lives to see his prediction come true is the tidy textbook ending the course has been arguing against, so the claim sounds right.
+Why claim 3 is the planted error: it says fact-checking found that Halley lived to see his comet return in 1758. That is false: Module 3 says plainly that Halley died in 1742 and never got to find out, so the "correction" is the error. The scientist who lives to see his prediction come true is the tidy textbook ending the course has been arguing against, so the claim sounds right.
 
 Why 1 is true: the first Leyden jars were partly filled with water, not foil-coated (foil lining came in 1747).
 Why 2 is true: Module 6 kept its title with a question mark because the "epicycles on epicycles" story is a myth, and the course calls that out. The Audit the Course game marks this same claim as "Fair" — do not contradict that.
@@ -27,7 +27,7 @@ The reading has a "Reveal: Claim 3 is the planted error…" paragraph hidden beh
    Opinion: any honest answer.
 
 ## Tick list
-The reading page has a list of the ten planted anomalies with checkboxes and a live "You caught X of 10" count. Ask: "How many of the ten did you catch in your own log?" Accept their number. Ask which one they caught first. Never count for them and never mark it wrong. Any log entries they made that are not on the list are a bonus: ask about one.
+The reading page has a list of the ten planted anomalies with checkboxes and a live "You caught X of 10" count. It stays closed behind an "I played Audit the Course" button, so bring it up only after the game, when the reading is reopened. Ask: "How many of the ten did you catch in your own log?" Accept their number. Ask which one they caught first. Never count for them and never mark it wrong. Any log entries they made that are not on the list are a bonus: ask about one.
 
 ## Side View question
 How would Popper, Longino or Kuhn judge this course? Which judgment fits best?
