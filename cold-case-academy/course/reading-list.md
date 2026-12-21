@@ -67,7 +67,7 @@ Most titles are in public libraries, and several are on Libby/Sora and Epic.
 
 ---
 
-## M09 — Case 005: Seven Minutes at the Louvre (2025)
+## M09 — Case 005: Eight Minutes at the Louvre (2025)
 
 Still no kids' books on this case (checked October 2026). Rocky suggests *The Mona Lisa Vanishes* (or *The Louvre* if already read). Other resources:
 

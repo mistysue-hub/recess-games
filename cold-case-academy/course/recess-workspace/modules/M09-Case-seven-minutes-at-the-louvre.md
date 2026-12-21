@@ -1,7 +1,7 @@
 Item key: lesson:e22263cc192ff99ce31b59c9f740a1a3
 ---
 ref: M09
-title: "Case 005: Seven Minutes at the Louvre"
+title: "Case 005: Eight Minutes at the Louvre"
 estimatedMinutes: 30
 skill: "Telling apart the questions a case has answered from the ones it hasn't"
 widgetFlavor: "Game"
@@ -10,11 +10,11 @@ sourceChapter: "Original case file: the Louvre crown-jewels theft, October 19, 2
 sourceText: "Original text written for this course (no copied material)"
 ---
 
-# Case 005: Seven Minutes at the Louvre
+# Case 005: Eight Minutes at the Louvre
 
 **Start here:** hook vote word for word → game link in one short line → stay quiet → on done, AGENTS.md step 4.
 
-Summary: In 2025 thieves took eight pieces of the French Crown Jewels from the Louvre in about seven minutes. Suspects have been charged but the jewels are still missing, so the learner decides what solved really means.
+Summary: In 2025 thieves took eight pieces of the French Crown Jewels from the Louvre in about eight minutes. Suspects have been charged but the jewels are still missing, so the learner decides what solved really means.
 
 Estimated time: 30 minutes (hook 1, game about 15). Pause offer at 20 minutes. No reading, so no too-fast check.
 

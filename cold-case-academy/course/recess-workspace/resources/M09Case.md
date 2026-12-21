@@ -1,6 +1,6 @@
 # CASE FILE 005
 
-**Case name:** Seven Minutes at the Louvre
+**Case name:** Eight Minutes at the Louvre
 **Place:** The Apollo Gallery, Louvre Museum, Paris, France
 **Date of crime:** Sunday, October 19, 2025, about 9:30 a.m.
 **Missing:** 8 pieces of the French Crown Jewels
