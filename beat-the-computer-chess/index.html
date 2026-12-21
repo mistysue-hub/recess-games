@@ -36,6 +36,7 @@
   .sq.l { background:var(--light); } .sq.d { background:var(--dark); }
   .sq.last { box-shadow: inset 0 0 0 100px rgba(200,170,240,.55); }
   .sq.sel { box-shadow: inset 0 0 0 100px rgba(160,110,225,.55); }
+  .sq.hint { box-shadow: inset 0 0 0 4px #f5a623, inset 0 0 0 100px rgba(245,166,35,.30); }
   .sq.chk { box-shadow: inset 0 0 0 100px rgba(231,76,60,.55); }
   .sq.ban::after { content:"\2715"; position:absolute; font-size:.5em; color:rgba(120,40,40,.55); }
   .sq .dot { position:absolute; width:28%; height:28%; border-radius:50%; background:rgba(107,63,160,.6); }
@@ -88,7 +89,7 @@
 <main>
   <header class="rhead"><span class="rbrand">Recess</span><span class="rtag">Challenge</span></header>
   <h1>Beat the Computer</h1>
-  <p class="sub">Challenge: win one game against the computer on Medium or Hard. The special rules are optional.</p>
+  <p class="sub">Challenge: win one game against the computer on any level, or last 20 moves on Medium or Hard. The special rules are optional.</p>
 
   <details class="rules">
     <summary>How to play</summary>
@@ -99,6 +100,8 @@
       <li>You can still win the normal way: checkmate your opponent.</li>
       <li>You also win if your opponent has <b>only capturing moves left</b>, because they'd be forced to capture.</li>
       <li>Stalemate, a 50-move stretch with no pawn move, or the same position three times is a draw.</li>
+      <li><b>Tip:</b> look for a check that the king can only get out of by capturing.</li>
+      <li>Stuck? Press <b>Hint</b> to see a move you could try.</li>
       <li>Squares marked with a red ring and &#9760; are captures. Clicking one asks you to click again to confirm.</li>
     </ul>
   </details>
@@ -106,11 +109,12 @@
   <div class="bar">
     <select id="mode" style="display:none"><option value="cw" selected>You play White vs the computer</option></select>
     <select id="level" title="Computer level">
-      <option value="easy">Computer: Easy (practice)</option>
+      <option value="easy">Computer: Easy</option>
       <option value="medium" selected>Computer: Medium</option>
       <option value="hard">Computer: Hard</option>
     </select>
     <button id="newBtn">New game</button>
+    <button id="hintBtn">Hint</button>
     <button id="undoBtn">Undo</button>
     <button id="flipBtn">Flip board</button>
     <button id="drawBtn">Agree to draw</button>
@@ -337,11 +341,15 @@ const glyph = t => GLYPH[t] + '︎';
 
 let online = null;
 let state, history, moveLog, lastMove, over, flipped, selected, targets, pendingCap, reps, ai, aiTimer;
+let hintMove = null, hintsUsed = 0, hintTimer;
+const SURVIVE_PLIES = 40; // 20 moves each
+const MISS_CHANCE = 0.3;  // how often Medium overlooks a one-move threat
 
 const $ = id => document.getElementById(id);
 
 function newGame(remote) {
-  clearTimeout(aiTimer);
+  clearTimeout(aiTimer); clearTimeout(hintTimer);
+  hintMove = null; hintsUsed = 0;
   if (!remote && onlineActive()) online.conn.send({ t: 'new' });
   state = startState();
   history = [];
@@ -358,6 +366,7 @@ function newGame(remote) {
   maybeAI();
 }
 
+const PIECE_NAME = { K:'king', Q:'queen', R:'rook', B:'bishop', N:'knight', P:'pawn' };
 function colorName(c) { return c === 'w' ? 'White' : 'Black'; }
 
 function setStatus(text, cls) {
@@ -379,6 +388,7 @@ function render() {
       if (lastMove && (i === lastMove.from || i === lastMove.to)) el.classList.add('last');
       if (i === selected) el.classList.add('sel');
       if (i === chkSq) el.classList.add('chk');
+      if (hintMove && !over && (i === hintMove.from || i === hintMove.to)) el.classList.add('hint');
       if (selected >= 0 && bannedSquares(state, selected).includes(i) && !state.board[i]) el.classList.add('ban');
       const t = targets.find(m => m.to === i);
       if (t) {
@@ -406,11 +416,13 @@ function render() {
     let msg = colorName(state.turn) + ' to move';
     if (inCheck(state.board, state.turn)) msg += ' (check!)';
     if (ai) msg += state.turn === ai ? ' – computer is thinking…' : ' – your turn';
+    if (hintMove) msg += '. Hint: try ' + PIECE_NAME[state.board[hintMove.from][1]] + ' ' + sqName(hintMove.from) + ' to ' + sqName(hintMove.to) + '.';
     if ($('mode').value === 'online') msg = !onlineActive() ? 'Not connected yet – host a game or join with a code.' : msg + (state.turn === online.color ? ' – your turn' : ' – waiting for your friend…');
     setStatus(msg);
   }
   $('moves').textContent = moveLog.length ? moveLog.map((m, k) => (k % 2 === 0 ? (k / 2 + 1) + '. ' : '') + m).join('  ') : 'No moves yet.';
   $('moves').scrollTop = 1e6;
+  $('hintBtn').disabled = !!over || !ai || state.turn === ai;
   showResult();
 }
 
@@ -461,7 +473,7 @@ function play(m, remote) {
   history.push({ state, moveLog: moveLog.slice(), lastMove, reps: Object.assign({}, reps) });
   const mover = state.turn;
   const label = describe(m, state);
-  selected = -1; targets = []; pendingCap = null;
+  selected = -1; targets = []; pendingCap = null; hintMove = null; clearTimeout(hintTimer);
   if (m.cap) {
     moveLog.push(label + ' (capture!)');
     lastMove = { from: m.from, to: m.to };
@@ -500,6 +512,8 @@ function chooseMedium(color) {
   const opp = other(color);
   const moves = quietOf(state, color);
   let best = null, bestScore = -1e9;
+  // "blind" pick: the move Medium would like if it did not look one reply ahead
+  let blind = null, blindScore = -1e9, anyLosing = false, anySafe = false;
   for (const m of moves) {
     const s1 = apply(state, m);
     const oppAll = legalMoves(s1);
@@ -519,10 +533,15 @@ function chooseMedium(color) {
         if (myScore < worst) worst = myScore;
       }
       score = Math.min(worst, 40) * 2 - oppQuiet.length * 0.5 + (inCheck(s1.board, opp) ? 1 : 0);
+      if (worst <= -9000) anyLosing = true; else anySafe = true;
+      const bs = -oppQuiet.length * 0.5 + Math.random() * 6;
+      if (bs > blindScore) { blindScore = bs; blind = m; }
     }
     score += Math.random() * 1.5;
     if (score > bestScore) { bestScore = score; best = m; }
   }
+  // Now and then Medium overlooks a one-move threat, so a good trap can work.
+  if (bestScore < 9000 && anyLosing && anySafe && blind && Math.random() < MISS_CHANCE) return blind;
   return best;
 }
 
@@ -593,6 +612,20 @@ function maybeAI() {
 
 // ---------- Buttons ----------
 $('newBtn').onclick = () => newGame();
+$('hintBtn').onclick = () => {
+  if (over || !ai || state.turn === ai) return;
+  if (hintMove) return;
+  setStatus('Thinking of a hint…');
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => {
+    if (over || state.turn === ai) return;
+    const m = chooseHard(state.turn, 700);
+    if (!m) return;
+    hintMove = m; hintsUsed++;
+    selected = -1; targets = []; pendingCap = null;
+    render();
+  }, 30);
+};
 $('mode').onchange = () => {
   const on = $('mode').value === 'online';
   $('level').style.display = ($('mode').value === 'cw' || $('mode').value === 'cb') ? '' : 'none';
@@ -749,20 +782,30 @@ if (false) {
 
 function showResult() {
   const box = $('resultBox');
-  if (!over) { box.style.display = 'none'; box.innerHTML = ''; return; }
-  const won = over.winner && ai && over.winner !== ai;
-  const drew = over.kind === 'draw';
   const lvl = $('level').value;
-  const typeName = { capture: 'computer-forced-by-capture', mate: 'checkmate', forced: 'computer-only-captures', draw: 'draw', resign: 'resign' }[over.kind] || over.kind;
-  const result = won ? 'WON' : drew ? 'DRAW' : 'LOST';
+  const survived = !!ai && lvl !== 'easy' && moveLog.length >= SURVIVE_PLIES;
+  if (!over && !survived) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const won = !!over && over.winner && ai && over.winner !== ai;
+  const drew = !!over && over.kind === 'draw';
+  const typeName = !over ? 'still-playing'
+    : { capture: won ? 'computer-captured' : 'you-captured', mate: 'checkmate', forced: won ? 'computer-only-captures' : 'you-only-captures', draw: 'draw', resign: 'resign' }[over.kind] || over.kind;
+  const result = !over ? 'SURVIVED' : won ? 'WON' : drew ? 'DRAW' : 'LOST';
   const line = 'CHESS CHALLENGE | level: ' + lvl + ' | result: ' + result + ' | type: ' + typeName + ' | moves: ' + moveLog.length +
+    ' | lasted 20 moves: ' + (survived ? 'yes' : 'no') + ' | hints: ' + hintsUsed +
     ' | rules: pawn ' + (RULES.pawn ? 'on' : 'off') + ', bishop ' + (RULES.bishop ? 'on' : 'off') + ', rook ' + (RULES.rook ? 'on' : 'off');
+  const text = won ? 'You beat the computer!'
+    : !over ? 'You lasted 20 moves against the computer! That counts. Keep playing to go for the win.'
+    : survived ? (drew ? 'A draw, and you lasted 20 moves. That counts!' : 'You lasted 20 moves before the game ended. That counts!')
+    : drew ? 'A draw. Try again!' : 'Not this time. Try another game.';
+  // while the game is still going, don't rebuild the box on every move (keeps "Copied!" visible)
+  if (box.dataset.line === line && box.style.display === 'block') return;
+  box.dataset.line = line;
   box.style.display = 'block';
   box.innerHTML = '<div class="lbl">Your result</div><div id="resultText"></div>' +
     '<textarea id="resultLine" readonly rows="2"></textarea>' +
     '<button class="big" id="copyResult">Copy my result for Rocky</button>' +
     '<p class="small" id="copyMsg">Tap the button, then paste the line into the chat with Rocky.</p>';
-  $('resultText').textContent = won ? 'You beat the computer!' : drew ? 'A draw. Try again!' : 'Not this time. Try another game.';
+  $('resultText').textContent = text;
   const ta = $('resultLine');
   ta.value = line;
   const msg = (t) => { $('copyMsg').textContent = t; };
