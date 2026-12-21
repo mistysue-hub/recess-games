@@ -31,7 +31,7 @@ Estimated time: 35 minutes (hook 1, game about 15). Pause offer at 20 minutes. N
 
 **Hook:**
 
-> Quick vote. Nine years after Cooper jumped, a kid digging on a beach found some of his money. How much of the $200,000 do you think was there?
+> Quick vote. More than eight years after Cooper jumped, a kid digging on a beach found some of his money. How much of the $200,000 do you think was there?
 >
 > A) Almost all of it
 > B) About $5,800

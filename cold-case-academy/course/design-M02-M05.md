@@ -71,7 +71,7 @@ Readings: original case files, about 1,200–1,300 words each (about 8–9 minut
 8. **Detective's notes:** finding the money proved part of the story, but raised new questions; "we don't know" can be the most honest answer.
 
 ### Hook vote
-> Quick vote. Nine years after Cooper jumped, a kid digging on a beach found some of his money. How much of the $200,000 do you think was there?
+> Quick vote. More than eight years after Cooper jumped, a kid digging on a beach found some of his money. How much of the $200,000 do you think was there?
 > A) Almost all of it
 > B) About $5,800
 > C) Just one $20 bill
@@ -155,7 +155,7 @@ Readings: original case files, about 1,200–1,300 words each (about 8–9 minut
    - Family members say they got unsigned Christmas cards afterward.
    - A family friend later showed a photo he said was taken on a farm in Brazil in 1975, showing two men who look like the Anglin brothers. Experts disagree, and the Marshals were never convinced.
    - In 2013 a letter arrived at a San Francisco police station, claiming to be from John Anglin, saying all three made it out and that the other two had since died. The FBI tested it and couldn't confirm it either way.
-   - In 2003, the TV show *MythBusters* built a raincoat raft and made it to shore. In 2014, scientists at Delft University in the Netherlands modeled the bay's tides and found that if the men launched around 11:30 p.m., the current could have carried them to land near the Golden Gate Bridge. Leaving earlier or later would likely have swept them out to sea.
+   - In 2003, the TV show *MythBusters* built a raincoat raft and made it to shore. In 2014, scientists at Delft University of Technology in the Netherlands modeled the bay's tides and found that if the men launched around 11:30 p.m., the current could have carried them to land near the Golden Gate Bridge. Leaving earlier or later would likely have swept them out to sea.
 5. **Clues that they didn't.** Cold water, darkness, an untested homemade raft, no confirmed sighting ever, and men who would have needed money and help on the outside.
 6. **Today.** *[Verify before writing: the Marshals said they would keep the men on the wanted list until about September 2026. Check what the Marshals have said since, and write the current status here.]*
 7. **Detective's notes:** some clues can't be tested (a photo, a letter); "possible" and "proven" aren't the same thing.
@@ -219,7 +219,7 @@ Readings: original case files, about 1,200–1,300 words each (about 8–9 minut
 | M05 | "Waterproof pouch near Angel Island" | Paddle near Angel Island; life vests on a beach and near Alcatraz; plastic-wrapped packet of Anglin family names, addresses, photos | Wikipedia |
 | M05 | "Water about 50–55°F" | "Cold, usually in the 50s °F" (no single official figure found) | general |
 | M05 | "Earlier escapers drowned or were caught" | 36 men, 14 attempts: most caught, some drowned; added John Paul Scott (Dec 1962) reaching shore hypothermic | Wikipedia (Alcatraz Island) |
-| M05 | "TV testers later" | *MythBusters* 2003; Delft University 2014 (launch about 11:30 p.m. could reach land near the Golden Gate Bridge) | Wikipedia |
+| M05 | "TV testers later" | *MythBusters* 2003; Delft University of Technology 2014 (launch about 11:30 p.m. could reach land near the Golden Gate Bridge) | Wikipedia |
 
 **Confirmed as written:** ticket in cash under "Dan Cooper"; Schaffner's note in her purse; briefcase with wires, red sticks and battery; $200,000 in $20s; 10,000 bills microfilmed; Tina Mucklow stayed; meals for the crew (HistoryLink); "D.B." from a reporter's error; 800+ suspects; FBI's 2016 statement about parachutes or money; dredging theory unresolved; spoons, saw blades and vacuum-motor drill; accordion in music hour; painted cardboard; rooftop workshop; 50+ raincoats and a magazine plan; soap/toilet-paper/concrete-dust heads with barbershop hair; 50-foot kitchen vent pipe and fences; FBI closed 1979; Christmas cards; 1975 Brazil photo; 2013 letter judged inconclusive.
 

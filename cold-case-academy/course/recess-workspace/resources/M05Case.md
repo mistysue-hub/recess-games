@@ -77,7 +77,7 @@ Over the years, new claims appeared.
 **EXHIBIT I: The experiments.**
 
 - In 2003, the TV show *MythBusters* built a raft from raincoats, using the same kinds of materials, and paddled it to land near the north end of the Golden Gate Bridge.
-- In 2014, scientists at Delft University in the Netherlands built a computer model of the bay's tides. They found that if the men launched at around **11:30 p.m.**, the current could have carried them to land near **Horseshoe Bay**, just inside the Golden Gate Bridge. Leave at the wrong time, and the water could carry them somewhere else entirely. Timing was everything.
+- In 2014, scientists at Delft University of Technology in the Netherlands built a computer model of the bay's tides. They found that if the men launched at around **11:30 p.m.**, the current could have carried them to land near **Horseshoe Bay**, just inside the Golden Gate Bridge. Leave at the wrong time, and the water could carry them somewhere else entirely. Timing was everything.
 - In 2025, engineer and YouTuber Mark Rober and a team built their own raincoat raft and crossed the bay during the right tide.
 
 These experiments show the escape was **possible**. They don't show that it **happened**.
