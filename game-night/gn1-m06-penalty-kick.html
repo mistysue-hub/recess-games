@@ -111,14 +111,14 @@ a[href*="-deck.html"]{display:inline-block;margin-top:8px;padding:10px 18px;bord
 </head>
 <body>
 <h1>PENALTY KICK</h1>
-<p class="note">10 kicks. Pick LEFT or RIGHT. The goalie dives at the same moment, so neither of you can wait and see.</p>
+<p class="note">13 kicks: 5 against Lefty, then 8 against Scout. Pick LEFT or RIGHT. The goalie dives at the same moment, so neither of you can wait and see.</p>
 <table>
   <tr><th>Chance you score</th><th>Goalie dives LEFT</th><th>Goalie dives RIGHT</th></tr>
   <tr><th>You kick LEFT</th><td>55%</td><td>90%</td></tr>
   <tr><th>You kick RIGHT</th><td>85%</td><td>45%</td></tr>
 </table>
 <div class="bar">
-  <div class="box">KICK<b id="rn">1/10</b></div>
+  <div class="box">KICK<b id="rn">1/13</b></div>
   <div class="box">GOALS<b id="gs">0</b></div>
 </div>
 
@@ -151,7 +151,7 @@ a[href*="-deck.html"]{display:inline-block;margin-top:8px;padding:10px 18px;bord
 </div>
 
 <script>
-var total=10,half=5,r=0,mine=[],dives=[],goals=[],gs=0;
+var total=13,half=5,r=0,mine=[],dives=[],goals=[],gs=0;
 var chance={"L|L":55,"L|R":90,"R|L":85,"R|R":45};
 function el(i){return document.getElementById(i)}
 function show(id,on){el(id).style.display=on?"block":"none"}
@@ -236,16 +236,29 @@ function finish(){
   var l1=count(mine,0,half,"L"),l2=count(mine,half,total,"L");
   var scouted=0;
   for(var i=half;i<total;i++){if(dives[i]===mine[i])scouted++}
-  var rank=(l2>=2&&l2<=3&&scouted<=3)?"UNREADABLE":(scouted>=4?"OPEN BOOK":"HARD TO PIN DOWN");
+  /* Rank uses only the 8 Scout kicks. Tuned by simulation (200,000 random 53% mixers through this page's Scout):
+     OPEN BOOK 4.5%, UNREADABLE 62%, HARD TO PIN DOWN 33%. One side every time or a strict flip-flop: always OPEN BOOK. */
+  var sN=total-half,sw=0;
+  for(i=half+1;i<total;i++){if(mine[i]!==mine[i-1])sw++}
+  var oneSide=(l2===0||l2===sN),flipFlop=(sw===sN-1);
+  var rank=(scouted>=7||oneSide||flipFlop)?"OPEN BOOK":((l2>=3&&l2<=5&&scouted<=5)?"UNREADABLE":"HARD TO PIN DOWN");
+  var why=oneSide?"You kicked the same side on all 8 kicks. That is the easiest plan of all to read, so it counts as OPEN BOOK."
+    :flipFlop?"You switched sides on every single kick. A strict flip-flop is a pattern Scout locks onto, so it counts as OPEN BOOK."
+    :scouted>=7?"Scout guessed your side on "+scouted+" of 8 kicks. That is a lot more than a coin flip."
+    :rank==="UNREADABLE"?"You mixed your sides and Scout could not pin you down."
+    :scouted>=6?"Scout guessed your side on 6 of 8 kicks: more than a coin flip, but not enough to call you an open book."
+    :"Scout did not guess you often, but you leaned to one side. UNREADABLE needs 3, 4 or 5 LEFT kicks out of 8.";
   var rows="<tr><th>Kick</th><th>You</th><th>Goalie</th><th>Result</th></tr>";
   for(var j=0;j<total;j++){
     rows+="<tr><td>"+(j+1)+(j<half?"":" (Scout)")+"</td><td>"+word(mine[j])+"</td><td>"+word(dives[j])+"</td><td>"+(goals[j]?"GOAL":"SAVED")+"</td></tr>";
   }
   el("verdict").innerHTML=
     "<table>"+rows+"</table>"+
-    "<p>Goals: <b>"+gs+"</b> out of 10. Kicks 1-5 (Lefty): <b>"+g1+"</b>. Kicks 6-10 (Scout): <b>"+g2+"</b>.</p>"+
+    "<p>Goals: <b>"+gs+"</b> out of 13. Kicks 1-5 (Lefty): <b>"+g1+"</b>. Kicks 6-13 (Scout): <b>"+g2+"</b>.</p>"+
     "<div class=\"rank\">RANK: "+rank+"</div>"+
-    "<p class=\"note\">Against Scout you kicked LEFT "+l2+" of 5 times. Scout dove to the side you kicked on "+scouted+" of 5 kicks (a coin flip would average 2.5). With only 5 kicks, even a perfect random mix gets read 4 or 5 times in about 1 run in 5, so OPEN BOOK after a real mix can be bad luck.</p>"+
+    "<p class=\"note\">Against Scout you kicked LEFT "+l2+" of 8 times. Scout dove to the side you kicked on "+scouted+" of 8 kicks (a coin flip would average 4). "+why+"</p>"+
+    "<p class=\"note\">How the rank works (Scout kicks only): OPEN BOOK = Scout guessed your side 7 or 8 times, or you kicked one side every time, or you switched sides every kick. UNREADABLE = 3, 4 or 5 LEFT kicks and Scout guessed your side 5 times or fewer. Anything else = HARD TO PIN DOWN.</p>"+
+    "<p class=\"note\">Luck still plays a small part. Even a perfect random mix lands on OPEN BOOK about 1 run in 20, and on UNREADABLE about 6 runs in 10.</p>"+
     "<h2>REPLAY THE TAPE</h2>"+"<div class=\"tape\">Against Lefty (dives LEFT 80% of the time), kicking RIGHT scores about <b>77%</b> and LEFT only <b>62%</b>. You kicked RIGHT "+(5-l1)+" of 5 times. Kicking RIGHT is the best response to a known habit.</div>"+
     "<div class=\"tape\">If you kept kicking LEFT, Scout would soon always dive LEFT: only <b>55%</b> go in.</div>"+
     "<div class=\"tape\">If you kept kicking RIGHT, Scout would soon always dive RIGHT: only <b>45%</b> go in.</div>"+
@@ -254,7 +267,7 @@ function finish(){
     "<p class=\"note\">Notice what happened to your choices once Scout started reading you.</p>"+
     "<div class=\"fact\">Studies of real penalty kicks in pro soccer leagues in France and Italy found that kickers and goalies mix their sides in roughly this way. Why is a mixed plan the only plan that can't be exploited?</div>";
   el("out").value="GN1-M06 | kicks: "+mine.join("")+" | goalie dives: "+dives.join("")+" | goals: "+goals.join("")+
-    " | total goals: "+gs+" | goals vs Lefty: "+g1+" | goals vs Scout: "+g2+" | right kicks vs Lefty: "+(5-l1)+" of 5 | left kicks vs Scout: "+l2+" of 5 | rank: "+rank;
+    " | total goals: "+gs+" | goals vs Lefty: "+g1+" | goals vs Scout: "+g2+" | right kicks vs Lefty: "+(5-l1)+" of 5 | left kicks vs Scout: "+l2+" of 8 | rank: "+rank+" | card Keep 'Em Guessing";
   if(rank==="UNREADABLE"){var dl=el("decklink");dl.href+="&foil=1";dl.textContent="Top rank! See your GOLD FOIL card"}
   show("final",true);
 }

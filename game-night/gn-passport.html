@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Night Passport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#ffe14d;--foil:#f7c948}
+*{box-sizing:border-box}
+html{background:#05061a}
+body{margin:0 auto;max-width:920px;min-height:100vh;padding:12px 12px 40px;text-align:center;color:#eef4ff;
+ font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.45;
+ background:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 4px),
+  radial-gradient(circle at 50% -10%,#2a1a6b,#05061a 70%)}
+p{margin:8px 0}
+a{color:inherit}
+.sign{margin:4px auto 14px;padding:14px 10px 12px;border-radius:14px;background:linear-gradient(180deg,#140a3a,#060318);border:3px solid #00e5ff;
+ box-shadow:0 0 0 4px #2a0f4f,0 0 22px rgba(0,229,255,.5),inset 0 0 18px rgba(255,46,136,.25)}
+.sign .tag{display:block;font:600 11px "Rubik",sans-serif;letter-spacing:4px;color:#ff7ab5;text-transform:uppercase;margin:6px 0 2px}
+.marquee{display:flex;justify-content:space-between;gap:4px;padding:0 6px}
+.marquee i{width:8px;height:8px;border-radius:2px;background:#00e5ff;box-shadow:0 0 6px #00e5ff}
+.marquee i:nth-child(3n+1){background:#f2c14e;box-shadow:0 0 6px #f2c14e}
+.marquee i:nth-child(3n+2){background:#a6f04a;box-shadow:0 0 6px #a6f04a}
+h1{font-family:"Press Start 2P","Bungee",monospace;font-weight:400;font-size:clamp(15px,4.4vw,26px);line-height:1.4;letter-spacing:1px;margin:8px 0;
+ color:#fff;text-shadow:0 0 6px #00e5ff,0 0 16px #00e5ff,3px 3px 0 #ff2e88}
+h2{font-family:"Bungee","Arial Black",Impact,sans-serif;font-weight:400;font-size:17px;letter-spacing:1px;margin:2px 0 4px;color:var(--acc)}
+.total{display:inline-block;margin:4px auto;padding:10px 16px;border-radius:10px;background:#000;border:2px solid var(--gold);color:var(--gold);
+ font:15px "Bungee","Arial Black",sans-serif;letter-spacing:1px;box-shadow:0 0 12px rgba(255,225,77,.4)}
+.note{color:#d5defc;font-size:15px}
+.done{display:inline-block;margin:8px auto 2px;padding:8px 14px;border-radius:10px;background:#0a0a0a;border:2px solid var(--foil);color:#fff3c4;font-weight:800}
+.done:empty{display:none}
+
+/* the three final cards */
+.arc{margin:14px auto;padding:12px 10px 14px;border-radius:16px;background:rgba(0,0,0,.35);border:2px solid rgba(255,225,77,.55)}
+.arc h2{color:var(--gold)}
+.arcrow{display:flex;align-items:stretch;justify-content:center;gap:4px;margin-top:8px}
+.arcstep{flex:1 1 0;min-width:0;max-width:220px;padding:8px 4px;border-radius:12px;border:3px solid var(--acc);background:rgba(0,0,0,.45);color:#eef4ff;text-decoration:none;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:96px}
+.arcstep .gn{font-size:11px;letter-spacing:1px;font-weight:800;color:var(--acc)}
+.arcstep .em{font-size:26px;line-height:1.2}
+.arcstep .nm{font:13px "Bungee","Arial Black",sans-serif;line-height:1.15;overflow-wrap:anywhere}
+.arcstep .st{font-size:12px;font-weight:800;margin-top:3px;color:#c9d6ff}
+.arcstep.locked .em{filter:grayscale(1);opacity:.45}
+.arcstep.open{background:#fff8e7;color:#1b1b1b}
+.arcstep.open .gn{color:#1b1b1b}.arcstep.open .st{color:#1b4d2e}
+.arcstep.foil{background:linear-gradient(120deg,#fff3c4,#f7c948 45%,#fffbe6 60%,#e0a91c);color:#1b1b1b;border-color:var(--foil)}
+.arcstep.foil .gn{color:#1b1b1b}.arcstep.foil .st{color:#5a3c00}
+.arrow{align-self:center;font-size:20px;color:var(--gold);flex:0 0 auto}
+
+/* one row per course */
+.course{margin:18px auto;padding:14px 10px 16px;border-radius:18px;text-align:center;border:3px solid var(--acc);
+ background:linear-gradient(180deg,var(--bg1),var(--bg2));box-shadow:0 0 0 3px var(--ring),0 0 20px var(--glow)}
+.course::before{content:var(--pat);display:block;font-size:12px;letter-spacing:10px;color:var(--acc);opacity:.6;margin-bottom:2px}
+.c1{--acc:#00e5ff;--acc2:#ff7ab5;--bg1:#101a3d;--bg2:#070b1f;--ring:#ff2e88;--glow:rgba(0,229,255,.3);--pat:"▲ ● ■ ✖";--lock:repeating-linear-gradient(0deg,#1a0f45 0 6px,#120a33 6px 12px)}
+.c2{--acc:#f2c14e;--acc2:#b3a8ff;--bg1:#141c45;--bg2:#0a0f2a;--ring:#8e7dff;--glow:rgba(242,193,78,.3);--pat:"♞ ♜ ♝ ♛";--lock:repeating-conic-gradient(#1b2350 0 25%,#121838 0 50%) 0 0/28px 28px}
+.c3{--acc:#a6f04a;--acc2:#ffb27a;--bg1:#0e2a1a;--bg2:#061a10;--ring:#ff8a3d;--glow:rgba(166,240,74,.3);--pat:"✦ ❖ ✧ ❂";--lock:repeating-linear-gradient(60deg,#0f2a18 0 7px,#0a1f12 7px 14px)}
+.sub{font-size:12px;letter-spacing:3px;font-weight:800;text-transform:uppercase;color:var(--acc2)}
+.prog{font-weight:800;margin:4px 0}
+.track{height:12px;max-width:420px;margin:6px auto 2px;background:rgba(0,0,0,.5);border-radius:6px;overflow:hidden;border:1px solid var(--acc)}
+.fill{height:100%;background:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+@media (max-width:700px){.grid{grid-template-columns:repeat(2,1fr);gap:8px}}
+.tile{position:relative;border-radius:12px;border:3px solid #b9b9b9;overflow:hidden;min-width:0;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.tile.open{background:#fff8e7;color:#1b1b1b}
+.tile.rare{border-color:#1e6fd9}.tile.epic{border-color:#7b3fe4}.tile.legendary{border-color:var(--foil);background:linear-gradient(160deg,#fff8e7,#ffe9a8)}
+.tile.foil{border-color:var(--foil);background:linear-gradient(120deg,#fff3c4 0%,#f7c948 30%,#fffbe6 48%,#e0a91c 66%,#fff3c4 100%)}
+.tile.locked{background:var(--lock);color:#eef4ff;border-color:var(--acc);border-style:dashed;padding:8px 6px 10px;min-height:150px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tile.final{box-shadow:0 0 0 3px var(--foil),0 4px 10px rgba(0,0,0,.5)}
+.tile.wide{grid-column:1/-1}
+.head{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:150px;margin:0;padding:8px 6px 10px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.head:focus-visible{outline:3px solid #1e6fd9;outline-offset:-3px}
+.cn{font-size:11px;letter-spacing:2px;font-weight:600;opacity:.8}
+.emo{font-size:34px;line-height:1.25}
+.locked .emo{filter:grayscale(1);opacity:.4}
+.name{font:14px "Bungee","Arial Black",sans-serif;line-height:1.15;overflow-wrap:anywhere}
+.badge{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;font-size:11px;letter-spacing:1px;font-weight:800;background:#1b4d2e;color:#fff}
+.foil .badge{background:#5a3c00;color:#fff3c4}
+.locked .badge{background:#000;color:#fff;border:1px solid var(--acc)}
+.how{font-size:13px;margin-top:6px;color:#eef4ff}
+.how b{color:var(--acc)}
+.finaltag{font-size:11px;font-weight:800;letter-spacing:1px;margin-top:4px}
+.open .finaltag{color:#7a5200}.locked .finaltag{color:var(--gold)}
+.hint{font-size:12px;margin-top:5px;color:#555}
+.body{padding:0 12px 12px;text-align:left;font-size:15px;max-width:560px;margin:0 auto}
+.body p{margin:6px 0;line-height:1.4}
+.body .use{font-weight:600;color:#1b4d2e}
+.body .ex{color:#7a1020;font-style:italic}
+.golink{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:14px;padding:10px 18px;border-radius:12px;
+ font:14px "Bungee","Arial Black",sans-serif;letter-spacing:1px;text-decoration:none;color:#06101a;background:var(--acc);border:2px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.5)}
+.small{font-size:13px;color:#c9d6ff;margin-top:18px}
+@media (max-width:520px){.arcrow{flex-direction:column;align-items:center;gap:2px}.arcstep{flex:0 0 auto;width:100%;max-width:260px;min-height:84px}.arrow{transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+<div class="sign">
+  <div class="marquee" id="mq1"></div>
+  <span class="tag">Game Night 1 · 2 · 3</span>
+  <h1>GAME NIGHT PASSPORT</h1>
+  <div class="marquee" id="mq2"></div>
+</div>
+<p class="note">All 24 Strategy Cards on one shelf. Every game unlocks one card. Reach the top rank in a game and its card turns gold foil.</p>
+<div class="total" id="total"></div>
+<p class="note" id="lead"></p>
+<div class="done" id="alldone"></div>
+
+<div class="arc">
+  <h2>THE THREE FINAL CARDS</h2>
+  <p class="note">Each Game Night ends with a boss game. Beat all three to finish the set.</p>
+  <div class="arcrow" id="arc"></div>
+</div>
+
+<div id="rows"></div>
+
+<p class="small">Cards are remembered on this device and in this browser. If you play on a different device or browser, your cards won't show up here.</p>
+
+<script>
+var COURSES=[
+ {id:"gn1",cls:"c1",title:"Game Night 1",sub:"Outsmart Anyone",deck:"gn1-deck.html",deckName:"Strategy Deck",
+  games:["Meet Me at the Mall","Share or Grab","Bank Run","Two-Thirds of the Average","Ice Cream Beach","Penalty Kick","Price War","Strategy Gauntlet"],
+  cards:[
+ {n:"The Four Parts",e:"🧩",r:"COMMON",d:"Every game has players, the moves they can make, the payoffs they care about, and what each player knows.",u:"a situation feels confusing: name the players, moves, payoffs and who knows what.",x:"Rock-paper-scissors: 2 players, 3 moves, win/lose/tie, and nobody sees the other hand first."},
+ {n:"Dominant Move",e:"💪",r:"COMMON",d:"A move that is your best choice no matter what anyone else does.",u:"one move beats the others no matter what anyone else does: just take it.",x:"In Share or Grab, Grab always scores you more, whatever your partner picks."},
+ {n:"Nash Lock",e:"🔒",r:"RARE",d:"A set of moves where nobody can do better by changing only their own move.",u:"you need to predict where a group will settle: look for the spot nobody wants to leave alone.",x:"Two friends both waiting at the same mall entrance: neither wants to walk away alone."},
+ {n:"Level Up",e:"🧠",r:"RARE",d:"Figure out how many steps ahead other people are thinking, then stay one step ahead of them.",u:"you're guessing what others will do: ask how many steps ahead they think, then go one more.",x:"If everyone else guesses 33, the smart guess is 22."},
+ {n:"Median Magnet",e:"🍦",r:"RARE",d:"When rivals pick a spot on a line, they get pulled toward the middle.",u:"you're picking a spot, a price or an opinion against rivals: the middle pulls everyone in.",x:"Two ice-cream trucks end up parked side by side in the middle of the beach."},
+ {n:"Keep 'Em Guessing",e:"🎲",r:"EPIC",d:"Mix your moves on purpose so a smart opponent can't take advantage of you.",u:"a smart opponent is studying your habits: mix it up so they can't read you.",x:"A kicker who always shoots left gets saved; a kicker who mixes scores more."},
+ {n:"Price War",e:"⚔️",r:"EPIC",d:"When rivals keep undercutting each other, prices fall until nobody earns much. Loyal fans or a different product soften the war.",u:"a rival keeps cutting prices: compete on something besides price, like loyal fans or a different product.",x:"Two lemonade stands keep dropping prices until a cup barely covers the lemons."},
+ {n:"Strategist",e:"👑",r:"LEGENDARY",d:"You beat the Glitch: you can spot the game, find each player's best moves, and predict where it settles.",u:"any choice depends on what other people choose: spot the game, find best moves, predict where it settles.",x:"Next time your group can't agree where to eat, you'll know exactly why."}
+]},
+ {id:"gn2",cls:"c2",title:"Game Night 2",sub:"Think Ahead",deck:"gn2-deck.html",deckName:"Strategy Deck",
+  games:["Race to 21","Pirate Gold","The Growing Pot","Threats and Promises","The Ultimatum","Auction Night","Prize Bidding","The Grandmaster's Gauntlet"],
+  cards:[
+ {n:"Work Backward",e:"♟️",r:"COMMON",d:"In a game with turns, start at the last move and figure out the best play at each step, back to now.",u:"a game has turns: start at the end and work back.",x:"In Race to 21, say 1, 5, 9, 13, 17, 21. In a race to 20, go second."},
+ {n:"Buy the Cheapest Votes",e:"🏴‍☠️",r:"COMMON",d:"Find out what each player gets if your plan fails, then offer just a little more to the ones you need.",u:"you need someone's support: ask what they'd get without you.",x:"Annie votes yes for 1 coin, because without you she'd get 0."},
+ {n:"Trust Has a Price",e:"🪙",r:"RARE",d:"Logic says grab early, but letting the pot grow can pay off for both. Read when your partner will grab.",u:"cooperating grows the reward but someone could grab it: take one step before they would.",x:"Against Middle Max, take at turn 3 for 16 coins."},
+ {n:"Empty Threat",e:"📢",r:"RARE",d:"A threat only matters if carrying it out would actually help the one making it.",u:"someone threatens you: ask if following through would really help them.",x:"Big Slice shares when sharing pays more than a price war."},
+ {n:"Fair Enough?",e:"⚖️",r:"RARE",d:"People care about fairness, not just coins. Offers that feel unfair get turned down.",u:"you're making a deal: offer what the other side will see as fair enough.",x:"Fair Fiona rejects anything under 4 coins."},
+ {n:"True Value Bid",e:"🔨",r:"EPIC",d:"In a second-price auction, bid exactly what the item is worth to you. When the value is hidden, bid below your guess.",u:"you're bidding: know your true value, and watch for the winner's curse.",x:"Worth 60 to you? Bid 60."},
+ {n:"Sunk Cost",e:"🕳️",r:"EPIC",d:"What you've already spent is gone either way. Decide based on what happens next.",u:"you want to keep going only because of what you already put in.",x:"Against Stubborn Stan, the best bid was no bid at all."},
+ {n:"Endgame",e:"👑",r:"LEGENDARY",d:"You beat the Grandmaster: you can look ahead, work backward, and spot which threats are real.",u:"a choice has steps: picture the end, then work back to your next move.",x:"Race to 13: say 1, 5, 9, 13."}
+]},
+ {id:"gn3",cls:"c3",title:"Game Night 3",sub:"The Long Game",deck:"gn3-deck.html",deckName:"Long Game Deck",
+  games:["Tit for Tat Tournament","Trust Me","Hawk or Dove","Signals","Bluff","The Shared Lake","Vote!","Hive Mind Gauntlet"],
+  cards:[
+ {n:"Tit for Tat",e:"🤝",r:"COMMON",d:"Start nice, then copy what the other player did last time. Nice, quick to hit back, quick to forgive, and easy to read.",u:"you'll deal with someone again and again: start friendly, answer unfairness right away, and forgive fast.",x:"In the tournament, Tit for Tat never won a single match but finished tied for #1."},
+ {n:"Trust Builder",e:"🪙",r:"COMMON",d:"Trust grows when both sides keep showing they deserve it, and a future together makes trust worth keeping.",u:"you're deciding whether to trust someone: start small, watch how they repay you, and build from there.",x:"Robin returned more after you trusted Robin with more."},
+ {n:"Stable Strategy",e:"🦅",r:"RARE",d:"In a population, the mix of strategies settles where no newcomer can do better. Not all hawks, not all doves.",u:"you see a group that keeps the same mix of behaviors: ask why no one gains by switching.",x:"With food worth 10 and fights costing 20, the flock settles at half hawks."},
+ {n:"Costly Signal",e:"🦚",r:"RARE",d:"A signal is believable when it costs too much for the wrong people to fake.",u:"someone is trying to prove something about themselves: ask whether a faker could afford the same proof.",x:"Finishing Iron Camp proves speed. Saying \"I'm fast\" proves nothing."},
+ {n:"Bluff Master",e:"🃏",r:"RARE",d:"When others can't see your hand, mixing in a few bluffs keeps your strong moves from being obvious.",u:"your moves give away what you know: mix it up a little so you can't be read.",x:"Bluffing on about 1 low card in 3 kept Watchful Wes guessing."},
+ {n:"Commons Keeper",e:"🎣",r:"EPIC",d:"Shared resources get used up when everyone grabs. Rules, watchers and fair penalties can protect them.",u:"a group shares something that can run out: agree on limits, watch, and make cheating cost something.",x:"With a lake council and a one-season ban, the lake grew back."},
+ {n:"Agenda Setter",e:"🗳️",r:"EPIC",d:"When a group's preferences go in a circle, whoever sets the order of the votes can pick the winner.",u:"a group is voting: ask who chose the order, and whether voting for your favorite helps or hurts.",x:"Same class, same opinions: change the order and the Museum wins."},
+ {n:"Long Gamer",e:"🌳",r:"LEGENDARY",d:"You beat the Hive Mind: you think about the next round, not just this one.",u:"a choice will be remembered: play for the long game.",x:"Sharing every round with a Tit for Tat player beats grabbing early."}
+]}
+];
+
+/* ---- reading the decks' saved state (read-only: this page never writes or clears it) ---- */
+function cleanList(v){
+  var out=[];
+  if(!v||Object.prototype.toString.call(v)!=="[object Array]")return out;
+  for(var i=0;i<v.length;i++){
+    var k=v[i];
+    if(typeof k==="string"&&/^\d+$/.test(k))k=parseInt(k,10);
+    if(typeof k==="number"&&k>=1&&k<=8&&Math.floor(k)===k&&out.indexOf(k)<0)out.push(k);
+  }
+  return out;
+}
+function readList(store,key){
+  try{var raw=store.getItem(key);if(raw)return cleanList(JSON.parse(raw))}catch(e){}
+  return [];
+}
+function readState(store,winName){
+  var st={};
+  COURSES.forEach(function(c){
+    var got=[],foil=[];
+    try{got=readList(store,c.id+"deck")}catch(e){got=[]}
+    try{foil=readList(store,c.id+"foil")}catch(e){foil=[]}
+    /* same fallback the deck pages use when storage is blocked */
+    try{var pre=c.id+"deck:";if(!got.length&&typeof winName==="string"&&winName.indexOf(pre)===0)got=cleanList(JSON.parse(winName.slice(pre.length)))}catch(e){got=[]}
+    var cards=[],nOpen=0,nFoil=0;
+    for(var n=1;n<=8;n++){
+      var open=got.indexOf(n)>=0,isFoil=open&&foil.indexOf(n)>=0;
+      if(open)nOpen++;if(isFoil)nFoil++;
+      cards.push(isFoil?"foil":open?"open":"locked");
+    }
+    st[c.id]={cards:cards,open:nOpen,foil:nFoil};
+  });
+  st.open=st.gn1.open+st.gn2.open+st.gn3.open;
+  st.foil=st.gn1.foil+st.gn2.foil+st.gn3.foil;
+  return st;
+}
+function countLine(open,total,foil){
+  return open+" of "+total+" cards"+(foil>0?", "+foil+" gold foil":"");
+}
+function rowMessage(c,s){
+  if(s.open<8)return "";
+  return s.foil===8?c.title+" complete, and all 8 in gold foil. Wow!":c.title+" complete! You have all 8 cards.";
+}
+function allMessage(st){
+  if(st.open<24)return "";
+  return st.foil===24?"All 24 cards, all gold foil. You have mastered every Game Night!":"All 24 cards! You finished all three Game Nights.";
+}
+function leadLine(st){
+  if(st.open===0)return "No cards yet. Play any Game Night game to the end, then open your deck from the results screen to add its card.";
+  if(st.open<24)return "Tap a card you own to read it. Locked cards tell you which game unlocks them.";
+  return "Tap any card to read it.";
+}
+
+/* ---- drawing ---- */
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+var openTiles={};
+function statusWord(s){return s==="foil"?"GOLD FOIL":s==="open"?"UNLOCKED":"LOCKED"}
+function draw(){
+  var store=null,wn="";
+  try{store=window.localStorage}catch(e){store=null}
+  try{wn=window.name}catch(e){wn=""}
+  var st=readState(store||{getItem:function(){return null}},wn);
+  document.getElementById("total").textContent=countLine(st.open,24,st.foil).toUpperCase();
+  document.getElementById("lead").textContent=leadLine(st);
+  document.getElementById("alldone").textContent=allMessage(st);
+  var a="",h="";
+  COURSES.forEach(function(c,ci){
+    var s=st[c.id],last=c.cards[7],ls=s.cards[7];
+    if(ci>0)a+="<div class=\"arrow\" aria-hidden=\"true\">➜</div>";
+    a+="<a class=\"arcstep "+c.cls+" "+ls+"\" href=\"#"+c.id+"\"><span class=\"gn\">"+esc(c.title.toUpperCase())+"</span><span class=\"em\">"+last.e+"</span><span class=\"nm\">"+esc(last.n)+"</span><span class=\"st\">"+statusWord(ls)+"</span></a>";
+    h+="<section class=\"course "+c.cls+"\" id=\""+c.id+"\"><h2>"+esc(c.title.toUpperCase())+"</h2><div class=\"sub\">"+esc(c.sub)+"</div>"+
+       "<div class=\"prog\">"+esc(countLine(s.open,8,s.foil))+"</div><div class=\"track\"><div class=\"fill\" style=\"width:"+(s.open/8*100)+"%\"></div></div>"+
+       "<div class=\"done\">"+esc(rowMessage(c,s))+"</div><div class=\"grid\">";
+    c.cards.forEach(function(k,i){
+      var n=i+1,state=s.cards[i],fin=n===8,id=c.id+"-"+n;
+      if(state==="locked"){
+        h+="<div class=\"tile locked"+(fin?" final":"")+"\"><div class=\"cn\">CARD "+n+"</div><div class=\"emo\" aria-hidden=\"true\">"+k.e+"</div><div class=\"name\">"+esc(k.n)+"</div>"+
+           "<div class=\"badge\">🔒 LOCKED</div>"+(fin?"<div class=\"finaltag\">FINAL CARD</div>":"")+"<div class=\"how\">Play <b>"+esc(c.games[i])+"</b> to unlock</div></div>";
+        return;
+      }
+      var isOpen=!!openTiles[id];
+      h+="<div class=\"tile open "+k.r.toLowerCase()+(state==="foil"?" foil":"")+(fin?" final":"")+(isOpen?" wide":"")+"\">"+
+         "<button type=\"button\" class=\"head\" data-id=\""+id+"\" aria-expanded=\""+(isOpen?"true":"false")+"\"><span class=\"cn\">CARD "+n+"</span><span class=\"emo\" aria-hidden=\"true\">"+k.e+"</span><span class=\"name\">"+esc(k.n)+"</span>"+
+         "<span class=\"badge\">"+(state==="foil"?"★ GOLD FOIL":"✓ UNLOCKED")+"</span>"+(fin?"<span class=\"finaltag\">FINAL CARD</span>":"")+"<span class=\"hint\">"+(isOpen?"tap to close":"tap to read")+"</span></button>"+
+         (isOpen?"<div class=\"body\"><p>"+esc(k.d)+"</p><p class=\"use\">Use it when "+esc(k.u)+"</p><p class=\"ex\">Example: "+esc(k.x)+"</p></div>":"")+"</div>";
+    });
+    h+="</div><a class=\"golink\" href=\""+c.deck+"\">Open the "+esc(c.title)+" deck</a></section>";
+  });
+  document.getElementById("arc").innerHTML=a;
+  document.getElementById("rows").innerHTML=h;
+}
+if(typeof document!=="undefined"){
+  try{
+    var bulbs="";for(var b=0;b<22;b++)bulbs+="<i></i>";
+    document.getElementById("mq1").innerHTML=bulbs;document.getElementById("mq2").innerHTML=bulbs;
+    document.getElementById("rows").addEventListener("click",function(ev){
+      var t=ev.target;
+      while(t&&t!==this&&!(t.getAttribute&&t.getAttribute("data-id")))t=t.parentNode;
+      if(!t||t===this)return;
+      var id=t.getAttribute("data-id");openTiles[id]=!openTiles[id];draw();
+      var again=document.querySelector("[data-id=\""+id+"\"]");if(again)again.focus();
+    });
+    draw();
+    /* pick up cards earned in another tab, or when coming back to this page */
+    window.addEventListener("storage",draw);
+    window.addEventListener("pageshow",function(ev){if(ev.persisted)draw()});
+  }catch(e){}
+}
+</script>
+</body>
+</html>

@@ -37,6 +37,11 @@
   .tape b{color:#39ff14}
   .fact{border-top:2px dashed #00e5ff;margin:14px auto;padding-top:10px;max-width:580px;color:#9fb4c8;font-size:14px}
   .key span{display:inline-block;padding:2px 8px;margin:2px;font-size:13px;color:#07070f}
+  #b3{border-top:2px dashed #00e5ff;margin-top:18px;padding-top:12px}
+  #b3play,#b3end{display:none}
+  .spot.sk{background:rgba(34,224,122,.30)}.v.k{background:#22e07a}
+  .spot.frank{border-color:#22e07a;color:#6dffb0}
+  #b3shares td,#b3shares th{padding:5px 8px}
 </style>
 
 
@@ -154,6 +159,29 @@ a[href*="-deck.html"]{display:inline-block;margin-top:8px;padding:10px 18px;bord
   <button class="big" onclick="copyIt()">COPY MY RESULTS FOR ROCKY</button>
   <p class="note" id="status"></p>
   <p class="note">Lost your line? The <a href="gn1-read.html?m=9" target="_blank" rel="noopener" style="color:#ffe14d">Go Deeper page</a> has a MY RESULTS FOR ROCKY button that keeps your game lines.</p>
+  <div id="b3">
+    <h2>BONUS ROUND: THREE TRUCKS</h2>
+    <div id="b3offer">
+      <p class="note">Want to see what happens when a third truck shows up? This round is just for fun: no points, and it does not change your score, your rank or your card. Your results line above is ready to copy right now, with or without the bonus.</p>
+      <button class="big" id="b3yes" onclick="b3Start()">PLAY THREE TRUCKS</button>
+      <button class="big" id="b3no" onclick="b3Skip()">NO THANKS, SKIP</button>
+      <p class="note" id="b3skipmsg"></p>
+    </div>
+    <div id="b3play">
+      <p class="note" id="b3rules">A third truck arrives: Frosty Frank. Same beach: 10 spots, 10% of the beachgoers at each one. Everyone walks to the nearest truck. If two trucks are the same distance away, that spot splits half and half. In this round no two trucks can share a spot.<br><br>You park first. Then Fran parks, then Frank. After that the drivers take turns in this order: Fran, Frank, you. On a turn, the driver jumps to the free spot that wins the most customers right now. A driver who can't do better stays put. Your truck drives itself in this round.</p>
+      <h2 id="b3head"></h2>
+      <div class="line" id="b3line"></div>
+      <p class="key" id="b3key"><span style="background:#00e5ff">you</span><span style="background:#ff2bd6">Fran</span><span style="background:#22e07a">Frank</span><span style="background:#ffe600">split</span><br>🍦 your truck &nbsp; 🚚 Fran's truck &nbsp; 🚐 Frank's truck</p>
+      <table id="b3shares"></table>
+      <p id="b3text"></p>
+      <button class="big" id="b3next" onclick="b3Next()">NEXT MOVE</button>
+      <div id="b3end">
+        <div class="fact" id="b3take"></div>
+        <p class="note" id="b3done"></p>
+        <button class="big" id="b3again" onclick="b3Start()">TRY ANOTHER START SPOT</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -256,7 +284,7 @@ function finish(){
     " | r2 rival 8, my spot "+rows[1].me+", my share "+rows[1].got+", best "+rows[1].best.share+
     " | r3 rival 5, my spot "+rows[2].me+", my share "+rows[2].got+", best "+rows[2].best.share+
     " | r4 I parked first at "+rows[3].me+", Fran answered "+rows[3].opp+", my share "+rows[3].got+", best "+rows[3].best.share+
-    " | best spot in "+hits+" of 4 | beach share points "+tvTotal+" of 240 | rank "+rank;
+    " | best spot in "+hits+" of 4 | beach share points "+tvTotal+" of 240 | rank "+rank+" | card Median Magnet";
   if(rank==="BEACH BOSS"){var dl=el("decklink");dl.href+="&foil=1";dl.textContent="Top rank! See your GOLD FOIL card"}
   show("final",true);
 }
@@ -286,6 +314,131 @@ function copyIt(){
     if(ok){s.textContent="Copied! Now paste it to Rocky.";}
     else{s.textContent="Copy didn't work here. Select the text in the box, copy it, then paste it to Rocky in your chat.";t.focus();t.select();t.setSelectionRange(0,999);}
   });
+}
+/* BONUS ROUND: THREE TRUCKS (no points; never changes the main score, rank or card) */
+var B3N=["You","Fran","Frank"],B3MOVES=6;
+var b3={p:null,turn:1,moves:0,start:null,base:""};
+function sh3(p){
+  var o=[0,0,0];
+  for(var v=1;v<=10;v++){
+    var d=[],m=99,k=0,i;
+    for(i=0;i<3;i++){d[i]=p[i]?Math.abs(v-p[i]):99;if(d[i]<m)m=d[i]}
+    for(i=0;i<3;i++)if(d[i]===m)k++;
+    for(i=0;i<3;i++)if(d[i]===m)o[i]+=10/k;
+  }
+  return o;
+}
+function b3Best(p,i){
+  var cur=p[i]?sh3(p)[i]:-1,m=cur,list=[];
+  for(var s=1;s<=10;s++){
+    if(s===p[0]||s===p[1]||s===p[2])continue;
+    var q=p.slice();q[i]=s;var x=sh3(q)[i];
+    if(x>m){m=x;list=[s]}else if(x===m&&m>cur){list.push(s)}
+  }
+  return {cur:cur,share:m,spots:list};
+}
+function b3Pick(list,from){
+  var best=list[0];
+  for(var j=1;j<list.length;j++)if(Math.abs(list[j]-from)<Math.abs(best-from))best=list[j];
+  return best;
+}
+function b3Who(i,cap){return i===0?(cap?"Your truck":"your truck"):B3N[i]}
+function b3Draw(tap){
+  var p=b3.p,h="",cl=["y","rv","k"],lab=["<span class=\"tk\">🍦</span>YOU","<span class=\"tk\">🚚</span>FRAN","<span class=\"tk\">🚐</span>FRANK"],tc=[" you"," rival"," frank"];
+  for(var s=1;s<=10;s++){
+    var cls="spot",v="",t="",i;
+    for(i=0;i<3;i++)if(p[i]===s){cls+=tc[i];t=lab[i]}
+    if(tap){cls+=" tap"}
+    else{
+      var m=99,k=0,w=0;
+      for(i=0;i<3;i++){var d=Math.abs(s-p[i]);if(d<m){m=d;k=1;w=i}else if(d===m)k++}
+      var c=k>1?"t":cl[w];
+      v="<div class=\"v "+c+"\"></div>";cls+=" s"+(c==="rv"?"r":c);
+    }
+    h+="<div class=\""+cls+"\""+(tap?" onclick=\"b3Park("+s+")\"":"")+"><b>"+s+"</b>"+t+v+"</div>";
+  }
+  el("b3line").innerHTML=h;
+}
+function b3Splits(){
+  var p=b3.p,out=[];
+  for(var s=1;s<=10;s++){
+    var m=99,w=[],i;
+    for(i=0;i<3;i++){var d=Math.abs(s-p[i]);if(d<m){m=d;w=[i]}else if(d===m)w.push(i)}
+    if(w.length>1)out.push("Spot "+s+" is the same distance from "+b3Who(w[0],false)+" and "+b3Who(w[1],false)+", so it splits 5% each.");
+  }
+  return out.join(" ");
+}
+function b3Table(mover){
+  var p=b3.p,s=sh3(p),h="<tr><th>Truck</th><th>Spot</th><th>Share of beach</th></tr>";
+  for(var i=0;i<3;i++)h+="<tr><td>"+(i===0?"You":B3N[i])+(i===mover?" (just moved)":"")+"</td><td>"+p[i]+"</td><td>"+s[i]+"%</td></tr>";
+  el("b3shares").innerHTML=h;
+}
+function b3Skip(){
+  show("b3no",false);
+  el("b3skipmsg").textContent="No problem. Your results line above is complete. If you change your mind, the bonus is still here.";
+}
+function b3Start(){
+  b3.p=[0,0,0];b3.turn=1;b3.moves=0;b3.start=null;
+  show("b3offer",false);show("b3play",true);show("b3end",false);show("b3next",false);show("b3key",false);
+  el("b3shares").innerHTML="";el("b3text").textContent="";
+  el("b3head").textContent="Where will you park first? Tap a spot.";
+  b3Draw(true);
+}
+function b3Park(me){
+  if(!b3.p||b3.p[0])return;
+  var p=b3.p;p[0]=me;p[1]=franAnswer(me);
+  var o=b3Best(p,2);p[2]=o.spots[0];
+  b3.start=p.slice();
+  var side=p[1]>me?"right":"left";
+  var t="You parked at spot "+me+". Fran parked right next to you at spot "+p[1]+", on your "+side+", just like in round 4. ";
+  if(o.spots.length>1)t+="For Frank, spots "+o.spots.join(" and ")+" are equally good ("+o.share+"% each). Frank takes spot "+p[2]+".";
+  else t+="Frank then took the best spot left, spot "+p[2]+", worth "+o.share+"%.";
+  var sp=b3Splits();if(sp)t+="<br>"+sp;
+  t+="<br>Now the turns begin: Fran, Frank, you. Tap NEXT MOVE to watch each jump.";
+  el("b3head").textContent="All three trucks are parked";
+  b3Draw(false);b3Table(-1);show("b3key",true);
+  el("b3text").innerHTML=t;
+  el("b3next").textContent="NEXT MOVE (1 of "+B3MOVES+")";
+  show("b3next",true);
+}
+function b3Step(p,turn){
+  var stays=[];
+  for(var g=0;g<3;g++){
+    var i=(turn+g)%3,o=b3Best(p,i);
+    if(o.spots.length)return {i:i,o:o,to:b3Pick(o.spots,p[i]),stays:stays,turn:turn+g+1};
+    stays.push({i:i,share:o.cur});
+  }
+  return null;
+}
+function b3Next(){
+  if(!b3.p||!b3.p[2]||b3.moves>=B3MOVES)return;
+  var p=b3.p,st=b3Step(p,b3.turn),t="",j;
+  if(!st){el("b3text").textContent="Nobody wants to move.";show("b3next",false);return}
+  for(j=0;j<st.stays.length;j++){var q=st.stays[j];t+=b3Who(q.i,true)+" can't beat "+q.share+"% from any free spot, so "+b3Who(q.i,false)+" stays put. "}
+  var i=st.i,from=p[i],lo=Math.min(p[0],p[1],p[2]),hi=Math.max(p[0],p[1],p[2]);
+  var mid=from!==lo&&from!==hi;
+  t+=b3Who(i,true)+" was winning "+st.o.cur+"% at spot "+from+(mid?", squeezed between the other two trucks":"")+". ";
+  if(st.o.spots.length>1){
+    var eq=Math.abs(st.o.spots[0]-from)===Math.abs(st.o.spots[1]-from);
+    t+="Spots "+st.o.spots.join(" and ")+" are equally good ("+st.o.share+"% each)"+(eq?" and the same drive away, so "+b3Who(i,false)+" takes the lower number: spot "+st.to+".":". Spot "+st.to+" is the shorter drive, so "+b3Who(i,false)+" jumps there.");
+  } else t+="The best free spot is "+st.to+", worth "+st.o.share+"%, so "+b3Who(i,false)+" jumps there.";
+  p[i]=st.to;b3.turn=st.turn;b3.moves++;
+  var sp=b3Splits();if(sp)t+="<br>"+sp;
+  el("b3head").textContent="Move "+b3.moves+" of "+B3MOVES+": "+(i===0?"YOU":B3N[i].toUpperCase())+" "+from+" → "+st.to;
+  b3Draw(false);b3Table(i);
+  el("b3text").innerHTML=t;
+  if(b3.moves>=B3MOVES){b3End()}
+  else el("b3next").textContent="NEXT MOVE ("+(b3.moves+1)+" of "+B3MOVES+")";
+}
+function b3End(){
+  var p=b3.p,s=sh3(p),nx=b3Step(p,b3.turn);
+  show("b3next",false);
+  var more=nx?" Even now it is not over: "+b3Who(nx.i,false)+" could jump from spot "+p[nx.i]+" to spot "+nx.to+" and win "+nx.o.share+"% instead of "+nx.o.cur+"%.":"";
+  el("b3take").innerHTML="<b>It never settles.</b> With two trucks, both end up side by side in the middle (spots 5 and 6, 50% each) and neither can do better by moving. With three trucks there is no resting point: however you park three trucks on three different spots of this beach, at least one driver can win more by moving. So someone always jumps, and the trucks chase each other forever."+more;
+  if(!b3.base)b3.base=el("out").value;
+  el("out").value=b3.base+" | bonus three trucks (no points): start me "+b3.start[0]+" Fran "+b3.start[1]+" Frank "+b3.start[2]+", "+b3.moves+" moves, end me "+p[0]+" Fran "+p[1]+" Frank "+p[2]+", end shares me "+s[0]+" Fran "+s[1]+" Frank "+s[2]+", still not settled";
+  el("b3done").textContent="Your results line above now has the bonus on the end (your score and rank are the same). If you already copied your line, copy it again.";
+  show("b3end",true);
 }
 setup();
 </script>

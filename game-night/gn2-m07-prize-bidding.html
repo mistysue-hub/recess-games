@@ -36,10 +36,13 @@
   .pile b{display:block;font:24px "Press Start 2P",monospace;color:#f2c14e;margin-top:6px}
   .numrow{display:flex;flex-wrap:wrap;justify-content:center;max-width:420px;margin:0 auto}
   .numrow button{min-width:52px}
+  #bidbox{display:none}
+  .limline{font-size:15px;margin:6px 0}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style id="chess-skin">
+#pick #limrow button{background:radial-gradient(circle at 50% 30%,#b3a8ff,var(--violet) 65%) !important;color:#fff !important;text-shadow:0 2px 0 rgba(0,0,0,.4);box-shadow:0 6px 0 #4b3f9e,0 0 14px rgba(142,125,255,.45) !important}
 :root{--felt:#141c45;--felt-dark:#0a0f2a;--gold:#f5ecd7;--gold-deep:#f2c14e;--ivory:#f5ecd7;--ink:#0b0f24;--red:#c0573e;--blue:#3a6fd8;--black:#2b2f45;--green:#3fa877;--violet:#8e7dff;--cyan:#f2c14e;--pink:#8e7dff}
 html{background:#070b22}
 body{font-family:"Rubik",system-ui,-apple-system,Segoe UI,Arial,sans-serif !important;color:#f1ead8 !important;max-width:760px;margin:0 auto !important;padding:12px 16px 40px !important;min-height:100vh;
@@ -123,11 +126,20 @@ a[href*="-deck.html"]{display:inline-block;margin-top:8px;padding:10px 18px;bord
 <div class="bar"><div class="box">ROUND<b id="rn">1/3</b></div><div class="box">POINTS<b id="yp">0</b></div></div>
 <div id="pick">
   <p class="rival" id="who"></p>
+  <div id="limbox">
+    <p id="limq">Before the bidding starts: the prize is worth <b>100 points</b>. You bid first (10), and each raise is 10 more than the last bid, so your bids would go 10, 30, 50 and so on. Whoever quits still pays their last bid.</p>
+    <p><b>What is the most you will bid this round?</b></p>
+    <div class="numrow" id="limrow"><button class="opt" onclick="setLimit(0)">0: I WON'T BID</button><button onclick="setLimit(10)">10</button><button onclick="setLimit(30)">30</button><button onclick="setLimit(50)">50</button><button onclick="setLimit(70)">70</button><button onclick="setLimit(90)">90</button><button onclick="setLimit(110)">110</button><button onclick="setLimit(150)">150</button></div>
+    <p class="note">Your limit is a promise to yourself. It scores no points, and the game will not stop you if you go past it.</p>
+  </div>
+  <div id="bidbox">
   <div class="piles"><div class="pile">YOUR BID<b id="mb">0</b></div><div class="pile">RIVAL BID<b id="rb">0</b></div></div>
+  <p class="limline" id="limline"></p>
   <div class="trail" id="trail"></div>
   <p id="prompt"></p>
   <div id="choices"><button id="raise" onclick="raiseBid()">BID 10</button><button id="quit" onclick="quitIt()">SIT OUT</button></div>
   <p class="msg" id="fb"></p>
+  </div>
 </div>
 <div id="round"><h2 id="headline"></h2><p id="detail"></p><button id="next" onclick="nextRound()">NEXT ROUND</button></div>
 <div id="final">
@@ -173,33 +185,39 @@ function copyIt(){
 function finalBlock(card,n,rank,foilRanks){var dl=el("decklink");dl.href="gn2-deck.html?card="+n+(foilRanks.indexOf(rank)>=0?"&foil=1":"");if(foilRanks.indexOf(rank)>=0)dl.textContent="Top rank! See your GOLD FOIL card"}
 
 var RV=[{n:"Quick Quinn",cap:30,intro:"Quinn likes a bargain."},{n:"Stubborn Stan",cap:250,intro:"Stan has never, ever quit anything. (He once waited 3 hours for a pizza that was already cancelled. He 'wanted to see how it ended.')"},{n:"Sensible Sam",cap:100,intro:"Sam will pay up to what the prize is worth. (Sam brought a calculator and no sense of fun.)"}];
-var r=0,pts=0,my=0,rv=0,busy=false,log=[],maxBid=0,trail=[];
-function setup(){my=0;rv=0;busy=false;trail=[];var x=RV[r];el("rn").textContent=(r+1)+"/3";el("who").innerHTML="Round "+(r+1)+" rival: <b>"+x.n+"</b><br><span class=\"note\">"+x.intro+"</span>";el("fb").textContent="";draw();show("pick",true);show("round",false)}
+var r=0,pts=0,my=0,rv=0,busy=false,log=[],maxBid=0,trail=[],lim=null;
+function setLimit(v){if(lim!==null)return;lim=v;show("limbox",false);show("bidbox",true);draw()}
+function limNote(){if(lim===null)return "";var t="Your limit this round: <b>"+lim+"</b>"+(lim===0?" (you planned not to bid)":"")+".";if(my>lim)t+=" Your bid of "+my+" is <b>"+(my-lim)+" past it</b>.";return t}
+function limEnd(l){return "Your limit was "+l.lim+". "+(l.my===0?"You did not bid":"Your top bid was "+l.my)+": "+(l.my<=l.lim?"you kept to your limit.":"you went past your limit by "+(l.my-l.lim)+".")}
+function setup(){my=0;rv=0;busy=false;trail=[];lim=null;show("limbox",true);show("bidbox",false);var x=RV[r];el("rn").textContent=(r+1)+"/3";el("who").innerHTML="Round "+(r+1)+" rival: <b>"+x.n+"</b><br><span class=\"note\">"+x.intro+"</span>";el("fb").textContent="";draw();show("pick",true);show("round",false)}
 function high(){return Math.max(my,rv)}
-function draw(){el("mb").textContent=my;el("rb").textContent=rv;el("trail").innerHTML=trail.join(" &rarr; ");
+function draw(){el("limline").innerHTML=limNote();el("mb").textContent=my;el("rb").textContent=rv;el("trail").innerHTML=trail.join(" &rarr; ");
   el("raise").textContent="BID "+(high()+10);el("quit").textContent=my===0?"SIT OUT":"QUIT";
   el("raise").disabled=busy;el("quit").disabled=busy;
   if(!busy)el("prompt").innerHTML=my===0&&rv===0?"Start the bidding, or sit out?":"Raise to <b>"+(high()+10)+"</b>, or quit and pay your "+my+"?"}
-function raiseBid(){if(busy)return;my=high()+10;if(my>maxBid)maxBid=my;trail.push("You "+my);busy=true;el("prompt").textContent=RV[r].n+" is thinking...";draw();setTimeout(rival,700)}
+function raiseBid(){if(busy||lim===null)return;my=high()+10;if(my>maxBid)maxBid=my;trail.push("You "+my);busy=true;el("prompt").textContent=RV[r].n+" is thinking...";draw();setTimeout(rival,700)}
 function rival(){var x=RV[r],nb=high()+10;
   if(nb<=x.cap){rv=nb;trail.push(x.n.split(" ")[1]+" "+rv);busy=false;el("fb").textContent=x.n+" raises to "+rv+".";draw()}
   else{el("fb").textContent=x.n+" quits!";finishRound(true)}}
-function quitIt(){if(busy)return;finishRound(false)}
+function quitIt(){if(busy||lim===null)return;finishRound(false)}
 function winCost(cap){var y=10;while(y+10<=cap)y+=20;return y}
 function finishRound(won){busy=true;var x=RV[r],g,txt;
   if(won){g=100-my;txt="You win the prize (100) and pay your bid of "+my+": <b>"+(g>0?"+":"")+g+"</b>. "+x.n+" pays "+rv+" for nothing."}
   else if(my===0){g=0;var wc=winCost(x.cap),wg=100-wc;txt="You sat out: <b>0</b>. Nothing lost.<br><span class=\"note\">"+(wg>0?x.n.split(" ")[1]+" would have quit at "+x.cap+". You'd have won +"+wg+".":x.n.split(" ")[1]+" would have kept going to "+x.cap+". Beating him would have cost "+wc+" for a 100-point prize: "+wg+". Sitting out was the smart move.")+"</span>"}
   else{g=-my;txt="You quit. "+x.n+" wins the prize. You still pay your bid: <b>"+g+"</b>."}
-  pts+=g;el("yp").textContent=pts;log.push({n:x.n,won:won,my:my,g:g,sat:(!won&&my===0)});
+  pts+=g;el("yp").textContent=pts;log.push({n:x.n,won:won,my:my,g:g,sat:(!won&&my===0),lim:lim});txt+="<br><span class=\"note\">"+limEnd(log[log.length-1])+"</span>";
   el("headline").textContent=(g>0?"+":"")+g+" POINTS";el("detail").innerHTML=txt;el("next").textContent=r===2?"SEE FINAL SCORE":"NEXT ROUND";show("pick",false);show("round",true)}
 function nextRound(){r++;if(r>=3){finish();return}setup()}
+function limSummary(){var k=log.filter(function(l){return l.my<=l.lim}).length;
+  var t="<h2>YOUR LIMITS</h2><p>You kept to your limit in <b>"+k+" of 3</b> rounds.</p><p class=\"note\">"+log.map(function(l){return "vs "+l.n.split(" ")[1]+": limit "+l.lim+", top bid "+l.my+", "+(l.my<=l.lim?"kept":"passed by "+(l.my-l.lim))}).join("<br>")+"</p>";
+  t+="<p>"+(k===3?"You chose each limit before any points were bid, and you stuck to it. A limit can't promise a win, but it caps what you can lose.":"Once points are bid, they feel like a reason to bid once more. That pull is the sunk cost at work, and it is why a limit is easiest to set before you start and hardest to keep after.")+"</p>";return t}
 function finish(){show("round",false);var bystander=log.every(function(l){return l.sat});var rank=bystander?"BYSTANDER":(pts>=70?"COOL HEAD":(pts>=40?"CAREFUL BIDDER":"CAUGHT IN THE TRAP"));
   var rows="<tr><th>Rival</th><th>What happened</th><th>Points</th></tr>";log.forEach(function(l){rows+="<tr><td>"+l.n+"</td><td>"+(l.won?"won, paid "+l.my:(l.sat?"sat out":"quit after bidding "+l.my))+"</td><td>"+l.g+"</td></tr>"});
-  el("verdict").innerHTML="<div class=\"rank\">RANK: "+rank+"</div><p>You scored <b>"+pts+"</b> of a possible 70."+(bystander?" You never bid, so you dodged every trap, but you also skipped the one cheap win: Quinn.":"")+"</p><table>"+rows+"</table>"+
+  el("verdict").innerHTML="<div class=\"rank\">RANK: "+rank+"</div><p>You scored <b>"+pts+"</b> of a possible 70."+(bystander?" You never bid, so you dodged every trap, but you also skipped the one cheap win: Quinn.":"")+"</p><table>"+rows+"</table>"+limSummary()+
    "<h2>THE TRAP</h2><div class=\"tape\">Once you've bid, quitting means losing what you paid, so raising always looks better than quitting. That's how bids climb past the prize. Best plays: win cheaply against Quinn (+70), and <b>never start</b> against Stan or Sam (0).</div>"+
    "<div class=\"tape\">Points you've already bid are gone either way. They're a <b>sunk cost</b>. Decide based on what happens next.</div>"+
    "<div class=\"fact\">The economist Martin Shubik described this 'dollar auction' in 1971. When it's played with a real dollar bill and the both-pay rule, the bidding often goes above a dollar.</div>";
-  el("out").value="GN2-M07 | "+log.map(function(l){return "vs "+l.n.split(" ")[1]+": "+(l.won?"won, paid "+l.my:(l.sat?"sat out":"quit after bidding "+l.my))+", "+(l.g>0?"+":"")+l.g}).join(" | ")+" | total "+pts+" of 70 | highest bid you made "+maxBid+" | rank "+rank;
+  el("out").value="GN2-M07 | "+log.map(function(l){return "vs "+l.n.split(" ")[1]+": "+(l.won?"won, paid "+l.my:(l.sat?"sat out":"quit after bidding "+l.my))+", "+(l.g>0?"+":"")+l.g}).join(" | ")+" | total "+pts+" of 70 | highest bid you made "+maxBid+" | rank "+rank+" | card Sunk Cost"+" | limits: "+log.map(function(l){return "vs "+l.n.split(" ")[1]+" limit "+l.lim+", top bid "+l.my+" ("+(l.my<=l.lim?"kept":"passed by "+(l.my-l.lim))+")"}).join("; ");
   finalBlock("",7,rank,["COOL HEAD"]);show("final",true)}
 setup();
 

@@ -123,6 +123,11 @@ a[href*="-deck.html"]{display:inline-block;margin-top:8px;padding:10px 18px;bord
 .cand button.pk{display:block;width:100%;margin:8px 0 0 !important;padding:8px 6px !important;min-height:44px !important;font-size:15px !important}
 .cand button.pk.on{background:radial-gradient(circle at 50% 30%,#fffbd0,#ffe14d 65%) !important;color:#2a2000 !important}
 .cand{box-sizing:border-box;width:calc(50% - 4px) !important;max-width:200px}
+.bpctl{display:flex;align-items:center;justify-content:center;gap:6px;max-width:420px;margin:6px auto}
+.bpctl button{margin:0 !important;min-width:52px;min-height:48px;font-size:24px !important;padding:4px 10px !important;flex:0 0 auto}
+.bpctl input{flex:1 1 auto;min-width:0;height:44px;margin:0;accent-color:#ffe14d}
+.bpcost{font-size:17px;margin:8px 0 2px}.bpcost b{font-size:24px;color:#ffe14d}
+.bprow{max-width:520px;margin:8px auto;padding:8px 10px;border:1px solid rgba(166,240,74,.45);border-radius:10px;background:rgba(0,0,0,.3);text-align:left;font-size:15px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -220,7 +225,7 @@ var Q=[{t:"You are a <b>FAST</b> runner. Iron Camp costs you <b>2</b> points of 
 function askQ(){var q=Q[qi];el("ask").innerHTML=q.t;el("choices").innerHTML="<button onclick=\"answer(0)\">DO THE CAMP</button><button onclick=\"answer(1)\">SKIP IT</button>"}
 function answer(i){var q=Q[qi],ok=i===q.a;if(ok){score++;qc++;el("sc").textContent=score}dec.push((qi===0?"fast":(qi===1?"slow":"slow, cheaper camp"))+": "+(i===0?"camp":"skip")+(ok?" (right)":" (wrong)"));
  el("headline").textContent=ok?"RIGHT!":"Not quite.";el("reveal").innerHTML="";el("detail").innerHTML=q.w;
- qi++;el("next").textContent=qi<Q.length?"NEXT QUESTION":"SEE RESULTS";show("pick",false);show("round",true)}
+ qi++;el("next").textContent=qi<Q.length?"NEXT QUESTION":"NEXT";show("pick",false);show("round",true)}
 function lockIn(){var f=0,u=0;sel.forEach(function(i){f+=cur[i].f;if(!cur[i].f&&!chk[i])u++});var s=3-f;
  if(stage===0){picksA=f;var pts=3*f-2*s;score+=pts;s1=pts-checks;
   el("headline").textContent="Stage 1: "+(s1>=0?"+":"")+s1+" points";
@@ -231,15 +236,34 @@ function lockIn(){var f=0,u=0;sel.forEach(function(i){f+=cur[i].f;if(!cur[i].f&&
  el("sc").textContent=score;
  el("reveal").innerHTML=cur.map(function(c,i){return card(c,i,true)}).join("");
  el("next").textContent="NEXT STAGE";show("pick",false);show("round",true)}
-function nextStage(){if(stage===2){if(qi<Q.length){show("round",false);show("pick",true);askQ();return}finish();return}stage++;setup()}
+function nextStage(){if(stage===2){if(qi<Q.length){show("round",false);show("pick",true);askQ();return}if(!bpSeen){bpStart();return}finish();return}stage++;setup()}
 function finish(){show("round",false);show("pick",false);
  var rank=(picksA===3&&qc===3)?"SIGNAL READER":(score>=3?"TALENT SCOUT":"ROOKIE SCOUT");
  el("verdict").innerHTML="<p>Stage 1 (badges cost 1 to check): "+picksA+"/3 fast, "+checks+" check"+(checks===1?"":"s")+", <b>"+s1+"</b> points. Stage 2 (cheap camp): "+picksB+"/3 fast. Runner decisions: "+dec.join(", ")+".</p><p>Score: <b>"+score+"</b></p><div class=\"rank\">RANK: "+rank+"</div>"+
  "<h2>REPLAY THE TAPE</h2><div class=\"tape\">A signal is believable when it costs <b>more</b> to fake than faking is worth. Fast runners gain by doing camp (8 &gt; 4). Slow runners don't (2 &lt; 4). Make camp cheap for slow runners (7 &gt; 4) and the badge stops working.</div>"+
  "<div class=\"fact\">The economist Michael Spence explained job-market signals like diplomas this way in 1973, and later shared a Nobel Prize for it (officially the Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel). Biologists use the same idea for the peacock's heavy tail.</div>";
- el("out").value="GN3-M04 | stage 1: checked "+checks+" badge"+(checks===1?"":"s")+", picked "+picksA+"/3 fast, net "+s1+" | stage 2 cheap camp (all badged"+(checks2?", paid 1 to check":"")+"): "+picksB+"/3 fast | runner decisions: "+dec.join(", ")+" | score "+score+" | rank "+rank;
+ el("out").value="GN3-M04 | stage 1: checked "+checks+" badge"+(checks===1?"":"s")+", picked "+picksA+"/3 fast, net "+s1+" | stage 2 cheap camp (all badged"+(checks2?", paid 1 to check":"")+"): "+picksB+"/3 fast | runner decisions: "+dec.join(", ")+" | score "+score+" | rank "+rank+" | card Costly Signal"+(bpGuess===null?"":" | break point (no points): guessed "+bpGuess+" ("+(bpGuess===BP?"right":"wrong")+")");
  if(rank==="SIGNAL READER"){var dl=el("decklink");dl.href+="&foil=1";dl.textContent="Top rank! See your GOLD FOIL card"}
  show("final",true)}
+/* BONUS: FIND THE BREAK POINT (unscored). Pay 10 with badge, 4 without. Fast cost 2. Slow runner camps only if 10 - cost is MORE than 4; a tie (cost 6) means skip. */
+var bpSeen=0,bpGuess=null,bpCost=8,bpT=0,BP=6,BPOPTS=[5,6,7,8];
+function bpStart(){bpSeen=1;bpT=Date.now();show("round",false);show("pick",true);el("cands").innerHTML="";el("go").style.display="none";
+ el("ptitle").textContent="BONUS: FIND THE BREAK POINT";
+ el("ask").innerHTML="No points here: this part does not change your score or rank.<br><br>Coaches still pay <b>10</b> to runners with the camp badge and <b>4</b> to everyone else. A <b>FAST</b> runner's camp cost is always <b>2</b> (10 - 2 = 8, which beats 4, so they always do the camp).<br><br>A <b>SLOW</b> runner does the camp only if 10 minus their camp cost is <b>more than 4</b>. If it comes to exactly 4, that's a tie: no reason to sweat for nothing extra, so they skip.<br><br><b>Predict first:</b> what is the <b>lowest</b> camp cost at which slow runners stop doing the camp?";
+ el("choices").innerHTML=BPOPTS.map(function(n){return "<button onclick=\"bpPick("+n+")\" aria-label=\"Camp cost "+n+"\">"+n+"</button>"}).join("")+"<br><button onclick=\"bpSkip()\">SKIP TO MY RESULTS</button>"}
+function bpSkip(){if(Date.now()-bpT<350)return;finish()}
+function bpPick(n){if(bpGuess!==null||Date.now()-bpT<350||BPOPTS.indexOf(n)<0)return;bpGuess=n;bpCost=8;
+ el("ask").innerHTML="You guessed <b>"+n+"</b>. "+(n===BP?"<b>Right!</b> The break point is 6.":"Not quite: the break point is <b>6</b>.")+" Now see it happen. Drag the slider or tap <b>-</b> and <b>+</b> to change the slow runner's camp cost. (Still no points.)";
+ el("choices").innerHTML="<div class=\"bpctl\"><button onclick=\"bpSet(bpCost-1)\" aria-label=\"Lower the slow runner's camp cost by 1\">-</button><input type=\"range\" id=\"bpR\" min=\"1\" max=\"10\" step=\"1\" value=\"8\" oninput=\"bpSet(this.value)\" aria-label=\"Slow runner's camp cost, 1 to 10\"><button onclick=\"bpSet(bpCost+1)\" aria-label=\"Raise the slow runner's camp cost by 1\">+</button></div><div id=\"bpOut\" aria-live=\"polite\"></div><div class=\"fact\"><b>Takeaway:</b> a signal works only when it costs the pretenders more than it is worth to them. Here the badge is worth 10 - 4 = 6 extra points, so it can be trusted once camp costs a slow runner 6 or more (at exactly 6 it's a tie, and nobody sweats for nothing).</div><button class=\"big\" onclick=\"finish()\">SEE MY RESULTS</button>";
+ bpSet(8)}
+function bpText(c){var x=10-c,camp=x>4,why=camp?x+" beats 4, so they <b>do the camp</b>.":(x===4?"4 equals 4, a tie: no reason to sweat for nothing extra, so they <b>skip</b>.":x+" is less than 4, so they <b>skip</b>."),
+ seen=c===8?" (This is the cost from Stage 1.)":(c===3?" (This is the cheap camp from Stage 2.)":(c===4?" (This is the cheaper camp from the last question.)":""));
+ return "<p class=\"bpcost\">Slow runner's camp cost: <b>"+c+"</b> <span class=\"note\">(you can set 1 to 10)</span></p>"+
+ "<div class=\"bprow\"><b>FAST runner</b> (camp cost stays 2)<br>Camp: 10 - 2 = 8. Skip: 4.<br>8 beats 4, so they <b>do the camp</b>.</div>"+
+ "<div class=\"bprow\"><b>SLOW runner</b> (camp cost "+c+")"+seen+"<br>Camp: 10 - "+c+" = "+x+". Skip: 4.<br>"+why+"</div>"+
+ "<div class=\"bprow\"><b>What the badge tells a coach:</b><br>"+(camp?"Everyone has it: it tells you nothing.":"Only fast runners have it: it means something.")+"</div>"+
+ "<p class=\"note\">Break point: <b>6</b>. At a cost of 5 or less, slow runners do the camp. At 6 or more, they skip it.</p>"}
+function bpSet(v){v=Math.round(+v);if(!(v>=1))v=1;if(v>10)v=10;bpCost=v;var r=el("bpR");if(r&&+r.value!==v)r.value=v;var o=el("bpOut");if(o)o.innerHTML=bpText(v)}
 setup();
 </script>
 

@@ -27,6 +27,11 @@
   .tape{display:inline-block;border:2px solid #ff2bd6;box-shadow:0 0 8px #ff2bd655;padding:8px 14px;margin:8px;text-align:left}
   .tape b{color:#39ff14}
   .fact{border-top:2px dashed #00e5ff;margin:14px auto;padding-top:10px;max-width:560px;color:#9fb4c8;font-size:14px}
+  .book{display:none;max-width:560px;margin:8px auto;padding:8px 12px;border:2px dashed #a6f04a;border-radius:10px;background:rgba(0,0,0,.35);font-size:14px;line-height:1.5;text-align:left;color:#eef4ff}
+  .book b{color:#ffe14d}
+  #rp .mid{text-align:center}
+  #rp table{width:100%;max-width:420px}
+  #rp td,#rp th{padding:7px 6px;font-size:14px;text-align:center}
 </style>
 <style>
  .cardbig{display:inline-block;width:90px;height:120px;line-height:120px;margin:8px;border-radius:12px;font:28px "Bungee",sans-serif;background:#f3ffe0;color:#0f2a05;box-shadow:0 0 0 3px #a6f04a,0 6px 14px rgba(0,0,0,.5)}
@@ -125,6 +130,7 @@ Your rival holds a hidden <b>middle</b> card: your <b>HIGH beats your rival's ca
   <div class="box">HAND<b id="rn">1/14</b></div>
   <div class="box">POINTS<b id="pts">0</b></div>
 </div>
+<div class="book" id="wesbook"></div>
 <div id="pick">
   <p class="partner" id="who"></p>
   <div id="mycard"></div>
@@ -145,6 +151,25 @@ Your rival holds a hidden <b>middle</b> card: your <b>HIGH beats your rival's ca
   <textarea id="out" readonly></textarea><br>
   <button onclick="copyIt()">COPY MY RESULTS FOR ROCKY</button>
   <p class="note" id="status"></p>
+  <div class="fact" id="rp" style="text-align:left">
+    <div id="rpIntro">
+      <b>BONUS REPLAY: MEET EVEN EVE</b> (no points, and your rank stays the same)<br>
+      Wes could be read, and that is why some plans beat him. Even Eve can't be read. She keeps no notebook and never looks at your pattern. She challenges <b>2 of every 3 pushes</b>, in a hidden order that was fixed before you sat down.<br>
+      You get the <b>same 12 cards</b> you held against Wes, in the same order (6 HIGH, 6 LOW). Same rules. Try any plan you like and see what it scores.
+      <div class="mid"><button onclick="rpStart()">PLAY THE REPLAY</button></div>
+    </div>
+    <div id="rpPlay" style="display:none">
+      <div class="mid"><b id="rpHead"></b><br>Rival: <b>Even Eve</b>. She challenges 2 of every 3 pushes and keeps no notebook.
+      <div id="rpCard"></div></div>
+      <b>STAY:</b> cards are shown. HIGH +1, LOW -1.<br>
+      <b>PUSH:</b> Eve backs down (+1, no matter your card) or challenges (HIGH +2, LOW -2).
+      <div class="mid"><button onclick="rpPlay('PUSH')">PUSH</button><button onclick="rpPlay('STAY')">STAY</button></div>
+    </div>
+    <div id="rpRound" style="display:none">
+      <div class="mid"><b id="rpHead2"></b><p id="rpDetail"></p><button id="rpNext" onclick="rpNextHand()">NEXT HAND</button></div>
+    </div>
+    <div id="rpEnd" style="display:none"></div>
+  </div>
 </div>
 <script>
 // Returns a Promise<boolean>: true only if the text really reached the clipboard.
@@ -195,7 +220,7 @@ function wesChallenges(){var n=h-TESS;return dice[n]<wesChance(wesGuess())*24}
 function setup(){el("rn").textContent=(h+1)+"/"+TOTAL;var c=deck[h];
  el("who").innerHTML=h<TESS?"Rival: <b>Trusting Tess</b>"+(h===0?"<br><span class=\"note\">Tess thinks people only push with HIGH cards. She never challenges.</span>":""):"Rival: <b>Watchful Wes</b>"+(h===TESS?"<br><span class=\"note\">Wes sees your card when you STAY and when he challenges, but not when he backs down. He also knows about half the cards are LOW, so if you push more often than that, some pushes must be bluffs. Now the mix matters: 12 hands.</span>":"");
  el("mycard").innerHTML="<div class=\"cardbig"+(c==="L"?" low":"")+"\">"+(c==="H"?"HIGH":"LOW")+"</div>";
- show("pick",true);show("round",false)}
+ wesBook();show("pick",true);show("round",false)}
 function play(m){var c=deck[h],res,txt,opp="",w=h>=TESS;
  if(m==="STAY"){res=c==="H"?1:-1;txt="You stayed. Cards shown: your "+(c==="H"?"HIGH wins":"LOW loses")+".";}
  else{var ch=w?wesChallenges():false;opp=ch?"CHALLENGE":"BACK DOWN";
@@ -208,6 +233,7 @@ function play(m){var c=deck[h],res,txt,opp="",w=h>=TESS;
  var woke="";if(w&&!wesWoke&&(m==="STAY"||opp==="CHALLENGE")&&wesChance(lastGuess)>0){wesWoke=true;woke="<br><span class=\"note\"><b>Wes is on guard:</b> he knows about half the cards are LOW, so the more often you push, the more of your pushes he expects to be bluffs. From now on he will sometimes challenge.</span>"}
  if(w)txt+=" <i>"+wesSay(m,c,opp,h-TESS)+"</i>";
  el("detail").innerHTML=txt+" <b>"+(res>0?"+":"")+res+"</b>"+(w?"<br><span class=\"note\">Wes now guesses about <b>"+Math.round(100*lastGuess)+"%</b> of your pushes are HIGH. The lower that guess, the more often he challenges.</span>"+woke:"");
+ if(w)wesBook();
  el("next").textContent=h===TOTAL-1?"SEE FINAL SCORE":(h===TESS-1?"MEET WATCHFUL WES":"NEXT HAND");
  show("pick",false);show("round",true)}
 var WSAY={SH:["Wes nods and writes it down.","Wes: \"A HIGH you didn't push. Noted.\"","Wes taps his notebook."],
@@ -216,8 +242,16 @@ var WSAY={SH:["Wes nods and writes it down.","Wes: \"A HIGH you didn't push. Not
  CH:["Wes groans. \"It really was HIGH.\"","Wes pays up. \"Worth it to see the card.\"","Wes: \"So that push was real.\""],
  CL:["Wes squints. He had a feeling about that one.","Wes grins. \"Too many pushes to all be HIGH.\"","Wes: \"There it is.\""]};
 function wesSay(m,c,opp,n){var k=m==="STAY"?(c==="H"?"SH":"SL"):(opp==="CHALLENGE"?(c==="H"?"CH":"CL"):"BD");WN[k]=(WN[k]||0)+1;return WSAY[k][(WN[k]-1)%WSAY[k].length]}var WN={};
+/* WES'S NOTEBOOK: exactly what Wes knows, counted from the same hist that wesGuess() uses.
+   He sees a card only when you STAY or when he CHALLENGES. Display only: it changes nothing in the game. */
+function wesKnows(){var k={hands:hist.length,pushes:0,backed:0,seenH:0,seenL:0};
+ hist.forEach(function(x){if(x.m==="PUSH"){k.pushes++;if(!x.ch){k.backed++;return}}if(x.c==="H")k.seenH++;else k.seenL++});
+ k.guess=wesGuess();return k}
+function wesBook(){var b=el("wesbook");if(h<TESS){b.style.display="none";return}var k=wesKnows();
+ b.innerHTML="<b>Wes's notebook</b> (after "+k.hands+" of 12 hands with you)<br>Your pushes: <b>"+k.pushes+"</b> &middot; He backed down: <b>"+k.backed+"</b> (card not seen)<br>Cards he has seen: <b>"+(k.seenH+k.seenL)+"</b> ("+k.seenH+" HIGH, "+k.seenL+" LOW)<br>His guess: about <b>"+Math.round(100*k.guess)+"%</b> of your pushes are HIGH";
+ b.style.display="block"}
 function nextHand(){h++;if(h>=TOTAL){finish();return}setup()}
-function finish(){show("round",false);show("pick",false);var NW=TOTAL-TESS;
+function finish(){show("round",false);show("pick",false);el("wesbook").style.display="none";var NW=TOTAL-TESS;
  el("log").innerHTML="<tr><th>Hand</th><th>Card</th><th>You</th><th>Rival</th><th>Points</th></tr>"+log.map(function(x,i){return "<tr><td>"+(i+1)+"</td><td>"+(x.c==="H"?"HIGH":"LOW")+"</td><td>"+x.m+"</td><td>"+(x.o||"-")+"</td><td>"+(x.r>0?"+":"")+x.r+"</td></tr>"}).join("");
  var rateB=lowsB?Math.round(100*bluffsB/lowsB):0;
  /* BLUFF MASTER: bluffed on about 1/4 to 1/2 of your LOW cards with Wes AND scored well (+2 or more) with him. */
@@ -231,9 +265,54 @@ function finish(){show("round",false);show("pick",false);var NW=TOTAL-TESS;
  "<div class=\"tape\"><b>Heads up:</b> in this game, always pushing (+2 against Wes) scored more than never bluffing (+1). That is because this Wes is not a perfect rival: he learns slowly and challenges by a fixed rule. A smart rival would hold both plans to about 0, and the only plan he can't beat is the mix.</div>"+
  "<div class=\"tape\">Against a smart rival, mixing earns about <b>+1/3 per hand</b> (about +4 over 12 hands); never bluffing earns <b>0</b>.</div>"+
  "<p class=\"note\">Bluffing isn't lying for fun. It's a mixed strategy: if you only push with HIGH cards, your push gives your card away.</p>";
- el("out").value="GN3-M05 | vs Tess: "+log.slice(0,TESS).map(function(x){return x.c+" "+x.m}).join(", ")+" ("+ptsA+") | vs Wes: "+log.slice(TESS).map(function(x){return x.c+" "+x.m+(x.o?" "+x.o:"")}).join(", ")+" ("+ptsB+") | pushes vs Wes: "+pushB+" of "+NW+" | bluffs vs Wes: "+bluffsB+" of "+lowsB+" low cards | total "+pts+" | rank "+rank;
+ el("out").value="GN3-M05 | vs Tess: "+log.slice(0,TESS).map(function(x){return x.c+" "+x.m}).join(", ")+" ("+ptsA+") | vs Wes: "+log.slice(TESS).map(function(x){return x.c+" "+x.m+(x.o?" "+x.o:"")}).join(", ")+" ("+ptsB+") | pushes vs Wes: "+pushB+" of "+NW+" | bluffs vs Wes: "+bluffsB+" of "+lowsB+" low cards | total "+pts+" | rank "+rank+" | card Bluff Master";
  if(rank==="BLUFF MASTER"){var dl=el("decklink");dl.href+="&foil=1";dl.textContent="Top rank! See your GOLD FOIL card"}
  show("final",true)}
+/* BONUS REPLAY vs EVEN EVE (unscored). Eve is the balanced rival: she challenges 2 pushes in every 3.
+   At that rate a LOW card averages -1 whether you push (1/3 x +1, 2/3 x -2) or stay (-1), so no bluffing plan gains or loses.
+   EVE[k] says whether she challenges your (k+1)th push of the replay: 1 = challenge. Exactly two 1s in each group of three. */
+var EVE=[0,1,1,0,1,1,1,0,1,1,1,0],rpOn=false,rpDone=false,rpH=0,rpPts=0,rpPush=0,rpBluff=0,rpChal=0,rpHighStay=0,rpWait=false;
+function sg(n){return (n>0?"+":"")+n}
+function pb(p,b){return "("+p+" push"+(p===1?"":"es")+", "+b+" bluff"+(b===1?"":"s")+")"}
+function rpCards(){return deck.slice(TESS)}
+/* Score of a whole plan against Eve on these cards. plan(card,index) returns "PUSH" or "STAY". */
+function eveScore(plan){var cs=rpCards(),p=0,s=0;cs.forEach(function(c,i){if(plan(c,i)==="PUSH"){s+=EVE[p++]?(c==="H"?2:-2):1}else s+=c==="H"?1:-1});return s}
+/* Score of a whole plan against Wes, using his real rule. Puts h and hist back afterwards. */
+function wesScore(plan){var sh=h,sH=hist,s=0,cs=rpCards();hist=[];
+ cs.forEach(function(c,i){h=TESS+i;var m=plan(c,i),ch=false;if(m==="PUSH"){ch=wesChallenges();s+=ch?(c==="H"?2:-2):1}else s+=c==="H"?1:-1;hist.push({m:m,c:c,ch:ch})});
+ h=sh;hist=sH;return s}
+function rpShow(id){["rpIntro","rpPlay","rpRound","rpEnd"].forEach(function(x){el(x).style.display=x===id?"block":"none"})}
+function rpStart(){if(rpOn||rpDone)return;rpOn=true;rpH=0;rpPts=0;rpPush=0;rpBluff=0;rpChal=0;rpHighStay=0;rpSetup();try{el("rp").scrollIntoView()}catch(e){}}
+function rpSetup(){rpWait=false;var c=rpCards()[rpH];el("rpHead").textContent="REPLAY HAND "+(rpH+1)+" of 12   Replay score: "+sg(rpPts);
+ el("rpCard").innerHTML="<div class=\"cardbig"+(c==="L"?" low":"")+"\">"+(c==="H"?"HIGH":"LOW")+"</div>";rpShow("rpPlay")}
+function rpPlay(m){if(!rpOn||rpDone||rpWait||rpH>11)return;rpWait=true;var c=rpCards()[rpH],res,txt;
+ if(m==="STAY"){res=c==="H"?1:-1;if(c==="H")rpHighStay++;txt="You stayed. Cards shown: your "+(c==="H"?"HIGH wins":"LOW loses")+"."}
+ else{var ch=EVE[rpPush]===1;rpPush++;if(c==="L")rpBluff++;
+  if(ch){rpChal++;res=c==="H"?2:-2;txt="Eve challenges. Your "+(c==="H"?"HIGH wins.":"LOW loses.")}
+  else{res=1;txt="Eve backs down. You win the pile"+(c==="L"?" with a LOW card.":".")}}
+ rpPts+=res;
+ el("rpHead2").textContent="Replay hand "+(rpH+1)+" of 12. Your card: "+(c==="H"?"HIGH":"LOW")+". You: "+m;
+ el("rpDetail").innerHTML=txt+" <b>"+sg(res)+"</b><br>Replay score: <b>"+sg(rpPts)+"</b>. Eve has challenged <b>"+rpChal+" of your "+rpPush+"</b> push"+(rpPush===1?"":"es")+" so far.";
+ el("rpNext").textContent=rpH===11?"SEE THE COMPARISON":"NEXT HAND";rpShow("rpRound")}
+function rpNextHand(){if(!rpOn||rpDone||!rpWait)return;rpH++;if(rpH>=12){rpFinish();return}rpSetup()}
+function rpFinish(){rpDone=true;rpOn=false;
+ var honest=function(c){return c==="H"?"PUSH":"STAY"},always=function(){return "PUSH"};
+ var eN=eveScore(honest),eA=eveScore(always),wN=wesScore(honest),wA=wesScore(always),d=rpPts-eN,mine;
+ if(rpHighStay>0)mine="Your replay scored <b>"+sg(rpPts)+"</b>. You stayed on <b>"+rpHighStay+"</b> HIGH card"+(rpHighStay===1?"":"s")+". That is the one choice that costs points against Eve: a HIGH push is worth about +1.7 on average (she challenges 2 in 3, and a challenge pays you +2), but a HIGH stay is only +1.";
+ else if(d===0)mine="Your replay scored <b>"+sg(rpPts)+"</b>, the same as both of them.";
+ else mine="Your replay scored <b>"+sg(rpPts)+"</b>, "+Math.abs(d)+" point"+(Math.abs(d)===1?"":"s")+" "+(d>0?"above":"below")+" them. That gap is the luck of the order: which of your pushes her hidden challenges happened to land on. Shuffle her order again and again, and every plan that pushes all 6 HIGH cards averages exactly +4.";
+ el("rpEnd").innerHTML="<b>REPLAY DONE: THE COMPARISON</b><br>Same 12 cards each time."+
+ "<table><tr><th>Plan</th><th>vs Wes</th><th>vs Eve</th></tr>"+
+ "<tr><td>Never bluff<br>(push 6 HIGH only)</td><td>"+sg(wN)+"</td><td>"+sg(eN)+"</td></tr>"+
+ "<tr><td>Always push<br>(all 12)</td><td>"+sg(wA)+"</td><td>"+sg(eA)+"</td></tr>"+
+ "<tr><td>Your play</td><td>"+sg(ptsB)+"<br>"+pb(pushB,bluffsB)+"</td><td>"+sg(rpPts)+"<br>"+pb(rpPush,rpBluff)+"</td></tr></table>"+
+ "<p>Against Wes the two extreme plans scored differently ("+sg(wN)+" and "+sg(wA)+"), because he follows a rule you can read. Against Eve they score the same: <b>"+sg(eN)+"</b> and <b>"+sg(eA)+"</b>.</p>"+
+ "<p><b>Why?</b> Eve challenges 2 of every 3 pushes. So a LOW card costs you about 1 point either way: stay and you lose 1; push and you win 1 one time in 3 but lose 2 two times in 3, which also averages -1. Bluff never, always, or in between: she can't be beaten by it, and you aren't punished for it.</p>"+
+ "<p>"+mine+"</p>"+
+ "<p><b>That is an equilibrium:</b> each side plays a mix the other can't beat by changing plans. Eve's side of it is challenging 2 pushes in 3. Your side is the 3-in-4 mix (bluff on about 2 of your 6 LOW cards). You still need your mix, because most rivals are like Wes: they watch, and they punish a player who always or never bluffs.</p>"+
+ "<p class=\"note\">Your results line in the box above now ends with this replay. If you already copied it, copy it again.</p>";
+ el("out").value+=" | replay vs balanced rival (no points): pushes "+rpPush+" of 12, bluffs "+rpBluff+" of 6, score "+rpPts;
+ rpShow("rpEnd")}
 setup();
 </script>
 
