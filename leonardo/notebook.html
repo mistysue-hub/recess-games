@@ -180,12 +180,12 @@ footer{max-width:760px;margin:0 auto;padding-block:0 30px;padding-left:max(16px,
 <p>In Leonardo's time many people believed the moon glowed with its own light. He disagreed, in writing.</p>
 <div class="quote"><p class="lbl">In his own words</p><p>The moon has no light in itself; but so much of it as faces the sun is illuminated, and of that illumined portion we see so much as faces the earth.</p></div>
 <div class="play"><h3>Move the moon</h3>
-<p>The sun is far off to the right. Slide the moon around the earth and watch what we see from the ground. Find the full moon.</p>
+<p>The sun is far off to the right. Slide the moon around the earth and watch what we see from the ground. Find the full moon to unlock the next question.</p>
 <input type="range" id="mo" min="0" max="360" value="60" aria-label="Moon position">
 <svg id="msvg" viewBox="0 0 360 200" width="360" role="img" aria-label="Moon orbit diagram and the phase seen from earth"></svg>
 <p class="fb" id="mofb"></p>
-<p>When the moon is a thin crescent, you can sometimes see the rest of it glowing faintly. What lights the dark part?</p>
-<div class="opts" id="mq"></div><p class="fb" id="mqfb"></p></div>
+<div id="mqw" hidden><p>When the moon is a thin crescent, you can sometimes see the rest of it glowing faintly. What lights the dark part?</p>
+<div class="opts" id="mq"></div><p class="fb" id="mqfb"></p></div></div>
 <div class="verdict" id="mver" hidden><h3>Was he right?</h3><p><b>Mostly, and nearly a century early.</b> He wrote that the moon's night side gets light "lent it by our waters as they reflect the image of the sun." That faint glow is sunlight bounced off the earth, now called earthshine. He gave the credit to the oceans. Clouds do most of the work.</p><p>On another page, in extra-large letters among his math notes, he wrote one more sentence: <i>"The sun does not move."</i> Nobody knows exactly what he meant by it.</p></div>
 <div class="hands"><h3>Try it for real</h3><p>In a dark room, set a lamp on a table as the sun. Hold a ball at arm's length as the moon and turn slowly in a circle. Your head is the earth. Watch the ball go through its phases. The side facing the lamp is always lit. You are only changing how much of that side you can see. Where is the ball when you see its whole lit side?</p></div>
 </section>
@@ -234,7 +234,7 @@ footer{max-width:760px;margin:0 auto;padding-block:0 30px;padding-left:max(16px,
 <!-- 8 RIDDLES -->
 <section class="page" id="p-riddles" hidden>
 <h2>The Prophecies</h2>
-<p>Leonardo wrote scary-sounding predictions to read aloud at parties. Each one describes something completely ordinary. The fun was watching people guess. Your score counts. Look for the detail that is too gentle, or too ordinary, to belong to a real disaster. That detail is the clue.</p>
+<p>Leonardo wrote scary-sounding predictions to read aloud at parties. Most of them describe something completely ordinary. The fun was watching people guess. Look for the detail that is too gentle, or too ordinary, to belong to a real disaster. That detail is the clue. But watch out: one of them means exactly what it says. Rocky will see your score, and a wrong guess is part of the game.</p>
 <div class="play"><h3>Riddle <span id="rn">1</span> of 4</h3>
 <div class="quote" style="margin-top:.6em"><p class="lbl">In his own words</p><p id="rtxt"></p></div>
 <div class="row"><button class="btn ghost" id="rsimple" type="button">Say it simply</button></div><p class="fb" id="rsimp" hidden></p>
@@ -312,9 +312,9 @@ var P=[
  {id:'todo',t:'The To-Do List',d:'His errands. Then yours.',tag:'Life',c:'#b8892b',k:'story'}
 ];
 P=P.filter(function(p){return p.id!=='todo'}).concat(P.filter(function(p){return p.id==='todo'}));
-var done={},order=[],cur=null,Q={},pickS='',maxN=2;
-try{var sv=JSON.parse(localStorage.getItem('leoNotebook')||'null');if(sv&&sv.order){sv.order.forEach(function(id){if(P.some(function(p){return p.id===id})&&!done[id]){done[id]=1;order.push(id)}})}}catch(e){}
-function save(){try{localStorage.setItem('leoNotebook',JSON.stringify({order:order}))}catch(e){}}
+var done={},order=[],cur=null,Q={},pickS='',maxN=2,myQs=null;
+try{var sv=JSON.parse(localStorage.getItem('leoNotebook')||'null');if(sv&&sv.order){sv.order.forEach(function(id){if(P.some(function(p){return p.id===id})&&!done[id]){done[id]=1;order.push(id)}})}if(sv&&sv.qs&&sv.qs.length===3)myQs=sv.qs}catch(e){}
+function save(){try{var o={order:order};if(myQs)o.qs=myQs;localStorage.setItem('leoNotebook',JSON.stringify(o))}catch(e){}}
 function title(id){return P.find(function(p){return p.id===id}).t}
 function qn(k){var q=Q[k];if(!q)return '(not answered this visit)';return '"'+q.first+'" (tries: '+q.tries+(q.final&&q.final!==q.first?'; got there with "'+q.final+'"':'')+')'}
 function note(id){var L=['Leonardo notebook page: '+title(id)];
@@ -335,12 +335,13 @@ function note(id){var L=['Leonardo notebook page: '+title(id)];
  return L.join('\n')}
 /* result box for each "Try it for real" that has none */
 document.querySelectorAll('.page .hands').forEach(function(h){var id=h.closest('.page').id.slice(2);if(id==='mirror'||id==='letter'||h.querySelector('input'))return;
- var r=document.createElement('div');r.className='row';r.innerHTML='<label for="x-'+id+'">What happened? (optional)</label><input type="text" id="x-'+id+'" maxlength="160" placeholder="Write what you found" style="flex:1 1 220px">';h.appendChild(r)});
+ var r=document.createElement('div');r.className='row';r.innerHTML='<label for="x-'+id+'">What happened? (optional)</label><textarea id="x-'+id+'" maxlength="400" rows="3" placeholder="Write what you found" style="flex:1 1 220px;font:inherit;padding:6px 8px;border:2px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);resize:vertical"></textarea><small id="xc-'+id+'" aria-live="polite">0 of 400 letters</small>';h.appendChild(r);
+ var xa=$('x-'+id);xa.addEventListener('input',function(){$('xc-'+id).textContent=xa.value.length+' of 400 letters'+(xa.value.length>=400?'. That is the limit.':'')})});
 function copyTo(ta,fb){function fin(ok){fb.textContent=ok?'Copied!':'Copy did not work. Your notes are selected. Press Ctrl+C or Cmd+C.';if(!ok){ta.focus();ta.select()}}
  function fall(){ta.focus();ta.select();try{return document.execCommand('copy')}catch(e){return false}}
  try{navigator.clipboard.writeText(ta.value).then(function(){fin(true)},function(){fin(fall())})}catch(e){fin(fall())}}
 function rockyBox(id){var s=$('p-'+id);if(!s||s.querySelector('.rocky'))return;var d=document.createElement('div');d.className='rocky';
- d.innerHTML='<h3>Notes for Rocky</h3><p>Stamp earned. Copy your notes and paste them into your chat with Rocky.</p><textarea readonly rows="4" id="rk-'+id+'" aria-label="Notes for Rocky"></textarea><div class="row"><button class="btn" id="rkb-'+id+'">Copy my notes for Rocky</button></div><p class="fb" id="rkf-'+id+'"></p>';
+ d.innerHTML='<h3>Notes for Rocky</h3><p>Stamp earned. Copy your notes and paste them into your chat with Rocky.</p><textarea readonly rows="6" id="rk-'+id+'" aria-label="Notes for Rocky"></textarea><div class="row"><button class="btn" id="rkb-'+id+'">Copy my notes for Rocky</button></div><p class="fb" id="rkf-'+id+'"></p>';
  s.appendChild(d);var ta=$('rk-'+id);ta.value=note(id);$('rkb-'+id).onclick=function(){ta.value=note(id);copyTo(ta,$('rkf-'+id))}}
 var N=P.length,fresh={};
 (function(){var rs=$('restart'),rt;rs.onclick=function(){if(!rs.dataset.arm){rs.dataset.arm='1';rs.textContent='Tap again to clear all stamps';clearTimeout(rt);rt=setTimeout(function(){delete rs.dataset.arm;rs.textContent='Start over'},4000);return}try{localStorage.removeItem('leoNotebook')}catch(e){}location.reload()}})();
@@ -406,7 +407,7 @@ function moon(){var a=+$('mo').value,r=a*Math.PI/180,ex=95,ey=100,R=62,mx=ex+Mat
  g+='<path d="'+lit+'" fill="#f4ead0"/><text x="'+cx+'" y="176" fill="#f0cf7a" font-size="11" text-anchor="middle">what we see</text><text x="'+ex+'" y="190" fill="#f0cf7a" font-size="11" text-anchor="middle">seen from above</text>';
  $('msvg').innerHTML=g;
  var nm=k<0.03?'New moon. The lit half faces away from us.':k>0.97?'Full moon. We see the whole lit half.':Math.abs(k-0.5)<0.06?'Half moon. We see half of the lit half.':k<0.5?'Crescent. We see a sliver of the lit half.':'Gibbous. We see most of the lit half.';
- $('mofb').textContent=nm+' The moon itself is always half lit.';if(k>0.97){mfull=1;moonDone()}}
+ $('mofb').textContent=(k>0.97?'You found it! ':'')+nm+' The moon itself is always half lit.';if(k>0.97){mfull=1;$('mqw').hidden=false;moonDone()}}
 $('mo').oninput=moon;moon();
 quiz($('mq'),'mqfb',[['Sunlight bouncing off the earth',1,'Yes. The earth lights the moon the way the moon lights our nights.'],['The moon glows a little by itself',0,'Leonardo said no: "The moon has no light in itself."'],['Sunlight shining through the moon',0,'The moon is solid rock. Light cannot pass through it. Think of something big and bright near the moon.']],function(ok){if(ok){mqok=1;if(!mfull)$('mqfb').textContent+=' Now slide to the full moon to earn the stamp.';moonDone()}});
 /* shells */
@@ -434,14 +435,16 @@ function riddle(){var r=RD[ri];$('rn').textContent=ri+1;$('rsimp').hidden=true;$
  r[1].forEach(function(o,i){var b=document.createElement('button');b.textContent=o;b.onclick=function(){if(r[5]&&r[5][i]){b.className='pick';b.disabled=true;$('rfb').textContent=r[5][i];return}
   if(i!==r[2]&&first)missed.push('riddle '+(ri+1)+' (first pick: '+o+')');
   if(i===r[2]){b.className='right';if(first)score++;$('rq').querySelectorAll('button').forEach(function(x){x.disabled=true});
-   $('rfb').textContent=r[3]+(ri===3?' You got '+score+' of 4 on the first try.':'');if(ri<3)$('rnext').hidden=false;else earn('riddles')}else{b.className='wrong';b.disabled=true;first=false;$('rfb').textContent='Not quite. Hint: '+r[4]}};$('rq').appendChild(b)})}
-$('rnext').onclick=function(){ri++;riddle()};riddle();
+   $('rfb').textContent=r[3]+(ri===3?' You got '+score+' of 4 on the first try.':'');if(ri<3)$('rnext').hidden=false;else earn('riddles')}else{b.className='wrong';b.disabled=true;first=false;$('rfb').textContent='Not quite. Hint: '+r[4]}};
+  b.addEventListener('click',function(){var t=$('rnext').hidden?$('rfb'):$('rnext');if(t.scrollIntoView)t.scrollIntoView({block:'nearest',behavior:'smooth'})});$('rq').appendChild(b)})}
+$('rnext').onclick=function(){ri++;riddle();var h=$('rn').parentNode;if(h.scrollIntoView)h.scrollIntoView({block:'nearest',behavior:'smooth'})};riddle();
 /* flight */
 quiz($('fq'),'ffb',[['The wings were too big',0,'Big wings help. Something else was missing.'],['The wings flapped too slowly',0,'Speed was not the real problem. Flapping faster needs even stronger muscles.'],['Human muscles are too weak for our weight',1,'Yes. A bird\'s flight muscles are a huge share of its body. Ours are not.']],function(ok){if(ok){$('fver').hidden=false;earn('flight')}});
 /* secret */
 [['Tell everyone. Knowledge should be free.','You trust people more than Leonardo did. Read what he chose, then decide which of you made the better call.'],['Hide it. Someone will use it to hurt people.','Leonardo hid the dangerous part too, but he did not hide everything. Read what he shared, then decide who made the better call.'],['Share only a safe version.','Leonardo chose this too. Matching him does not make it right. Read his reasons, then decide whether it was the right call.']].forEach(function(o){var b=document.createElement('button');b.textContent=o[0];b.onclick=function(){$('cq').querySelectorAll('button').forEach(function(x){x.className=''});b.className='pick';pickS=o[0];$('cfb').textContent=o[1];$('crest').hidden=false;earn('secret')};$('cq').appendChild(b)});
 /* todo */
-$('tdgo').onclick=function(){var n=['td1','td2','td3'].filter(function(i){var v=$(i).value.trim();return v.length>7&&v.split(/\s+/).length>2}).length;if(n<3){$('tdfb').textContent='Write a real question of at least three words in each box. You have '+n+' of 3, and Leonardo would not stop early.';return}$('tdfb').textContent='Inked. Copy them onto real paper so they outlast this page. Scroll down for his scorecard.';$('score').hidden=false;earn('todo')};
+$('tdgo').onclick=function(){var n=['td1','td2','td3'].filter(function(i){var v=$(i).value.trim();return v.length>7&&v.split(/\s+/).length>2}).length;if(n<3){$('tdfb').textContent='Write a real question of at least three words in each box. You have '+n+' of 3, and Leonardo would not stop early.';return}myQs=['td1','td2','td3'].map(function(i){return $(i).value.trim()});save();$('tdfb').textContent='Inked and saved on this device: they will be waiting here next time you open this page. Copy them onto real paper too. Scroll down for his scorecard.';$('score').hidden=false;earn('todo')};
+if(myQs){['td1','td2','td3'].forEach(function(i,k){$(i).value=myQs[k]});$('tdfb').textContent='Your questions from last time are back. Change them or ink them in again.'}
 $('finb').onclick=function(){copyTo($('fin'),$('finf'))};
 function refreshNotes(){if(cur){var t=$('rk-'+cur);if(t){var v=note(cur);if(t.value!==v)t.value=v}}}
 document.addEventListener('input',refreshNotes);document.addEventListener('change',refreshNotes);document.addEventListener('click',function(){setTimeout(refreshNotes,0)});
