@@ -171,22 +171,46 @@ function copyIt(){
 function finalBlock(card,n,rank,foilRanks){var dl=el("decklink");dl.href="gn2-deck.html?card="+n+(foilRanks.indexOf(rank)>=0?"&foil=1":"");if(foilRanks.indexOf(rank)>=0)dl.textContent="Top rank! See your GOLD FOIL card"}
 
 var L=[{kind:2,n:"Signed skateboard",val:60,other:48},{kind:2,n:"Concert poster",val:60,other:66,fl:"Signed by a band that just discovered the bass."},{kind:2,n:"Retro game cartridge",val:45,other:33,fl:"Works if you blow on it."},
- {kind:1,n:"Jar of coins #1",guess:58,real:50,robots:[52,47,44,49,41],opts:[40,45,50,55,60]},{kind:1,n:"Jar of coins #2",guess:72,real:80,robots:[62,58,64,55,60],opts:[60,65,70,75,80]}];
+ {kind:1,n:"Jar of coins #1",guess:58,real:50,bots:[["Eddie",55],["Bolt",51],["Gizmo",47],["Pixel",44],["Nano",41]],opts:[38,43,48,53,58]},
+ {kind:1,n:"Jar of coins #2",guess:88,real:80,bots:[["Eddie",72],["Bolt",84],["Gizmo",79],["Pixel",74],["Nano",70]],opts:[64,70,76,82,88]}];
+/* Jar robots: bots[0] is Eager Eddie, who bids his full guess. The other four bid SHADE below their guess. */
 var r=0,pts=0,log=[],det=[],over=null;
+var SHADE=10;
+function botBids(x){return x.bots.map(function(q,i){return {n:q[0],guess:q[1],bid:i===0?q[1]:q[1]-SHADE}})}
+function topBot(x){var t=null;botBids(x).forEach(function(q){if(!t||q.bid>t.bid)t=q});return t}
+function dotPlot(x){var pts=x.bots.map(function(q,i){return {n:q[0],v:q[1],c:i===0?"#ff8ab8":"#f5ecd7"}});pts.push({n:"YOU",v:x.guess,c:"#6dffb0"});pts.sort(function(a,b){return a.v-b.v});
+  var W=320,lo=Math.min(pts[0].v,x.real)-3,hi=Math.max(pts[pts.length-1].v,x.real)+3,X=function(v){return Math.round(14+(v-lo)/(hi-lo)*(W-28))},ax=66;
+  var h="<svg viewBox=\"0 0 "+W+" 100\" role=\"img\" aria-label=\"Dot plot of all six guesses and the true value\" style=\"display:block;width:100%;max-width:340px;height:auto;margin:6px auto 0\">";
+  h+="<line x1=\"8\" y1=\""+ax+"\" x2=\""+(W-8)+"\" y2=\""+ax+"\" stroke=\"#d9d3c0\" stroke-width=\"2\"/>";
+  var tx=X(x.real);h+="<line x1=\""+tx+"\" y1=\"6\" x2=\""+tx+"\" y2=\""+(ax+12)+"\" stroke=\"#f2c14e\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>";
+  h+="<text x=\""+Math.max(62,Math.min(W-62,tx))+"\" y=\""+(ax+27)+"\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#f2c14e\">TRUE VALUE "+x.real+"</text>";
+  pts.forEach(function(p,i){var px=X(p.v),ly=14+(i%3)*15,lx=Math.max(30,Math.min(W-30,px));
+    h+="<line x1=\""+px+"\" y1=\""+(ly+3)+"\" x2=\""+px+"\" y2=\""+(ax-6)+"\" stroke=\""+p.c+"\" stroke-width=\"1\" opacity=\".55\"/>";
+    h+="<circle cx=\""+px+"\" cy=\""+ax+"\" r=\"6\" fill=\""+p.c+"\" stroke=\"#0b0f24\" stroke-width=\"1.5\"/>";
+    h+="<text x=\""+lx+"\" y=\""+ly+"\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\""+p.c+"\">"+p.n+" "+p.v+"</text>"});
+  var hi2=pts[pts.length-1];
+  return "<div class=\"story\" style=\"text-align:center\"><b>All six guesses</b>"+h+"</svg><span class=\"note\">The guesses scatter around the true value. The top guess ("+(hi2.n==="YOU"?"yours":hi2.n+"'s")+", "+hi2.v+") was <b>"+(hi2.v-x.real)+" too high</b>.</span></div>"}
 function setup(){var x=L[r];el("rn").textContent=(r+1)+"/5";
   if(x.kind===2){el("title").textContent="LOT "+(r+1)+": SECOND-PRICE AUCTION";el("rules").innerHTML="<b>Rule:</b> highest bid wins, but the winner pays the <b>second-highest</b> bid, not their own. 3 robot bidders are in.";
     el("item").innerHTML="<b>"+x.n+"</b>: worth <b>"+x.val+"</b> points to you."+(x.fl?" <span class=\"note\">("+x.fl+")</span>":"");var o=[x.val-20,x.val-10,x.val,x.val+10,x.val+20];
     var h="";o.forEach(function(b){h+="<button onclick=\"bid("+b+")\">BID "+b+"</button>"});el("choices").innerHTML=h;}
-  else{el("title").textContent="LOT "+(r+1)+": MYSTERY JAR";el("rules").innerHTML="<b>New rule:</b> highest bid wins and pays <b>its own bid</b>. The jar is worth the same to everyone, but nobody knows exactly how much. Everyone peeks and makes a guess. 5 robot bidders bid their own guesses.";
-    el("item").innerHTML="<b>"+x.n+"</b>: you peek and guess it's worth about <b>"+x.guess+"</b>.";var h="";x.opts.forEach(function(b){h+="<button onclick=\"bid("+b+")\">BID "+b+"</button>"});el("choices").innerHTML=h;}
+  else{el("title").textContent="LOT "+(r+1)+": MYSTERY JAR";el("rules").innerHTML="<b>New rule:</b> highest bid wins and pays <b>its own bid</b>. The jar is worth the same to everyone, but nobody knows exactly how much. Everyone peeks and makes a guess. Some guesses come out too high and some too low. 5 robots bid too. Four careful robots bid <b>"+SHADE+" below</b> their own guess. Eager Eddie bids his <b>full guess</b>.";
+    el("item").innerHTML="<b>"+x.n+"</b>: you peek and guess it's worth about <b>"+x.guess+"</b>. You can't see the robots' guesses.";var h="";x.opts.forEach(function(b){h+="<button onclick=\"bid("+b+")\">BID "+b+"</button>"});el("choices").innerHTML=h;}
   show("pick",true);show("round",false)}
 function bid(b){var x=L[r],g,txt,line;
   if(x.kind===2){if(b>x.other){g=x.val-x.other;if(g<0&&!over)over=x;txt="You win! You pay the second-highest bid, <b>"+x.other+"</b>. Points: "+x.val+" − "+x.other+" = <b>"+(g>0?"+":"")+g+"</b>.";line=x.n.split(" ").slice(-1)[0]+" (worth "+x.val+"): bid "+b+", won, paid "+x.other+", "+(g>0?"+":"")+g}
     else{g=0;txt="A robot bid "+x.other+" and won. You pay nothing and get nothing: 0 points.";line=x.n.split(" ").slice(-1)[0]+" (worth "+x.val+"): bid "+b+", lost, 0"}
     txt+="<br><span class=\"note\">The top robot bid was "+x.other+". Bidding exactly "+x.val+" would have "+(x.val>x.other?"won and paid "+x.other:"lost, which was the right result")+".</span>";}
-  else{var top=Math.max.apply(null,x.robots);if(b>top){g=x.real-b;txt="You win the jar and pay <b>"+b+"</b>. The jar is opened: it's really worth <b>"+x.real+"</b>. Points: <b>"+(g>0?"+":"")+g+"</b>.";line="jar "+(r-2)+" (guess "+x.guess+", really "+x.real+"): bid "+b+", won, "+(g>0?"+":"")+g}
-    else{g=0;txt="A robot bid "+top+" and won. The jar was really worth <b>"+x.real+"</b>, so that robot "+(top>x.real?"lost "+(top-x.real)+" points. Phew!":"gained "+(x.real-top)+" points.");line="jar "+(r-2)+" (guess "+x.guess+", really "+x.real+"): bid "+b+", lost, 0"}}
-  var won=(x.kind===2)?(b>x.other):(b>Math.max.apply(null,x.robots));det.push({k:x.kind,n:x.n,b:b,v:(x.kind===2?x.val:x.real),won:won,g:g,price:(x.kind===2?x.other:b)});
+  else{var tb=topBot(x),top=tb.bid,who=tb.n==="Eddie"?"Eager Eddie":tb.n,how=tb.n==="Eddie"?"his full guess":SHADE+" below a guess of "+tb.guess;
+    if(b>top){g=x.real-b;txt="You win the jar and pay <b>"+b+"</b>. The jar is opened: it's really worth <b>"+x.real+"</b>. Points: "+x.real+" − "+b+" = <b>"+(g>0?"+":"")+g+"</b>."+
+      (g<0?(b===x.guess?" You bid your full guess. That is the <b>winner's curse</b>: the highest guess usually wins, and the highest guess is usually too high.":" You bid below your guess, but not far enough below. Your guess of "+x.guess+" was "+(x.guess-x.real)+" too high."):(g>0?" You bid "+(x.guess-b)+" below your guess and still won. Bidding low left room for a profit.":""));
+      line="jar "+(r-2)+" (guess "+x.guess+", really "+x.real+"): bid "+b+", won, "+(g>0?"+":"")+g}
+    else{g=0;var best=null;x.opts.forEach(function(o){if(o>top&&x.real-o>0&&(best===null||o<best))best=o});
+      txt=who+" bid <b>"+top+"</b> ("+how+") and won. The jar was really worth <b>"+x.real+"</b>, so "+who+" "+(top>x.real?"lost "+(top-x.real)+" points. That is the winner's curse.":"gained "+(x.real-top)+" points. Bidding below the guess paid off.")+" You pay nothing: <b>losing an auction costs 0</b>."+
+      (best!==null?" A bid of "+best+" would have won and made +"+(x.real-best)+".":(x.guess>top?" Your full guess of "+x.guess+" would have won and lost "+(x.guess-x.real)+" points.":""));
+      line="jar "+(r-2)+" (guess "+x.guess+", really "+x.real+"): bid "+b+", lost, 0"}
+    txt+="<br><span class=\"note\">Robot bids: "+botBids(x).map(function(q,i){return q.n+" "+q.bid+(i===0?" (full guess)":"")}).join(", ")+".</span>"+dotPlot(x);}
+  var won=(x.kind===2)?(b>x.other):(b>topBot(x).bid);det.push({k:x.kind,n:x.n,b:b,v:(x.kind===2?x.val:x.real),won:won,g:g,price:(x.kind===2?x.other:b)});
   pts+=g;el("yp").textContent=pts;log.push(line);el("headline").textContent=(g>0?"+":"")+g+" POINTS";el("detail").innerHTML=txt;
   el("next").textContent=r===4?"SEE FINAL SCORE":"NEXT LOT";show("pick",false);show("round",true)}
 function nextRound(){r++;if(r>=5){finish();return}setup()}
@@ -195,12 +219,12 @@ function finish(){show("round",false);
   det.forEach(function(d,i){var df=d.b-d.v;var tv=d.k===2?"worth "+d.v:"really "+d.v;
     rows+="<tr><td>"+(i+1)+". "+(d.k===2?d.n.split(" ").slice(-1)[0]:"Jar "+(i-2))+"</td><td>bid "+d.b+" vs "+tv+" ("+(df>0?"+"+df+" over":(df<0?(-df)+" under":"exact"))+")</td><td>"+(d.won?"won, paid "+d.price:"lost")+"</td><td>"+(d.g>0?"+":"")+d.g+"</td></tr>"});
   var d0=det[0],whatif="<b>What if?</b> "+(d0.won?"Your bid of "+d0.b+" on the skateboard won and paid 48. "+(d0.b>60?"A bid of exactly 60 would have paid the same 48.":"Even a bid of 80 would have paid the same 48."):"Your bid of "+d0.b+" on the skateboard lost a +12 deal. A bid of 60 would have won at 48, and so would a bid of 80.")+" Bidding above your value only hurts when the top rival is above your value, as on the poster (a rival bid 66 for something worth 60).";
-  var rank=pts>=39?"AUCTION ACE":(pts>=24?"SHARP BIDDER":"CURSED WINNER");
-  el("verdict").innerHTML="<div class=\"rank\">RANK: "+rank+"</div><p>You scored <b>"+pts+"</b> of a possible 39.</p><p class=\"note\">Ranks: 39 AUCTION ACE, 24 or more SHARP BIDDER, under 24 CURSED WINNER.</p><table>"+rows+"</table><div class=\"story\">"+whatif+"</div>"+
+  var rank=pts>=28?"AUCTION ACE":(pts>=20?"SHARP BIDDER":"CURSED WINNER");
+  el("verdict").innerHTML="<div class=\"rank\">RANK: "+rank+"</div><p>You scored <b>"+pts+"</b> of a possible 28.</p><p class=\"note\">Ranks: 28 AUCTION ACE, 20 or more SHARP BIDDER, under 20 CURSED WINNER.</p><table>"+rows+"</table><div class=\"story\">"+whatif+"</div>"+
    "<h2>TWO LESSONS</h2><div class=\"tape\"><b>Second-price auctions:</b> bid exactly what the item is worth to you. Your bid only decides <b>whether</b> you win; someone else's bid sets the price. Bid lower and you can miss a bargain. Bid higher and you can overpay"+(over?" (you did on the "+over.n.toLowerCase().replace("concert ","")+": paid "+over.other+" for something worth "+over.val+")":" (on the poster, a bid of 70 would have won at 66 for something worth 60)")+".<br>Bidding your true value is never worse than any other bid, and sometimes better: other bids can tie it, but none beats it.</div>"+
-   "<div class=\"tape\"><b>Mystery jars:</b> the winner is usually the person who guessed <b>too high</b>. That's the <b>winner's curse</b>. When the value is hidden, bid below your guess. There are two separate reasons: the curse (on average, winning means your guess was high) and the pay-your-own-bid rule (you keep the gap between your bid and the true value).</div>"+
+   "<div class=\"tape\"><b>Mystery jars:</b> the winner is usually the person who guessed <b>too high</b>. That's the <b>winner's curse</b>. When the value is hidden, bid below your guess. Eager Eddie bid his full guess both times and never came out ahead. Losing an auction costs nothing, but winning at too high a price costs points. There are two separate reasons: the curse (on average, winning means your guess was high) and the pay-your-own-bid rule (you keep the gap between your bid and the true value).</div>"+
    "<div class=\"fact\">The economist William Vickrey explained second-price auctions in 1961 and shared the 1996 Nobel Prize in economics. The winner's curse was named by oil-company engineers in 1971, after companies kept 'winning' drilling rights that turned out to be worth less than they paid.</div>";
-  el("out").value="GN2-M06 | "+log.join(" | ")+" | total "+pts+" of 39"+" | rank "+rank+" | card True Value Bid";
+  el("out").value="GN2-M06 | "+log.join(" | ")+" | total "+pts+" of 28"+" | rank "+rank+" | card True Value Bid";
   finalBlock("",6,rank,["AUCTION ACE"]);show("final",true)}
 setup();
 

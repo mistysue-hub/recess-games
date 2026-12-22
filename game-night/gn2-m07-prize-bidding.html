@@ -184,40 +184,47 @@ function copyIt(){
 }
 function finalBlock(card,n,rank,foilRanks){var dl=el("decklink");dl.href="gn2-deck.html?card="+n+(foilRanks.indexOf(rank)>=0?"&foil=1":"");if(foilRanks.indexOf(rank)>=0)dl.textContent="Top rank! See your GOLD FOIL card"}
 
-var RV=[{n:"Quick Quinn",cap:30,intro:"Quinn likes a bargain."},{n:"Stubborn Stan",cap:250,intro:"Stan has never, ever quit anything. (He once waited 3 hours for a pizza that was already cancelled. He 'wanted to see how it ended.')"},{n:"Sensible Sam",cap:100,intro:"Sam will pay up to what the prize is worth. (Sam brought a calculator and no sense of fun.)"}];
+/* Play order: round 1 is a MYSTERY rival (Stan), then Quinn, then Sam. o = place in the results line (Quinn, Stan, Sam), which never changes. cap = the rival's top bid. */
+var RV=[{n:"Stubborn Stan",o:1,cap:240,mystery:true,intro:"Stan has never, ever quit anything. (He once waited 3 hours for a pizza that was already cancelled. He 'wanted to see how it ended.')"},{n:"Quick Quinn",o:0,cap:30,intro:"Quinn likes a bargain."},{n:"Sensible Sam",o:2,cap:100,intro:"Sam will pay up to what the prize is worth. (Sam brought a calculator and no sense of fun.)"}];
+function shortName(x){return x.mystery?"Rival":x.n.split(" ")[1]}
+function fullName(x){return x.mystery?"Your rival":x.n}
+function topBid(cap){var b=0;while(b+20<=cap)b+=20;return b}
+function inOrder(){return log.slice().sort(function(a,b){return a.o-b.o})}
 var r=0,pts=0,my=0,rv=0,busy=false,log=[],maxBid=0,trail=[],lim=null;
 function setLimit(v){if(lim!==null)return;lim=v;show("limbox",false);show("bidbox",true);draw()}
 function limNote(){if(lim===null)return "";var t="Your limit this round: <b>"+lim+"</b>"+(lim===0?" (you planned not to bid)":"")+".";if(my>lim)t+=" Your bid of "+my+" is <b>"+(my-lim)+" past it</b>.";return t}
 function limEnd(l){return "Your limit was "+l.lim+". "+(l.my===0?"You did not bid":"Your top bid was "+l.my)+": "+(l.my<=l.lim?"you kept to your limit.":"you went past your limit by "+(l.my-l.lim)+".")}
-function setup(){my=0;rv=0;busy=false;trail=[];lim=null;show("limbox",true);show("bidbox",false);var x=RV[r];el("rn").textContent=(r+1)+"/3";el("who").innerHTML="Round "+(r+1)+" rival: <b>"+x.n+"</b><br><span class=\"note\">"+x.intro+"</span>";el("fb").textContent="";draw();show("pick",true);show("round",false)}
+function setup(){my=0;rv=0;busy=false;trail=[];lim=null;show("limbox",true);show("bidbox",false);var x=RV[r];el("rn").textContent=(r+1)+"/3";el("who").innerHTML=x.mystery?"Round "+(r+1)+" rival: <b>a mystery rival</b><br><span class=\"note\">You know nothing about this rival. You will find out who it was when the round ends.</span>":"Round "+(r+1)+" rival: <b>"+x.n+"</b><br><span class=\"note\">"+x.intro+"</span>";el("fb").textContent="";draw();show("pick",true);show("round",false)}
 function high(){return Math.max(my,rv)}
 function draw(){el("limline").innerHTML=limNote();el("mb").textContent=my;el("rb").textContent=rv;el("trail").innerHTML=trail.join(" &rarr; ");
   el("raise").textContent="BID "+(high()+10);el("quit").textContent=my===0?"SIT OUT":"QUIT";
   el("raise").disabled=busy;el("quit").disabled=busy;
   if(!busy)el("prompt").innerHTML=my===0&&rv===0?"Start the bidding, or sit out?":"Raise to <b>"+(high()+10)+"</b>, or quit and pay your "+my+"?"}
-function raiseBid(){if(busy||lim===null)return;my=high()+10;if(my>maxBid)maxBid=my;trail.push("You "+my);busy=true;el("prompt").textContent=RV[r].n+" is thinking...";draw();setTimeout(rival,700)}
+function raiseBid(){if(busy||lim===null)return;my=high()+10;if(my>maxBid)maxBid=my;trail.push("You "+my);busy=true;el("prompt").textContent=fullName(RV[r])+" is thinking...";draw();setTimeout(rival,700)}
 function rival(){var x=RV[r],nb=high()+10;
-  if(nb<=x.cap){rv=nb;trail.push(x.n.split(" ")[1]+" "+rv);busy=false;el("fb").textContent=x.n+" raises to "+rv+".";draw()}
-  else{el("fb").textContent=x.n+" quits!";finishRound(true)}}
+  if(nb<=x.cap){rv=nb;trail.push(shortName(x)+" "+rv);busy=false;el("fb").textContent=fullName(x)+" raises to "+rv+".";draw()}
+  else{el("fb").textContent=fullName(x)+" quits!";finishRound(true)}}
 function quitIt(){if(busy||lim===null)return;finishRound(false)}
 function winCost(cap){var y=10;while(y+10<=cap)y+=20;return y}
-function finishRound(won){busy=true;var x=RV[r],g,txt;
+function finishRound(won){busy=true;var x=RV[r],g,txt,sn=x.n.split(" ")[1],tb=topBid(x.cap),wc=winCost(x.cap),wg=100-wc;
   if(won){g=100-my;txt="You win the prize (100) and pay your bid of "+my+": <b>"+(g>0?"+":"")+g+"</b>. "+x.n+" pays "+rv+" for nothing."}
-  else if(my===0){g=0;var wc=winCost(x.cap),wg=100-wc;txt="You sat out: <b>0</b>. Nothing lost.<br><span class=\"note\">"+(wg>0?x.n.split(" ")[1]+" would have quit at "+x.cap+". You'd have won +"+wg+".":x.n.split(" ")[1]+" would have kept going to "+x.cap+". Beating him would have cost "+wc+" for a 100-point prize: "+wg+". Sitting out was the smart move.")+"</span>"}
+  else if(my===0){g=0;txt="You sat out: <b>0</b>. Nothing lost.<br><span class=\"note\">"+(wg>0?sn+"'s top bid is "+tb+". A bid of "+wc+" would have won: +"+wg+".":sn+"'s top bid is "+tb+". Beating "+sn+" takes a bid of "+wc+" for a 100-point prize: "+wg+". Sitting out was the smart move.")+"</span>"}
   else{g=-my;txt="You quit. "+x.n+" wins the prize. You still pay your bid: <b>"+g+"</b>."}
-  pts+=g;el("yp").textContent=pts;log.push({n:x.n,won:won,my:my,g:g,sat:(!won&&my===0),lim:lim});txt+="<br><span class=\"note\">"+limEnd(log[log.length-1])+"</span>";
+  if(x.mystery)txt="<b>Your mystery rival was "+x.n+".</b> "+x.intro+"<br>"+(won||my>0?"<span class=\"note\">"+sn+"'s rule: keep raising up to a top bid of "+tb+". Only a bid of "+wc+" beats "+sn+", and that is 100 - "+wc+" = "+wg+".</span><br>":"")+txt+(!won&&my>0?"<br><span class=\"note\">"+(my>=30?"Did each raise feel like it might be the last one? That pull is the trap. "+sn+" had "+((tb-my+10)/20)+" more raise"+(tb-my+10===20?"":"s")+" to go.":"You tested with one small bid and got out. That cost 10.")+"</span>":"");
+  pts+=g;el("yp").textContent=pts;log.push({n:x.n,o:x.o,won:won,my:my,g:g,sat:(!won&&my===0),lim:lim});txt+="<br><span class=\"note\">"+limEnd(log[log.length-1])+"</span>";
   el("headline").textContent=(g>0?"+":"")+g+" POINTS";el("detail").innerHTML=txt;el("next").textContent=r===2?"SEE FINAL SCORE":"NEXT ROUND";show("pick",false);show("round",true)}
 function nextRound(){r++;if(r>=3){finish();return}setup()}
 function limSummary(){var k=log.filter(function(l){return l.my<=l.lim}).length;
   var t="<h2>YOUR LIMITS</h2><p>You kept to your limit in <b>"+k+" of 3</b> rounds.</p><p class=\"note\">"+log.map(function(l){return "vs "+l.n.split(" ")[1]+": limit "+l.lim+", top bid "+l.my+", "+(l.my<=l.lim?"kept":"passed by "+(l.my-l.lim))}).join("<br>")+"</p>";
   t+="<p>"+(k===3?"You chose each limit before any points were bid, and you stuck to it. A limit can't promise a win, but it caps what you can lose.":"Once points are bid, they feel like a reason to bid once more. That pull is the sunk cost at work, and it is why a limit is easiest to set before you start and hardest to keep after.")+"</p>";return t}
-function finish(){show("round",false);var bystander=log.every(function(l){return l.sat});var rank=bystander?"BYSTANDER":(pts>=70?"COOL HEAD":(pts>=40?"CAREFUL BIDDER":"CAUGHT IN THE TRAP"));
+function finish(){show("round",false);var bystander=log.every(function(l){return l.sat});/* Thresholds moved when round 1 became a mystery rival: a first-round loss of up to 30 (limit 30, kept) plus perfect play after is 40 (COOL HEAD). A loss of up to 50 plus perfect play is 20 (CAREFUL BIDDER). */
+  var rank=bystander?"BYSTANDER":(pts>=40?"COOL HEAD":(pts>=20?"CAREFUL BIDDER":"CAUGHT IN THE TRAP"));
   var rows="<tr><th>Rival</th><th>What happened</th><th>Points</th></tr>";log.forEach(function(l){rows+="<tr><td>"+l.n+"</td><td>"+(l.won?"won, paid "+l.my:(l.sat?"sat out":"quit after bidding "+l.my))+"</td><td>"+l.g+"</td></tr>"});
   el("verdict").innerHTML="<div class=\"rank\">RANK: "+rank+"</div><p>You scored <b>"+pts+"</b> of a possible 70."+(bystander?" You never bid, so you dodged every trap, but you also skipped the one cheap win: Quinn.":"")+"</p><table>"+rows+"</table>"+limSummary()+
-   "<h2>THE TRAP</h2><div class=\"tape\">Once you've bid, quitting means losing what you paid, so raising always looks better than quitting. That's how bids climb past the prize. Best plays: win cheaply against Quinn (+70), and <b>never start</b> against Stan or Sam (0).</div>"+
-   "<div class=\"tape\">Points you've already bid are gone either way. They're a <b>sunk cost</b>. Decide based on what happens next.</div>"+
+   "<h2>THE TRAP</h2><div class=\"tape\">Once you've bid, quitting means losing what you paid, so raising always looks better than quitting. That's how bids climb past the prize. Best plays: win cheaply against Quinn (+70), and <b>never start</b> against Stan or Sam (0). In round 1 you could not know it was Stan, so the safe plays there were to sit out or to set a small limit and keep it.</div>"+
+   "<div class=\"tape\">Points you've already bid are gone either way. They're a <b>sunk cost</b>. But once you are in, each single raise can look worth it. Say you bid 90 and your rival bids 100. Quit and you lose 90. Bid 110 and win, and you lose only 10. So the real protection is to set your limit <b>before the first bid</b>, and stop when you reach it.</div>"+
    "<div class=\"fact\">The economist Martin Shubik described this 'dollar auction' in 1971. When it's played with a real dollar bill and the both-pay rule, the bidding often goes above a dollar.</div>";
-  el("out").value="GN2-M07 | "+log.map(function(l){return "vs "+l.n.split(" ")[1]+": "+(l.won?"won, paid "+l.my:(l.sat?"sat out":"quit after bidding "+l.my))+", "+(l.g>0?"+":"")+l.g}).join(" | ")+" | total "+pts+" of 70 | highest bid you made "+maxBid+" | rank "+rank+" | card Sunk Cost"+" | limits: "+log.map(function(l){return "vs "+l.n.split(" ")[1]+" limit "+l.lim+", top bid "+l.my+" ("+(l.my<=l.lim?"kept":"passed by "+(l.my-l.lim))+")"}).join("; ");
+  var ol=inOrder();el("out").value="GN2-M07 | "+ol.map(function(l){return "vs "+l.n.split(" ")[1]+": "+(l.won?"won, paid "+l.my:(l.sat?"sat out":"quit after bidding "+l.my))+", "+(l.g>0?"+":"")+l.g}).join(" | ")+" | total "+pts+" of 70 | highest bid you made "+maxBid+" | rank "+rank+" | card Sunk Cost"+" | limits: "+ol.map(function(l){return "vs "+l.n.split(" ")[1]+" limit "+l.lim+", top bid "+l.my+" ("+(l.my<=l.lim?"kept":"passed by "+(l.my-l.lim))+")"}).join("; ")+" | round 1 was a mystery rival ("+RV[0].n.split(" ")[1]+")";
   finalBlock("",7,rank,["COOL HEAD"]);show("final",true)}
 setup();
 

@@ -15,7 +15,7 @@
   table{margin:10px auto;border-collapse:collapse}
   td,th{padding:7px 9px;font-size:14px}
   button{font:bold 16px "Rubik",sans-serif;margin:6px;padding:10px 16px;cursor:pointer;min-height:44px;min-width:44px}
-  #round,#final{display:none}
+  #round,#final,#bonus{display:none}
   #out{width:95%;max-width:560px;height:100px;font:14px "Courier New",monospace}
   .note{font-size:14px}
   .story{background:rgba(242,193,78,.07);border:1px solid rgba(242,193,78,.3);border-radius:12px;padding:10px 12px;text-align:left;font-size:15px;max-width:560px;margin:8px auto}
@@ -36,6 +36,12 @@
   .pile b{display:block;font:24px "Press Start 2P",monospace;color:#f2c14e;margin-top:6px}
   .numrow{display:flex;flex-wrap:wrap;justify-content:center;max-width:420px;margin:0 auto}
   .numrow button{min-width:52px}
+  .sx{background:rgba(245,236,215,.08);border:2px solid rgba(242,193,78,.5);border-radius:10px;padding:6px 4px;margin:8px auto;max-width:420px;font-size:14px}
+  .sx b{color:#f2c14e}
+  .sxc{display:flex;align-items:center;justify-content:center}
+  .sxc button{min-width:46px !important;min-height:42px !important;margin:4px 3px !important;padding:6px 6px !important;font-size:14px}
+  .sxv{display:inline-block;min-width:48px;font:18px "Press Start 2P","Bungee",monospace;color:#f2c14e}
+  #btot{font-size:16px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
@@ -130,6 +136,21 @@ a[href*="-deck.html"]{display:inline-block;margin-top:8px;padding:10px 18px;bord
   <div id="choices"></div>
 </div>
 <div id="round"><h2 id="headline"></h2><div id="votes"></div><p id="detail"></p><button id="next" onclick="nextRound()">NEXT ROUND</button></div>
+<div id="bonus" class="panel">
+  <h2>BONUS ROUND: 6 PIRATES ABOARD</h2>
+  <p class="note">Just for fun. <b>No points.</b> Your score and rank stay the same.</p>
+  <div class="story" id="brules"></div>
+  <div id="bbuild">
+    <p>Build your own plan. Tap to give coins. You keep the rest.</p>
+    <div id="brows"></div>
+    <p class="msg" id="btot"></p>
+    <button onclick="bonusCall()">CALL THE VOTE</button><button id="bskip" onclick="bonusDone()">SKIP TO MY SCORE</button>
+  </div>
+  <div id="bres" style="display:none">
+    <h2 id="bhead"></h2><p class="note" id="bplan"></p><div id="bvotes"></div><p id="bdetail"></p><div id="bbest"></div>
+    <button onclick="bonusRetry()">CHANGE MY PLAN</button><button onclick="bonusDone()">SEE MY SCORE</button>
+  </div>
+</div>
 <div id="final">
   <h1>ALL HANDS ON DECK</h1>
   <div class="tape">STRATEGY CARD UNLOCKED: <b>Buy the Cheapest Votes</b><br><a id="decklink" href="gn2-deck.html?card=2">See your deck</a></div>
@@ -172,7 +193,7 @@ function copyIt(){
 }
 function finalBlock(card,n,rank,foilRanks){var dl=el("decklink");dl.href="gn2-deck.html?card="+n+(foilRanks.indexOf(rank)>=0?"&foil=1":"");if(foilRanks.indexOf(rank)>=0)dl.textContent="Top rank! See your GOLD FOIL card"}
 
-var NM={A:"Anchor Annie",B:"Barnacle Bo",C:"Cutlass Cy",D:"Dread Dot"};
+var NM={A:"Anchor Annie",B:"Barnacle Bo",C:"Cutlass Cy",D:"Dread Dot",E:"Eyepatch Ed"};
 var R=[
  {crew:["A"],alt:{A:100},altText:"If you're kicked off, Annie is the only pirate left and keeps all 100.",
   opts:[[100,0],[50,50],[90,10],[0,100]]},
@@ -198,16 +219,56 @@ function propose(i){var x=R[r],o=x.opts[i],n=x.crew.length+1,yes=1,v="<p class=\
   el("headline").textContent=pass?"PLAN PASSES! ("+yes+" of "+n+" votes)":"PLAN FAILS ("+yes+" of "+n+" votes). SPLASH!";
   el("votes").innerHTML=v;
   el("detail").innerHTML=pass?"You keep <b>"+o[0]+"</b> coins.":"You get kicked off the ship and keep 0. (Don't worry, a friendly dolphin gives you a ride home.)";
-  el("next").textContent=r===3?"SEE FINAL SCORE":"NEXT ROUND";show("pick",false);show("round",true);}
-function nextRound(){r++;if(r>=4){finish();return}setup()}
+  el("next").textContent=r===3?"NEXT":"NEXT ROUND";show("pick",false);show("round",true);}
+function nextRound(){r++;if(r>=4){bonusStart();return}setup()}
 function finish(){show("round",false);
   var rank=kept===396?"PIRATE KING":(kept>=350?"FIRST MATE":"DECKHAND");
   var rows="<tr><th>Pirates</th><th>Your plan</th><th>Result</th></tr>";log.forEach(function(l){rows+="<tr><td>"+l.n+"</td><td>"+l.plan+"</td><td>"+(l.pass?"Passed, +"+l.kept:"Failed, 0")+"</td></tr>"});
   el("verdict").innerHTML="<div class=\"rank\">RANK: "+rank+"</div><p>You kept <b>"+kept+"</b> of a possible 396 coins. Kicked off: "+kicks+" time"+(kicks===1?"":"s")+".</p><table>"+rows+"</table>"+
    "<h2>THE PATTERN</h2><div class=\"tape\">Best plans: 100 (2 pirates), 99 (give Annie 1), 99 (give Bo 1), 98 (give Cy 1 and Annie 1). Each time, you buy the votes of the pirates who'd get <b>nothing</b> from the next captain. 1 coin beats 0!</div>"+
    "<div class=\"fact\">This is a famous logic puzzle. The trick is to start with the smallest ship (2 pirates) and build up, one pirate at a time.</div>";
-  el("out").value="GN2-M02 | "+log.map(function(l,i){return "r"+(i+1)+" ("+l.n+" pirates): "+l.plan+", "+(l.pass?"PASSED, kept "+l.kept:"FAILED, kept 0")}).join(" | ")+" | total coins kept "+kept+" of 396 | kicked off "+kicks+" | rank "+rank+" | card Buy the Cheapest Votes";
+  el("out").value="GN2-M02 | "+log.map(function(l,i){return "r"+(i+1)+" ("+l.n+" pirates): "+l.plan+", "+(l.pass?"PASSED, kept "+l.kept:"FAILED, kept 0")}).join(" | ")+" | total coins kept "+kept+" of 396 | kicked off "+kicks+" | rank "+rank+" | card Buy the Cheapest Votes"+bonusField();
+  if(bTries)el("verdict").innerHTML+="<p class=\"note\">Bonus round with 6 pirates (no points): your last plan "+(bLast.pass?"passed and you kept "+bLast.kept:"failed")+". Best possible: keep "+BEST6[0]+".</p>";
   finalBlock("",2,rank,["PIRATE KING"]);show("final",true);}
+/* BONUS: six pirates, build your own split. No points. */
+var BCREW=["E","D","C","B","A"];
+function sn(p){return NM[p].split(" ")[1]}
+// Best plan for the captain of n pirates under this page's rules. Order: captain first, Annie last.
+// A pirate says YES only for MORE than the next captain gives. Half the votes or more passes.
+function bestPlan(n){if(n===1)return [100];var alt=bestPlan(n-1),need=Math.ceil(n/2)-1,idx=[],plan=[0],i;
+  for(i=0;i<alt.length;i++){idx.push(i);plan.push(0)}
+  idx.sort(function(a,b){return alt[a]-alt[b]||a-b});var cost=0;
+  for(i=0;i<need;i++){plan[idx[i]+1]=alt[idx[i]]+1;cost+=alt[idx[i]]+1}
+  plan[0]=100-cost;return plan}
+var ALT5=bestPlan(5),BEST6=bestPlan(6);
+function sixVote(of){var yes=1,v=[],i;for(i=0;i<5;i++){var y=of[i]>ALT5[i];if(y)yes++;v.push(y)}return {votes:v,yes:yes,pass:yes*2>=6}}
+var bo=[0,0,0,0,0],bTries=0,bLast=null;
+function bSum(){return bo[0]+bo[1]+bo[2]+bo[3]+bo[4]}
+function bPlanText(k,of){var s="You "+k;BCREW.forEach(function(p,i){s+=" · "+sn(p)+" "+of[i]});return s}
+function bonusDraw(){for(var i=0;i<5;i++)el("bv"+i).textContent=bo[i];var g=bSum();el("btot").innerHTML="You keep <b>"+(100-g)+"</b> · Given away "+g+" of 100"}
+function bonusAdj(i,d){var v=bo[i]+d,max=bo[i]+100-bSum();if(v>max)v=max;if(v<0)v=0;bo[i]=v;bonusDraw()}
+function bonusStart(){show("round",false);el("rn").textContent="BONUS";
+  var t="";BCREW.forEach(function(p,i){t+=(i?", ":"")+sn(p)+" "+ALT5[i]});
+  el("brules").innerHTML="<b>Same rules, bigger crew.</b> You have 100 coins. All 6 pirates vote, you too. You need 3 YES votes (yours counts). A pirate votes YES only if you give MORE than the next captain would. The same amount means NO.<br><b>Word on deck:</b> If you're kicked off, "+sn("E")+" becomes captain of 5 pirates. His plan: "+t+".";
+  var h="";BCREW.forEach(function(p,i){h+="<div class=\"sx\"><div><b>"+NM[p]+"</b> gets "+ALT5[i]+" if you're kicked off</div><div class=\"sxc\">"+
+    "<button onclick=\"bonusAdj("+i+",-10)\">-10</button><button onclick=\"bonusAdj("+i+",-1)\">-1</button><span class=\"sxv\" id=\"bv"+i+"\">0</span>"+
+    "<button onclick=\"bonusAdj("+i+",1)\">+1</button><button onclick=\"bonusAdj("+i+",10)\">+10</button></div></div>"});
+  el("brows").innerHTML=h;bonusDraw();show("bres",false);show("bbuild",true);show("bonus",true);}
+function bonusCall(){var of=bo.slice(),k=100-bSum(),res=sixVote(of);bTries++;
+  var v="<p class=\"vote-yes\">You: YES (it's your plan)</p>";
+  BCREW.forEach(function(p,i){var got=of[i],a=ALT5[i],y=res.votes[i];
+    v+="<p class=\""+(y?"vote-yes":"vote-no")+"\">"+NM[p]+" gets "+got+" now, "+(got===a?"and ":"but ")+a+" if you're kicked off"+(got===a?". A tie, so NO":": "+(y?"YES":"NO"))+"</p>"});
+  bLast={of:of,kept:res.pass?k:0,pass:res.pass};
+  el("bhead").textContent=res.pass?"PLAN PASSES! ("+res.yes+" of 6 votes)":"PLAN FAILS ("+res.yes+" of 6 votes). SPLASH!";
+  el("bplan").textContent="Your plan: "+bPlanText(k,of);el("bvotes").innerHTML=v;
+  var best=res.pass&&k===BEST6[0];
+  el("bdetail").innerHTML=res.pass?"You keep <b>"+k+"</b> coins. (Bonus round, so no points.)"+(best?" That is the best plan there is!":" It passed, but you gave away "+(BEST6[0]-k)+" more than you had to."):"You get kicked off the ship and keep 0. (The dolphin was waiting for you.)";
+  var bought=[];BCREW.forEach(function(p,i){if(BEST6[i+1]>0){bought.push(sn(p)+" (gets "+ALT5[i]+" from "+sn("E")+", so "+BEST6[i+1]+" wins the vote)");}});
+  el("bbest").innerHTML="<div class=\"tape\"><b>Best possible plan:</b> "+bPlanText(BEST6[0],BEST6.slice(1))+".<br>Cheapest votes to buy: "+bought.join(" and ")+". With your own vote that makes 3 of 6.</div>";
+  show("bbuild",false);show("bres",true);}
+function bonusRetry(){el("bskip").textContent="SEE MY SCORE";show("bres",false);show("bbuild",true)}
+function bonusDone(){show("bonus",false);el("rn").textContent="4/4";finish()}
+function bonusField(){return bTries?" | bonus six pirates (no points): offered "+bLast.of.join(" ")+", kept "+bLast.kept+", "+(bLast.pass?"PASSED":"FAILED")+", tries "+bTries:""}
 setup();
 
 </script>

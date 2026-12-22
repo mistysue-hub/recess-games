@@ -70,6 +70,7 @@ button:nth-of-type(4n+4){background:radial-gradient(circle at 50% 30%,#6dffb0,va
 button:active{transform:translateY(4px)}
 button.on{background:radial-gradient(circle at 50% 30%,#fffbd0,var(--gold) 65%) !important;color:#2a2000 !important;text-shadow:none;box-shadow:0 6px 0 #8a7400,0 0 20px 6px rgba(255,225,77,.7) !important}
 button:disabled{filter:grayscale(1) brightness(.6);cursor:default}
+button.on:disabled{filter:none}
 #next,button.big,#final button,#go{background:linear-gradient(180deg,#9ff6ff,var(--cyan) 50%,#00a6c7) !important;color:#02202a !important;text-shadow:0 1px 0 rgba(255,255,255,.5);
  border:3px solid #e9fdff !important;border-radius:10px !important;box-shadow:0 6px 0 #00667a,0 0 22px rgba(0,229,255,.55) !important;padding:12px 22px !important}
 table{background:rgba(0,0,0,.35);border-radius:8px;overflow:hidden;border-collapse:separate !important;border-spacing:0}
@@ -272,7 +273,7 @@ function draw(){
     (s._p||(s._p=shufIdx(s.o.length))).forEach(function(k){h+="<button class=\"opt\" onclick=\"pick("+k+",this)\">"+s.o[k]+"</button><br>"});
     if(/^NERD ZONE/.test(s.h))h+="<button class=\"skip\" id=\"skipb\" onclick=\"skipNZ()\">SKIP (it's optional)</button>";
     el("sact").innerHTML=h;}
-  else if(s.r){el("next").style.display="none";var h="";s.r.forEach(function(r,k){h+="<button class=\"opt\" onclick=\"rev("+k+",this)\">"+r[0]+"</button><div class=\"tape rv\" id=\"rv"+k+"\" style=\"display:none\"></div>"});
+  else if(s.r){el("next").style.display="none";var h="";var hd="";s.r.forEach(function(r,k){h+="<button class=\"opt\" onclick=\"rev("+k+",this)\">"+r[0]+"</button><br>";hd+="<div class=\"tape rv\" id=\"rv"+k+"\" style=\"display:none\"></div>"});h+=hd;
     el("sact").innerHTML=h+"<p class=\"note\" id=\"tapnote\">Tap every card to go on.</p>";}
   else el("next").style.display="inline-block";
   window.scrollTo(0,0);
@@ -317,7 +318,7 @@ var HINT={
 };
 function hintFor(s){var q=s.q||"";for(var k in HINT){if(q.indexOf(k)===0)return HINT[k]}return ""}
 function pick(k,b){if(Date.now()-lastNav<300)return;var s=LS.S[i];if(s.q&&/^NERD ZONE/.test(s.h)&&!s._nz){s._nz=1;nzP--;el("ft").textContent=ftText()}
-  if(k===s.a){if(!tried){first++;if(/^NERD ZONE/.test(s.h))nzFirst++}el("ft").textContent=ftText();b.classList.add("on");
+  if(k===s.a){if(!tried){first++;if(/^NERD ZONE/.test(s.h))nzFirst++}el("ft").textContent=ftText();b.classList.add("on");if(!b._tick){b._tick=1;b.innerHTML="&#10003; "+b.innerHTML}
     el("fb").innerHTML="<span class=\"good\"><b>"+(tried?"Got it.":"Yes!")+"</b></span> "+s.w;
     Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(x){x.disabled=true});var sk=el("skipb");if(sk)sk.style.display="none";el("next").style.display="inline-block";}
   else{tried=true;b.disabled=true;el("fb").innerHTML="<span class=\"bad\"><b>Not quite.</b></span> "+(hintFor(s)||"Look back at the screen and try another answer.");}

@@ -127,8 +127,10 @@ a[href*="-deck.html"]{display:inline-block;margin-top:8px;padding:10px 18px;bord
   <div class="piles"><div class="pile">BIG PILE<b id="bigp">4</b></div><div class="pile">SMALL PILE<b id="smp">1</b></div></div>
   <div id="choices"><button id="tk" onclick="act('TAKE')">TAKE</button><button id="ps" onclick="act('PASS')">PASS</button></div>
   <p class="msg" id="fb"></p>
+  <p class="note" id="seen" style="text-align:left;max-width:560px;margin:6px auto"></p>
 </div>
-<div id="round"><h2 id="headline"></h2><p id="detail"></p><button id="next" onclick="nextRound()">NEXT ROUND</button></div>
+<div id="round"><h2 id="headline"></h2><p id="detail"></p><button id="next" onclick="nextRound()">NEXT ROUND</button><button id="skipb" onclick="skipBonus()" style="display:none">SKIP BONUS</button></div>
+<div id="bonus" class="panel" style="display:none"></div>
 <div id="final">
   <h1>POT'S EMPTY</h1>
   <div class="tape">STRATEGY CARD UNLOCKED: <b>Trust Has a Price</b><br><a id="decklink" href="gn2-deck.html?card=3">See your deck</a></div>
@@ -171,36 +173,89 @@ function copyIt(){
 }
 function finalBlock(card,n,rank,foilRanks){var dl=el("decklink");dl.href="gn2-deck.html?card="+n+(foilRanks.indexOf(rank)>=0?"&foil=1":"");if(foilRanks.indexOf(rank)>=0)dl.textContent="Top rank! See your GOLD FOIL card"}
 
-var P=[{n:"Trusting Tess",takeAt:6,intro:"Tess likes to let the pot grow. (She still believes in tooth fairies and doubling.)"},{n:"Grabby Gus",takeAt:2,intro:"Gus has a reputation. Just saying. (He has never met a pile he didn't grab.)"},{n:"Middle Max",takeAt:4,intro:"Max never lets the pot grow past 32."}];
+var P=[{n:"Trusting Tess",takeAt:6,pro:"she",obj:"her",habit:"waits until turn 6",intro:"Tess likes to let the pot grow. (She still believes in tooth fairies and doubling.)"},{n:"Grabby Gus",takeAt:2,pro:"he",obj:"him",habit:"takes at turn 2",intro:"Gus has a reputation. Just saying. (He has never met a pile he didn't grab.)"},{n:"Middle Max",takeAt:4,pro:"he",obj:"him",habit:"takes at turn 4",intro:"Max never lets the pot grow past 32."}];
 var BEST=[64,4,16];
 var r=0,t=1,total=0,busy=false,log=[];
+/* bonus (no points): mode "bonus", M = hidden type, mp = pot number, seen = finished pots, moves = this pot, known = enough seen to tell, watch = pass-only pot */
+var mode="main",M=0,mp=0,seen=[],moves=[],known=false,watch=false,bonus=null,ended=false;
+var MN="Mystery Partner";
 function big(){return 4*Math.pow(2,t-1)}function small(){return Math.pow(2,t-1)}
-function setup(){t=1;busy=false;var p=P[r];el("rn").textContent=(r+1)+"/3";el("who").innerHTML="Round "+(r+1)+" partner: <b>"+p.n+"</b><br><span class=\"note\">"+p.intro+"</span>";el("fb").textContent="";draw();show("pick",true);show("round",false)}
+function cur(){return mode==="bonus"?{n:MN,takeAt:P[M].takeAt}:P[r]}
+function setup(){t=1;busy=false;var p=P[r];el("rn").textContent=(r+1)+"/3";el("who").innerHTML="Round "+(r+1)+" partner: <b>"+p.n+"</b><br><span class=\"note\">"+p.intro+"</span>";el("fb").textContent="";el("seen").innerHTML="";draw();show("pick",true);show("round",false)}
 function draw(){el("bigp").textContent=big();el("smp").textContent=small();var mine=(t%2===1);
-  el("turn").innerHTML="Turn <b>"+t+"</b> of 6: "+(mine?"<b>your move</b>":P[r].n+"'s move");el("tk").disabled=busy||!mine;el("ps").disabled=busy||!mine}
+  el("turn").innerHTML="Turn <b>"+t+"</b> of 6: "+(mine?"<b>your move</b>":cur().n+"'s move");el("tk").disabled=busy||!mine||(mode==="bonus"&&watch);el("ps").disabled=busy||!mine;
+  if(mode==="bonus")el("seen").innerHTML=seenHtml()+"<b>This pot so far:</b> "+(moves.length?sentence(moves.join(", ")):"No moves yet.")}
+function sentence(x){return x.charAt(0).toUpperCase()+x.slice(1)+"."}
+function seenHtml(){return seen.length?"<b>What you have seen:</b><br>"+seen.join("<br>")+"<br>":""}
 function act(a){if(busy)return;
-  if(a==="TAKE"){done("you",t);return}
+  if(a==="TAKE"){if(mode==="bonus"&&watch)return;done("you",t);return}
+  if(mode==="bonus")moves.push("you passed at turn "+t);
   el("fb").textContent="You pass. Both piles double!";t++;busy=true;draw();setTimeout(partner,800)}
-function partner(){var p=P[r];
+function partner(){var p=cur();
   if(t>=p.takeAt){el("fb").textContent=p.n+" takes the big pile!";setTimeout(function(){done("partner",t)},500);return}
+  if(mode==="bonus")moves.push(MN+" passed at turn "+t);
   el("fb").textContent=p.n+" passes. Both piles double!";t++;
   if(t>6){done("end",6);return}
   busy=false;draw()}
 function reveal(){var p=P[r],bt=p.takeAt-1;return p.n.split(" ")[1]+" would have "+(p.takeAt===6?"waited until turn 6":"taken at turn "+p.takeAt)+". "+(p.takeAt===6?"Passing until turn 5":"Waiting until turn "+bt)+" was worth "+BEST[r]+"."}
-function done(who,turn){var b=4*Math.pow(2,turn-1),s=Math.pow(2,turn-1),you,them,txt;
+/* Why a partner took, in that round's own numbers. */
+function why(nm,pro,obj,turn){var b=4*Math.pow(2,turn-1),h=b/2;
+  return nm+" took "+b+" now. If "+pro+" passed, "+(turn>=6?"the game would end and "+pro+" would get the small pile, "+h:"you could take next and leave "+obj+" "+h)+". "+b+" beats "+h+"."}
+function done(who,turn){if(mode==="bonus"){bonusDone(who,turn);return}
+  var b=4*Math.pow(2,turn-1),s=Math.pow(2,turn-1),you,them,txt;
   if(who==="you"){you=b;them=s;txt="You took at turn "+turn}else if(who==="partner"){you=s;them=b;txt=P[r].n.split(" ")[1]+" took at turn "+turn}else{you=4*Math.pow(2,6);them=Math.pow(2,6);txt="Nobody took"}
-  total+=you;el("yc").textContent=total;log.push({n:P[r].n,txt:txt,you:you,pt:who==="partner"});
+  total+=you;el("yc").textContent=total;log.push({n:P[r].n,txt:txt,you:you,pt:who==="partner",pp:who==="partner"?turn/2:0});
   el("headline").textContent=txt.toUpperCase()+"!";el("detail").innerHTML="You get <b>"+you+"</b> coins. "+P[r].n+" gets "+them+".";
+  if(who==="partner")el("detail").innerHTML+="<br><span class=\"note\"><b>Why?</b> "+why(P[r].n.split(" ")[1],P[r].pro,P[r].obj,turn)+"</span>";
   if(who==="you"&&you<BEST[r])el("detail").innerHTML+="<br><span class=\"note\">"+reveal()+"</span>";
-  el("next").textContent=r===2?"SEE FINAL SCORE":"NEXT ROUND";show("pick",false);show("round",true)}
-function nextRound(){r++;if(r>=3){finish();return}setup()}
-function finish(){show("round",false);var ptk=log.filter(function(l){return l.pt}).length;var rank=total>=84?"MIND READER":(total>=70?"SMART TRUSTER":(ptk>=2?"TOO TRUSTING":"PLAYING IT SAFE"));
+  el("next").textContent=r===2?"NEXT":"NEXT ROUND";show("pick",false);show("round",true)}
+function nextRound(){
+  if(mode==="bonus"){if(mp>=3||(mp>=2&&known)){guessScreen();return}mp++;watch=(mp===3);bonusPot();return}
+  r++;if(r>=3){offer();return}setup()}
+/* ---- BONUS: MYSTERY PARTNER (optional, no points, never touches total, log or rank) ---- */
+function typeList(){return P.map(function(p){return p.n.split(" ")[1]+" ("+p.habit+")"}).join(", ")}
+function offer(){show("pick",false);show("round",false);
+  el("bonus").innerHTML="<h2>BONUS: MYSTERY PARTNER</h2><p>One more game before your score. You can skip it. It gives <b>no points</b>.</p>"+
+   "<p>A Mystery Partner sits down. It is secretly one of your three partners: "+typeList()+".</p>"+
+   "<p>Play 2 or 3 pots and watch what they do. Then guess who it is.</p><p class=\"note\">Tip: you only learn about a partner when you pass and watch.</p>"+
+   "<button onclick=\"startBonus()\">PLAY THE BONUS</button><button onclick=\"skipBonus()\">SKIP TO MY SCORE</button>";
+  show("bonus",true)}
+function startBonus(){mode="bonus";M=rnd(3);mp=1;seen=[];known=false;watch=false;bonus=null;show("bonus",false);bonusPot()}
+function bonusPot(){t=1;busy=false;moves=[];el("rn").textContent="BONUS";
+  el("who").innerHTML="Bonus pot "+mp+": <b>"+MN+"</b> (no points)<br><span class=\"note\">Secretly one of: "+typeList()+"."+
+   (watch?"<br><b>You can't tell yet who it is. In this pot you can only PASS. Watch what the Mystery Partner does.</b>":"")+"</span>";
+  el("fb").textContent="";draw();show("pick",true);show("round",false)}
+function bonusDone(who,turn){
+  moves.push(who==="you"?"you took at turn "+turn:MN+" took at turn "+turn);seen.push("Pot "+mp+": "+sentence(moves.join(", ")));
+  if(who==="partner"||turn>=5)known=true;
+  var last=mp>=3||(mp>=2&&known);
+  el("headline").textContent=(who==="you"?"You took at turn "+turn:MN+" took at turn "+turn).toUpperCase()+"!";
+  el("detail").innerHTML="Bonus pot: no points. Your coins stay at <b>"+total+"</b>."+
+   (who==="partner"?"<br><span class=\"note\"><b>Why?</b> "+why("The "+MN,"they","them",turn)+"</span>":"")+
+   "<br><span class=\"note\">"+seenHtml()+(last?"":(mp===2?"You can't tell yet who it is. One more pot.":"One more pot to go."))+"</span>";
+  el("next").textContent=last?"MAKE MY GUESS":"NEXT POT";el("skipb").style.display="inline-block";show("pick",false);show("round",true)}
+function guessScreen(){show("pick",false);show("round",false);var h="<h2>WHO WAS THE MYSTERY PARTNER?</h2><p class=\"note\" style=\"text-align:left\">"+seenHtml()+"</p><p>Tap your guess. No points.</p>";
+  P.forEach(function(p,i){h+="<button class=\"opt\" onclick=\"guess("+i+")\">"+p.n+"<br><span style=\"font:600 13px Rubik,sans-serif\">"+p.habit+"</span></button><br>"});
+  el("bonus").innerHTML=h+"<button onclick=\"skipBonus()\">SKIP BONUS</button>";show("bonus",true)}
+var GAVE=["The Mystery Partner passed at turn 2 and at turn 4. Gus takes at turn 2. Max takes at turn 4. Only Tess waits that long.",
+  "The Mystery Partner took at turn 2, the very first chance. Only Gus grabs that fast. Tess and Max would have passed.",
+  "The Mystery Partner passed at turn 2, then took at turn 4. Gus would have taken at turn 2. Tess would have passed at turn 4."];
+function guess(i){if(bonus)return;bonus={g:P[i].n,w:P[M].n,ok:i===M};
+  el("bonus").innerHTML="<h2>"+(bonus.ok?"RIGHT!":"NOT THIS TIME")+"</h2><p>You guessed <b>"+bonus.g+"</b>. It was <b>"+bonus.w+"</b>.</p>"+
+   "<p class=\"note\" style=\"text-align:left\">"+seenHtml()+"</p><div class=\"tape\"><b>What gave it away:</b> "+GAVE[M]+"</div><br>"+
+   "<button onclick=\"finish()\">SEE FINAL SCORE</button>"}
+function skipBonus(){bonus=null;finish()}
+function finish(){if(ended)return;ended=true;mode="main";show("round",false);show("pick",false);show("bonus",false);el("skipb").style.display="none";el("rn").textContent="3/3";
+  var ptk=log.filter(function(l){return l.pt}).length,deep=log.filter(function(l){return l.pt&&l.pp>=2}).length;
+  var rank=total>=84?"MIND READER":(total>=70?"SMART TRUSTER":((ptk>=2||deep>=1)?"TOO TRUSTING":"PLAYING IT SAFE"));
   var rows="<tr><th>Partner</th><th>What happened</th><th>You got</th><th>Best possible</th></tr>";log.forEach(function(l,i){rows+="<tr><td>"+l.n+"</td><td>"+l.txt+"</td><td>"+l.you+"</td><td>"+BEST[i]+"</td></tr>"});
-  el("verdict").innerHTML="<div class=\"rank\">RANK: "+rank+"</div><p>You earned <b>"+total+"</b> coins. Best possible against these partners: 84.</p><p class=\"note\">Ranks: 84 MIND READER; 70 or more SMART TRUSTER; under 70 is TOO TRUSTING if partners grabbed the pot right after you passed in 2 or more rounds, otherwise PLAYING IT SAFE.</p><table>"+rows+"</table>"+
+  el("verdict").innerHTML="<div class=\"rank\">RANK: "+rank+"</div><p>You earned <b>"+total+"</b> coins. Best possible against these partners: 84.</p><p class=\"note\">Ranks: 84 is MIND READER. 70 or more is SMART TRUSTER. Under 70 is TOO TRUSTING if a partner grabbed the pot after you passed 2 or more times in one round, or if partners grabbed the pot in 2 or more rounds. Otherwise it is PLAYING IT SAFE.</p><table>"+rows+"</table>"+
+   (bonus?"<p class=\"note\">Bonus (no points): you guessed "+bonus.g+". It was "+bonus.w+". "+(bonus.ok?"Right!":"Not this time.")+"</p>":"")+
    "<h2>WHAT LOGIC SAYS</h2><div class=\"tape\">Work backward: at turn 6 your partner takes (128 beats 64). So at turn 5 you should take (64 beats 32). Keep going back and logic says <b>take at turn 1</b>, every round: just 4 coins each, <b>12</b> total.</div>"+
    "<div class=\"tape\">Real partners don't always follow that logic. Against each one, the best move was to take <b>one turn before they would</b>.</div>"+
    "<div class=\"fact\">This is called the centipede game. When economists Richard McKelvey and Thomas Palfrey tested it with real players in 1992, very few took the pot at the first chance.</div>";
-  el("out").value="GN2-M03 | "+log.map(function(l){return "vs "+l.n.split(" ")[1]+": "+l.txt.replace(/^(You|Nobody)/,function(m){return m.toLowerCase()})+", got "+l.you}).join(" | ")+" | total "+total+" | best possible 84 | 'take now' logic 12"+" | rank "+rank+" | card Trust Has a Price";
+  el("out").value="GN2-M03 | "+log.map(function(l){return "vs "+l.n.split(" ")[1]+": "+l.txt.replace(/^(You|Nobody)/,function(m){return m.toLowerCase()})+", got "+l.you}).join(" | ")+" | total "+total+" | best possible 84 | 'take now' logic 12"+" | rank "+rank+" | card Trust Has a Price"+
+   (bonus?" | bonus mystery partner (no points): guessed "+bonus.g+", was "+bonus.w+" ("+(bonus.ok?"right":"wrong")+")":"");
   finalBlock("",3,rank,["MIND READER"]);show("final",true)}
 setup();
 

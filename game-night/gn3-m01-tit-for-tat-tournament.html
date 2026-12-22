@@ -35,6 +35,11 @@
  .standings td{font-size:14px}
  .standings tr.me td{background:rgba(166,240,74,.18);font-weight:800}
  .mini{font-size:13px}
+ .cav{margin:8px auto}.cav td,.cav th{font-size:13px;padding:5px 8px}
+ .cmp td,.cmp th{font-size:13px;padding:5px 8px}
+ .q .hint{font-size:13px;opacity:.9}
+ #c3 button{font-size:14px;max-width:100%;white-space:normal}
+ .cav,.cmp{max-width:100%}
  .botcard{display:inline-block;max-width:250px;margin:4px;padding:6px 10px;border:1px solid rgba(166,240,74,.5);border-radius:8px;text-align:left;font-size:13px;vertical-align:top}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -165,10 +170,16 @@ a[href*="-deck.html"]{display:inline-block;margin-top:8px;padding:10px 18px;bord
     <p class="note" id="tracewhy"></p>
     <div class="fact" id="chal">
       <h2>BONUS CHALLENGE (optional)</h2>
-      <p class="note"><b>Build a bot that beats Tit for Tat in the noisy tournament.</b> Pick a new rule, then see your total next to Copycat Cora's in the same oops round.</p>
+      <p class="note"><b>Build a bot that beats Tit for Tat in the noisy tournament.</b></p>
+      <p class="note">The bonus arena: Saint Sam sits out. In a world of slips, nobody stays that nice. Copycat Cora plays 4 partners: Grabby Gus, Grudge Greta, Forgiving Fiona and her twin, Copycat Cody (he plays Tit for Tat too). Then your new bot plays the same 4 partners. Each match is 50 rounds with 5% slips. The slips come at the same moments for Cora and for you, and they hit your bot too. Most total points wins.</p>
+      <div id="cbase"></div>
+      <p class="note">Your bonus bot gets one extra rule.</p>
       <div class="q"><p><b>1. First round...</b></p><div class="opt2" id="c0"></div></div>
       <div class="q"><p><b>2. If they SHARED last round...</b></p><div class="opt2" id="c1"></div></div>
       <div class="q"><p><b>3. If they GRABBED last round...</b></p><div class="opt2" id="c2"></div></div>
+      <div class="q" id="c3wrap" style="display:none"><p><b>4. When they grab, my bot grabs back...</b></p><div class="opt2" id="c3"></div>
+        <p class="hint"><b>AFTER 2 GRABS IN A ROW:</b> one grab gets a free pass. Two grabs in a row do not.<br><b>BUT LETS EVERY 3RD GRAB GO:</b> in each match it grabs back for the 1st and 2nd grab it sees, shares after the 3rd, then starts counting again.</p></div>
+      <p class="note" id="cdesc"></p>
       <button id="cgo" onclick="runChal()" style="display:none">TRY IT</button>
       <p class="note" id="cres"></p>
     </div>
@@ -241,6 +252,9 @@ function tourney(c,noisy){var all=BOTS.concat([mybot(c)]),tot=all.map(function()
  var order=all.map(function(b,i){return {n:b.n,s:tot[i]}}).sort(function(x,y){return (y.s-x.s)||((y.n==="YOUR BOT")-(x.n==="YOUR BOT"))});
  var my=tot[all.length-1],rank=1,tie=false;order.forEach(function(o){if(o.s>my)rank++;if(o.s===my&&o.n!=="YOUR BOT")tie=true});
  return {order:order,my:my,rank:rank,tie:tie,mine:mine}}
+/* Equal totals share a place: 1 + the number of bots with a higher total. */
+function place(order,n){var s=0,r=1,t=false;order.forEach(function(o){if(o.n===n)s=o.s});order.forEach(function(o){if(o.s>s)r++;else if(o.s===s&&o.n!==n)t=true});return {rank:r,tie:t,s:s,label:(t?"tied for ":"")+"#"+r}}
+function standRows(order){return "<tr><th>#</th><th>Bot</th><th>Total</th></tr>"+order.map(function(o){var p=place(order,o.n);return "<tr"+(o.n==="YOUR BOT"?" class=\"me\"":"")+"><td>"+p.rank+(p.tie?" (tie)":"")+"</td><td>"+o.n+"</td><td>"+o.s+"</td></tr>"}).join("")}
 /* True only if Grabby Gus never scores less than his partner against ANY of the 5 arena bots or the 8 bots a player can build. */
 function gusNeverLoses(){var gus=BOTS[1],ok=true;
  BOTS.forEach(function(b){if(b!==gus){var m=match(gus,b);if(m[0]<m[1])ok=false}});
@@ -253,14 +267,14 @@ function setup(){el("rn").textContent=(run+1)+"/3";
  el("bots").innerHTML=BOTS.map(function(b){return "<div class=\"botcard\"><b>"+b.n+"</b><br>"+b.d+"</div>"}).join("");
  choice=[null,null,null];[0,1,2].forEach(opts);el("botdesc").textContent="";el("go").style.display="none";show("pick",true);show("round",false)}
 function runIt(){var t=tourney(choice),key=choice.join("");
- runs.push({key:key,name:NAMES[key],score:t.my,rank:t.rank});
+ runs.push({key:key,name:NAMES[key],score:t.my,rank:t.rank,tie:t.tie});
  if(!best||t.rank<best.rank||(t.rank===best.rank&&t.my>best.score))best=runs[runs.length-1];
  el("best").textContent=best.score;el("brank").textContent=best.rank+"/6";
  el("headline").textContent="RUN "+(run+1)+": "+NAMES[key]+" finished "+(t.tie?"tied for ":"")+"#"+t.rank+" of 6";
- el("table").innerHTML="<tr><th>#</th><th>Bot</th><th>Total</th></tr>"+t.order.map(function(o,i){return "<tr"+(o.n==="YOUR BOT"?" class=\"me\"":"")+"><td>"+(i+1)+"</td><td>"+o.n+"</td><td>"+o.s+"</td></tr>"}).join("");
+ el("table").innerHTML=standRows(t.order);
  el("matches").innerHTML="Your matches (10 rounds each): "+t.mine.map(function(m){return m.vs+" "+m.me+"-"+m.them}).join(" · ");
- var gusPos=0;t.order.forEach(function(o,i){if(o.n==="Grabby Gus")gusPos=i+1});
- el("lesson").textContent=(t.rank===1?"Champion! Notice how you did against the grabbers AND the sharers.":"Look at which bots beat you, and which bots you beat. Can a different rule do better?")+(gusNeverLoses()?(gusPos>1?" Fun fact: Grabby Gus won or tied every match he played, yet he finished #"+gusPos+" in the tournament. Winning matches is not the same as winning the tournament.":" Fun fact: Grabby Gus won or tied every match he played, and with your bot in the arena that was enough to finish #1, because a bot that shares with grabbers hands him points. Try a Tit for Tat bot to see him fall behind."):"");
+ var gp=place(t.order,"Grabby Gus");
+ el("lesson").textContent=(t.rank===1?"Champion! Notice how you did against the grabbers AND the sharers.":"Look at which bots beat you, and which bots you beat. Can a different rule do better?")+(gusNeverLoses()?(gp.rank>1?" Fun fact: Grabby Gus won or tied every match he played, yet he finished "+gp.label+" in the tournament. Winning matches is not the same as winning the tournament.":" Fun fact: Grabby Gus won or tied every match he played, and with your bot in the arena that was enough to finish "+gp.label+", because a bot that shares with grabbers hands him points. Try a Tit for Tat bot to see him fall behind."):"");
  el("next").textContent=run<2?"TRY ANOTHER BOT":"NEXT: THE OOPS ROUND";
  show("pick",false);show("round",true)}
 function nextRun(){run++;if(run>=3){showOops();return}setup()}
@@ -271,12 +285,15 @@ function runOops(){if(oopsDone)return;oopsDone=true;el("oopsbtn").disabled=true;
  var t=tourney(best.key.split(""),true),by={};t.order.forEach(function(o){by[o.n]=o.s});
  oops={score:t.my,rank:t.rank,tie:t.tie,winner:t.order[0].n,cora:by["Copycat Cora"],fiona:by["Forgiving Fiona"],gus:by["Grabby Gus"]};
  el("oopshead").textContent=best.name+" finished "+(t.tie?"tied for ":"")+"#"+t.rank+" of 6 in the oops round";
- el("oopstable").innerHTML="<tr><th>#</th><th>Bot</th><th>Total</th></tr>"+t.order.map(function(o,i){return "<tr"+(o.n==="YOUR BOT"?" class=\"me\"":"")+"><td>"+(i+1)+"</td><td>"+o.n+"</td><td>"+o.s+"</td></tr>"}).join("");
+ el("oopstable").innerHTML=standRows(t.order);
  var w="With slips, strict Tit for Tat (Copycat Cora, <b>"+oops.cora+"</b>) can get stuck in a revenge loop: one accidental grab makes the other bot grab back, and they keep trading grabs (see the trace below). Forgiving Fiona (<b>"+oops.fiona+"</b>) only hits back after two grabs in a row, so one slip fades away. ";
  if(oops.fiona>oops.cora)w+="In this table Fiona finished ahead of Cora"+(oops.fiona>oops.gus?" and ahead of Grabby Gus ("+oops.gus+").":", though Grabby Gus ("+oops.gus+") scored more than she did.");
  else if(oops.fiona<oops.cora)w+="Not in this table, though: Cora ("+oops.cora+") finished ahead of Fiona ("+oops.fiona+"). Slips are random, so one run can go either way.";
  else w+="In this table Fiona and Cora tied.";
- w+="<br><br><b>The honest caveat:</b> we replayed this arena with 2000 different random slip patterns (using a Tit for Tat bot as yours). On average Fiona scored about 563, Tit for Tat 551, Grudge Greta 536, Grabby Gus 517 and Saint Sam 498. Fiona finished ahead of Cora in about 6 runs out of 10 and ahead of Grabby Gus in about 19 out of 20. So forgiveness helps here, but only a little against strict Tit for Tat. With more slips and short matches (we tried 20 rounds with 10% slips), quick grabbers do better and the forgiving bot often loses. How much forgiveness pays depends on how often slips happen and how long you play.";
+ w+="<br><br><b>The honest caveat:</b> we replayed this arena with 2000 different random slip patterns (using a Tit for Tat bot as yours). Here are the average scores."+
+ "<table class=\"cav\"><tr><th>Bot</th><th>Average score</th></tr><tr><td>Forgiving Fiona</td><td>563</td></tr><tr><td>Tit for Tat</td><td>551</td></tr><tr><td>Grudge Greta</td><td>536</td></tr><tr><td>Grabby Gus</td><td>517</td></tr><tr><td>Saint Sam</td><td>498</td></tr></table>"+
+ "<table class=\"cav\"><tr><th>Fiona finished ahead of</th><th>How often</th></tr><tr><td>Copycat Cora</td><td>about 6 runs in 10</td></tr><tr><td>Grabby Gus</td><td>about 19 runs in 20</td></tr></table>"+
+ "So forgiveness helps here, but only a little against strict Tit for Tat. With more slips and short matches (we tried 20 rounds with 10% slips), quick grabbers do better and the forgiving bot often loses. How much forgiveness pays depends on how often slips happen and how long you play.";
  el("oopswhy").innerHTML=w;
  var SAME={SSG:["Copycat Cora","Cora"],SSS:["Saint Sam","Sam"],GGG:["Grabby Gus","Gus"]},sm=SAME[best.key],gap=sm?Math.abs(oops.score-by[sm[0]]):0;
  if(sm&&gap>0){el("oopssame").innerHTML="<b>You and "+sm[1]+" play the same strategy. That "+gap+"-point gap is only luck of the slips. Noise changes who wins.</b>";el("oopssame").style.display="block"}
@@ -288,21 +305,50 @@ function traceHTML(){var cora=BOTS[2],ha=[],hb=[],sa=0,sb=0,h="<table class=\"st
   h+="<tr><td>"+r+"</td><td>"+W(ma)+(slip?" (slip!)":"")+"</td><td>"+W(mb)+"</td><td>"+p[0]+"-"+p[1]+"</td></tr>";ha.push({me:ma,them:mb});hb.push({me:mb,them:ma})}
  el("tracewhy").innerHTML="Two polite bots, one accidental grab, and a feud that outlasts the lunch period. After one slip the two bots swap grabs forever: each time one gets a 5, the other gets a 0, so each averages about 2.5 a round instead of 3. Nobody meant to start a feud, but strict Tit for Tat never lets it end. Over these 8 rounds: left <b>"+sa+"</b>, right <b>"+sb+"</b> (two bots that kept sharing would each have 24).";
  return h+"</table>"}
-var cchoice=[null,null,null],cbest=null;
-function opts2(){[0,1,2].forEach(function(k){var h="";["S","G"].forEach(function(m){h+="<button id=\"c"+k+m+"\" onclick=\"cpick("+k+",'"+m+"')\">"+W(m)+"</button>"});el("c"+k).innerHTML=h})}
-function cpick(k,m){cchoice[k]=m;["S","G"].forEach(function(x){el("c"+k+x).classList.toggle("on",x===m)});if(cchoice[0]&&cchoice[1]&&cchoice[2])el("cgo").style.display="inline-block"}
-function runChal(){if(!(cchoice[0]&&cchoice[1]&&cchoice[2]))return;var key=cchoice.join(""),t=tourney(cchoice,true),by={};t.order.forEach(function(o){by[o.n]=o.s});
- var diff=t.my-by["Copycat Cora"];if(!cbest||diff>cbest.diff)cbest={name:NAMES[key],my:t.my,cora:by["Copycat Cora"],diff:diff};
- var h="<b>"+NAMES[key]+"</b>: you "+t.my+", Copycat Cora "+by["Copycat Cora"]+" ("+(diff>0?"you beat her by "+diff:(diff===0?"a tie":"she wins by "+(-diff)))+"). Your matches: "+t.mine.map(function(m){return m.vs+" "+m.me+"-"+m.them}).join(" · ")+".";
+/* BONUS: the bot gets a 4th rule (how it grabs back). Copycat Cora and the bonus bot each play the same 4 partners
+   (Saint Sam sits out, Copycat Cody is Cora's Tit for Tat twin) with the same seeded slips, so the only difference is the rule. */
+var cchoice=[null,null,null,null],cbest=null;
+var GANG=[{i:1,n:"Grabby Gus"},{i:2,n:"Copycat Cody"},{i:3,n:"Grudge Greta"},{i:4,n:"Forgiving Fiona"}];
+var COPT=[["S","G"],["S","G"],["S","G"],["R","T","F"]],CLAB={S:"SHARE",G:"GRAB",R:"RIGHT AWAY",T:"AFTER 2 GRABS IN A ROW",F:"BUT LETS EVERY 3RD GRAB GO"};
+function bbot(c){return {n:"YOUR BOT",f:function(h){if(!h.length)return c[0];if(h[h.length-1].them==="S")return c[1];if(c[2]==="S")return "S";
+ if(c[3]==="T")return (h.length>=2&&h[h.length-2].them==="G")?"G":"S";
+ if(c[3]==="F"){var k=0;for(var i=0;i<h.length;i++)if(h[i].them==="G")k++;return k%3===0?"S":"G"}
+ return "G"}}}
+function bname(c){var base=NAMES[c[0]+c[1]+c[2]];if(c[2]==="S"||c[3]==="R")return base;if(c[3]==="T")return c[0]+c[1]==="SS"?"Tit for Two Tats":"Patient "+base;return "Generous "+base}
+function seat(b){var tot=0,rows=GANG.map(function(g){var m=match(BOTS[g.i],b,OSEED*1000+g.i*10+5);tot+=m[1];return {vs:g.n,me:m[1],them:m[0]}});return {tot:tot,rows:rows}}
+function cready(){return !!(cchoice[0]&&cchoice[1]&&cchoice[2]&&(cchoice[2]==="S"||cchoice[3]))}
+function opts2(){[0,1,2,3].forEach(function(k){var h="";COPT[k].forEach(function(m){h+="<button id=\"c"+k+m+"\" onclick=\"cpick("+k+",'"+m+"')\">"+CLAB[m]+"</button>"});el("c"+k).innerHTML=h});
+ var co=seat(BOTS[2]);
+ el("cbase").innerHTML="<table class=\"standings cmp\"><tr><th>Copycat Cora vs</th><th>Cora's points</th></tr>"+co.rows.map(function(r){return "<tr><td>"+r.vs+"</td><td>"+r.me+"</td></tr>"}).join("")+"<tr><th>Total to beat</th><th>"+co.tot+"</th></tr></table>"}
+function cpick(k,m){cchoice[k]=m;COPT[k].forEach(function(x){el("c"+k+x).classList.toggle("on",x===m)});
+ show("c3wrap",cchoice[2]==="G");
+ var ok=cready();el("cdesc").innerHTML=ok?"Your bonus bot: <b>"+bname(cchoice)+"</b>":"";el("cgo").style.display=ok?"inline-block":"none"}
+function runChal(){if(!cready())return;var c=cchoice.slice(),name=bname(c),me=seat(bbot(c)),co=seat(BOTS[2]),diff=me.tot-co.tot;
+ if(!cbest||diff>cbest.diff)cbest={name:name,my:me.tot,cora:co.tot,diff:diff};
+ var forgiving=c[2]==="G"&&c[3]!=="R",istft=c[0]+c[1]+c[2]==="SSG"&&c[3]==="R",worst=null,bestm=null;
+ me.rows.forEach(function(r,i){var d=r.me-co.rows[i].me;if(!worst||d<worst.d)worst={d:d,vs:r.vs};if(!bestm||d>bestm.d)bestm={d:d,vs:r.vs}});
+ var h="<b>"+name+"</b>: you "+me.tot+", Copycat Cora "+co.tot+" ("+(diff>0?"you beat her by "+diff:(diff===0?"a tie":"she wins by "+(-diff)))+").";
+ h+="<table class=\"standings cmp\"><tr><th>Partner</th><th>Cora</th><th>Your bot</th></tr>"+me.rows.map(function(r,i){return "<tr><td>"+r.vs+"</td><td>"+co.rows[i].me+"</td><td>"+r.me+"</td></tr>"}).join("")+"<tr><th>Total</th><th>"+co.tot+"</th><th>"+me.tot+"</th></tr></table>";
+ if(istft)h+="Your bot IS Tit for Tat, so it ties exactly: same rule, same slips, same score. Change a rule to do better.";
+ else{
+  if(bestm.d>0)h+="Your biggest gain: <b>"+bestm.d+"</b> more than Cora against "+bestm.vs+". ";
+  if(worst.d<0)h+="Your biggest loss: <b>"+(-worst.d)+"</b> fewer than Cora against "+worst.vs+". ";
+  if(diff>0&&forgiving)h+="<br>Your bot gives a grab a free pass now and then, so one accident does not turn into a long feud. That is forgiveness paying off."+(c[0]==="G"||c[1]==="G"?" Your bot is not all nice, though. It grabs without being grabbed first, and it still won. Compare it with Tit for Two Tats.":"");
+  else if(diff>0)h+="<br>Your bot won without a forgiving rule. Look at the table to see where the points came from.";
+  else if(forgiving&&c[0]+c[1]==="SS"&&(me.rows[0].me+me.rows[2].me)<(co.rows[0].me+co.rows[2].me))h+="<br>Your bot forgives, but Grabby Gus and Grudge Greta never say sorry. They cashed in on the free passes ("+(me.rows[0].me+me.rows[2].me)+" points against those two, Cora got "+(co.rows[0].me+co.rows[2].me)+"). Forgiving too often has a price.";
+  else if(c[2]==="S")h+="<br>A bot that never grabs back gets pushed around here. Gus and Greta keep grabbing and it keeps sharing.";
+  else if(c[0]==="G"||c[1]==="G")h+="<br>Grabbing first does not pay in this arena. Every partner here hits back, and Grudge Greta never stops.";
+  else h+="<br>Close. Try a different rule 4.";
+ }
  h+="<br>Best so far: <b>"+cbest.name+"</b> ("+cbest.my+" vs "+cbest.cora+", "+(cbest.diff>0?"+"+cbest.diff:cbest.diff)+").";
- if(diff>0)h+="<br>Look at your match scores: a bot can pass Tit for Tat's total by squeezing points out of Saint Sam, not by being a better partner.";
+ h+="<br><br><b>The honest note:</b> we replayed this bonus with 2000 other slip patterns. Tit for Two Tats beat Cora about 3 times in 4, by about 23 points on average. So forgiving usually wins here, not always. Patient Suspicious Tit for Tat (grab first, then forgive) won only about 4 times in 10. Bots that grab after a partner shares won about 1 time in 30 or less.";
  el("cres").innerHTML=h}
 function finish(){if(finished)return;finished=true;show("round",false);show("pick",false);show("oops",false);
- var tft=tourney(["S","S","G"]),gg={pos:0,s:0};tft.order.forEach(function(o,i){if(o.n==="Grabby Gus"){gg.pos=i+1;gg.s=o.s}});
+ var tft=tourney(["S","S","G"]),gg=place(tft.order,"Grabby Gus");
  var rank=best.rank===1?"CHAMPION":(best.rank<=2?"CONTENDER":"ROOKIE BOT");
- el("verdict").innerHTML="<p>Best bot: <b>"+best.name+"</b> with <b>"+best.score+"</b> points, rank <b>#"+best.rank+"</b> of 6.</p><div class=\"rank\">RANK: "+rank+"</div>"+
+ el("verdict").innerHTML="<p>Best bot: <b>"+best.name+"</b> with <b>"+best.score+"</b> points, rank <b>"+(best.tie?"tied for ":"")+"#"+best.rank+"</b> of 6.</p><div class=\"rank\">RANK: "+rank+"</div>"+
  "<h2>REPLAY THE TAPE</h2><div class=\"tape\">Tit for Tat (share first, then copy) in this arena scores <b>"+tft.my+"</b> and finishes <b>"+(tft.tie?"tied for ":"")+"#"+tft.rank+"</b> (Copycat Cora and Grudge Greta score the same).</div>"+
- (gusNeverLoses()?"<div class=\"tape\">Grabby Gus <b>won or tied every match he played</b> (against every bot in the arena and every bot you could build), "+(gg.pos>tft.rank?"yet finished #"+gg.pos+" ("+gg.s+" points) in the Tit for Tat arena, behind Tit for Tat ("+tft.my+"). Winning each match is not the same as winning the tournament. The total decides. Where Gus finishes depends on who he plays: with an Always Share bot in the arena he can finish first.":"and finished #"+gg.pos+" in the Tit for Tat arena. The total decides.")+"</div>":"")+
+ (gusNeverLoses()?"<div class=\"tape\">Grabby Gus <b>won or tied every match he played</b> (against every bot in the arena and every bot you could build), "+(gg.rank>tft.rank?"yet finished "+gg.label+" ("+gg.s+" points) in the Tit for Tat arena, behind Tit for Tat ("+tft.my+"). Winning each match is not the same as winning the tournament. The total decides. Where Gus finishes depends on who he plays: with an Always Share bot in the arena he can finish first.":"and finished "+gg.label+" in the Tit for Tat arena. The total decides.")+"</div>":"")+
  "<p class=\"note\">Tit for Tat never scores more than its partner in any single match. It wins by getting lots of 3-point rounds with nice bots, and refusing to be a pushover against grabbers.</p>"+
  "<div class=\"fact\">Around 1980 the political scientist Robert Axelrod ran a computer tournament like this. The winner was Tit for Tat, sent in by Anatol Rapoport.</div>";
  el("out").value="GN3-M01 | runs: "+runs.map(function(r){return r.name+" "+r.score+" (#"+r.rank+")"}).join(", ")+" | best: "+best.name+" "+best.score+" points, rank "+best.rank+" of 6"+(oops?" | oops round: "+best.name+" "+oops.score+" (#"+oops.rank+"), winner "+oops.winner:"")+" | rank "+rank+" | card Tit for Tat"+(cbest?" | bonus challenge (no points): best try "+cbest.name+" "+cbest.my+" vs Copycat Cora "+cbest.cora+" ("+(cbest.diff>0?"beat her by "+cbest.diff:(cbest.diff===0?"tie":"lost by "+(-cbest.diff)))+")":"");

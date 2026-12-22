@@ -44,6 +44,10 @@
   .taunt{font-style:italic;font-size:15px}
   .tape a{font-weight:800}
   .grid td,.grid th{padding:6px 8px}
+  .after{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
+  #rematch{margin-left:auto !important;margin-right:auto !important}
+  .lvpc{min-width:64px}
+  .lvpile{min-width:86px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
@@ -143,9 +147,11 @@ a[href*="-deck.html"]{display:inline-block;margin-top:8px;padding:10px 18px;bord
   <div class="trail" id="racetrail"></div>
   <div id="choices"></div>
   <p class="msg" id="fb"></p>
-  <button id="whyb" style="display:none" onclick="showWhy()">WHY?</button>
+  <div class="after">
+    <button id="whyb" style="display:none" onclick="showWhy()">WHY?</button>
+    <button class="big2" id="next" style="display:none" onclick="nextRound()">NEXT ROUND</button>
+  </div>
   <p class="msg" id="whytxt" style="display:none"></p>
-  <button class="big2" id="next" style="display:none" onclick="nextRound()">NEXT ROUND</button>
 </div>
 <div id="final">
   <h1 id="endt">GAUNTLET OVER</h1>
@@ -199,25 +205,42 @@ function mkR1(T){var f=T%3,ks=[],k;for(k=f;k<=T;k+=3)ks.push(k);
 function mkR8(T){var ks=[],k;for(k=1;k<=T;k+=4)ks.push(k);
  return {t:"ROUND 8: ENDGAME",taunt:"\"Race to "+T+". You may go first. You'll need it.\"",race:true,T:T,keys:ks,vt:T===13?0:T,
   scene:"<div class=\"story\">Final round: Race to "+T+". Take turns adding <b>1, 2 or 3</b>. Whoever says "+T+" wins the round and lands the hit. The Grandmaster plays perfectly, so don't slip!</div>",
-  q:"Your move.",ch:["+1","+2","+3"],a:-1,
+  q:"Your move. Add 1, 2 or 3.",ch:["+1","+2","+3"],a:-1,
   ma:"say 1 first, then make every pair of moves add up to 4",mr:"the key numbers are "+ks.join(", ")+"; land on one and the Grandmaster can never stop you reaching "+T,
   short:"Key numbers: "+ks.join(", ")+".",
   why:"Whoever says "+(T-4)+" wins: your rival reaches "+(T-3)+"-"+(T-1)+", then you say "+T+". Back up by 4: "+ks.slice(0,-1).reverse().join(", ")+". Say 1 first, then always make 4 with the Grandmaster's move."}}
 var VAR1=[10,11,14],VAR8=[13,17,9,21];
+/* Live rounds 2, 3 and 6. Variant 0 is the first game; 1 and 2 are used in rematches. */
+var P2=[{T:100,cheap:"Annie"},{T:50,cheap:"Bo"},{T:20,cheap:"Annie"}];
+var G3=[5,3,1];
+var A6=[{v:70,item:"hoverboard",bids:[30,40,50,60,70,80,90,100]},{v:45,item:"telescope",bids:[15,25,35,45,55,65,75,85]},{v:120,item:"drone",bids:[80,90,100,110,120,130,140,150]}];
+function mkR2(v){var d=P2[v],T=d.T,c=d.cheap,boss=c==="Annie"?"Bo":"Annie",
+  ans="You "+(T-1)+", Bo "+(c==="Bo"?1:0)+", Annie "+(c==="Annie"?1:0);
+ return {t:"ROUND 2: PIRATE GOLD",taunt:"\"Gold goes to those who think backward.\"",live:"pirate",d:d,ch:[],
+  scene:"<div class=\"story\">3 pirates: you (captain), Bo and Annie. Split <b>"+T+" coins</b>. Everyone votes, and you vote yes for your own plan. You need <b>2 of 3</b> votes. If your plan fails, you're kicked off: "+boss+" would keep all "+T+" and "+c+" would get 0. A pirate votes yes only for <b>more</b> than they'd get otherwise.</div>",
+  q:"Set the split so your plan passes and you keep the most. Then call the vote.",
+  ans:ans,ma:ans,mr:c+" would get 0 without you, so 1 coin buys that vote and yours makes 2 of 3",
+  short:"Give "+c+" 1: it beats the 0 "+c+" would get from "+boss+".",
+  why:"You need 2 of 3 votes, and you have your own. "+boss+" would get "+T+" without you, so no plan can buy that vote. "+c+" would get 0, so 1 coin is enough."}}
+function mkR3(v){var t=G3[v],B=4*Math.pow(2,t-1),S=Math.pow(2,t-1);
+ return {t:"ROUND 3: THE GROWING POT",taunt:"\"Patience... or greed?\"",live:"pot",turn:t,B:B,S:S,ch:[],
+  scene:"<div class=\"story\">You and the Grandmaster take turns. On your turn, TAKE the big pile (the other player gets the small pile and the game ends) or PASS. Every pass <b>doubles both piles</b>. There are 6 turns. You have the odd turns. He has the even turns, so the last turn (turn 6) is his. If nobody has taken after turn 6, the piles double once more and you get the big one. The Grandmaster is <b>perfectly logical</b>: he works backward from turn 6 and picks what pays him more.</div>",
+  q:"It is turn "+t+". The piles are "+B+" and "+S+". If you pass, they become "+B*2+" and "+S*2+" and it is his turn. TAKE or PASS?",
+  ans:"TAKE the "+B,ma:"TAKE the "+B,mr:"the Grandmaster takes on the next turn, so passing leaves you "+S*2+" instead of "+B,
+  short:"Take: he would take on the next turn, and "+B+" beats "+S*2+".",
+  why:(t===5?"Start at the end. On turn 6 he takes 128, because passing would leave him only 64.":"Start at the end. On turn 6 he takes 128, because passing would leave him only 64. So on turn 5 you would take. So on turn 4 he takes, and so on, back to turn "+(t+1)+".")+" So if you pass now you get "+S*2+". Taking gets you "+B+". (Real people often pass, and earn more!)"}}
+function mkR6(v){var d=A6[v];
+ return {t:"ROUND 6: AUCTION NIGHT",taunt:"\"Going once... going twice...\"",live:"auc",d:d,ch:[],
+  scene:"<div class=\"story\">A <b>second-price</b> auction against the Grandmaster. You each write one secret bid. The highest bid wins and pays the <b>other</b> bid. The loser pays nothing. The "+d.item+" is worth <b>"+d.v+"</b> to you. You can't see his bid.</div>",
+  q:"Pick your bid, then tap PLACE BID.",
+  ans:"bid "+d.v,ma:"bid "+d.v,mr:"you pay the other bid, not your own, so bidding your true value never costs you",
+  short:"Bid exactly "+d.v+", your true value.",
+  why:"Your bid only decides whether you win. The price is his bid. Bid less than "+d.v+" and you might lose a bargain. Bid more than "+d.v+" and you might pay more than "+d.v+" for something worth "+d.v+"."}}
+var MK={1:mkR2,2:mkR3,5:mkR6};
 var R=[
  mkR1(10),
- {t:"ROUND 2: PIRATE GOLD",taunt:"\"Gold goes to those who think backward.\"",
-  scene:"<div class=\"story\">3 pirates: you (captain), Bo and Annie. Split 100 coins; a tied vote passes. If you're kicked off, Bo would keep all 100 and Annie would get 0. Pirates vote yes only for <b>more</b> than they'd get otherwise.</div>",
-  q:"Which plan passes and keeps the most for you?",ch:["You 100, Bo 0, Annie 0","You 99, Bo 0, Annie 1","You 99, Bo 1, Annie 0","You 34, Bo 33, Annie 33"],a:1,
-  ma:"You 99, Bo 0, Annie 1",mr:"Annie would get 0 without you, so 1 coin buys her vote and yours makes 2 of 3",
-  short:"Give Annie 1: it beats the 0 she'd get from Bo.",
-  why:"You need 2 of 3 votes. Bo would get 100 without you, so he's expensive. Annie would get 0, so 1 coin buys her vote."},
- {t:"ROUND 3: THE GROWING POT",taunt:"\"Patience... or greed?\"",
-  scene:"<div class=\"story\">Take the big pile or pass; every pass doubles both piles. Piles start at 4 and 1. There are 6 turns. On turn 6 the piles are 128 and 32. If your partner passes, they double once more and the partner gets only 64. Your <b>perfectly logical</b> partner makes the last move.</div>",
-  q:"Backward induction says the first player should...",ch:["TAKE right away","PASS every time","PASS once, then take"],a:0,
-  ma:"TAKE right away",mr:"the partner takes on the last move, so taking is better one move earlier, all the way back to turn 1",
-  short:"Take right away: logic unravels from the last move.",
-  why:"On the last move the partner takes. So the move before, taking is better, and so on all the way back to turn 1. (Real people often pass, and earn more!)"},
+ mkR2(0),
+ mkR3(0),
  {t:"ROUND 4: EMPTY THREAT?",taunt:"\"I'll crush you. Probably.\"",
   scene:"<table class=\"grid\"><tr><th>If you open and Big Slice...</th><th>You</th><th>Big Slice</th></tr><tr><td>SHARES</td><td>3</td><td>6</td></tr><tr><td>FIGHTS</td><td>−1</td><td>2</td></tr></table><div class=\"story\">Staying out gives you 0. Big Slice swears it will fight.</div>",
   q:"Should you open? (Once you open, Big Slice picks whatever pays it more.)",ch:["Yes: the threat is empty","No: the threat is real","Only if Big Slice promises to share"],a:0,
@@ -230,12 +253,7 @@ var R=[
   ma:"offer 1",mr:"the robot accepts anything above 0, so you keep 9",
   short:"Offer 1: the robot accepts, you keep 9.",
   why:"0 gets rejected (the robot needs more than 0). 1 is accepted. Real people are different: they often reject offers that feel unfair."},
- {t:"ROUND 6: AUCTION NIGHT",taunt:"\"Going once... going twice...\"",
-  scene:"<div class=\"story\">A <b>second-price</b> auction: highest bid wins and pays the second-highest bid. A hoverboard is worth <b>70</b> to you.</div>",
-  q:"What should you bid?",ch:["50","70","90"],a:1,
-  ma:"bid 70",mr:"you pay the second-highest bid, so bidding your true value never costs you",
-  short:"Bid exactly 70, your true value.",
-  why:"Your bid only decides whether you win. Bid 50 and you might lose a bargain; bid 90 and you might pay nearly 90 for something worth 70."},
+ mkR6(0),
  {t:"ROUND 7: SUNK COST",taunt:"\"You've come this far. Why stop now?\"",
   scene:"<div class=\"story\">Both-pay auction for a 100-point prize. You've already bid 80. Your rival just bid 90 and never quits.</div>",
   q:"What should decide your next move?",ch:["The 80 you already bid","Only what happens from now on","Winning, no matter what"],a:1,
@@ -244,9 +262,9 @@ var R=[
   why:"Quit and you pay 80. Keep raising against someone who never quits and you'll pay even more. Past bids are gone either way."},
  mkR8(13)
 ];
-var r,hp,lives,tries,log,locked,race,attempt=1,queue,qi,hitSet,res,vt,cur,replayed;
+var r,hp,lives,tries,log,locked,race,lv=null,attempt=1,queue,qi,hitSet,res,vt,cur,replayed;
 function setHP(){el("hp").textContent=hp;el("hpfill").style.width=(hp/8*100)+"%";el("lives").textContent=lives}
-function puz(i){return i===0&&vt[0]?mkR1(vt[0]):(i===7&&vt[7]?mkR8(vt[7]):R[i])}
+function puz(i){return i===0&&vt[0]?mkR1(vt[0]):(i===7&&vt[7]?mkR8(vt[7]):(MK[i]&&vt[i]?MK[i](vt[i]):R[i]))}
 function sfx(){return cur.vt&&!cur.race?" (race to "+cur.vt+")":""}
 function note(s){log.push(s);res[parseInt(s.slice(1),10)-1]=s.split(":")[1]}
 function begin(){lives=4;log=[];qi=0;r=queue[0];setHP();setup()}
@@ -256,12 +274,15 @@ function setup(){
   var x=cur=puz(r);tries=0;locked=false;
   el("rn").textContent=(r+1)+"/8";el("taunt").textContent="THE GRANDMASTER: "+x.taunt;el("rtitle").textContent=x.t;
   el("scene").innerHTML=x.scene;el("q").innerHTML=x.q;el("fb").innerHTML="";show("next",false);show("whyb",false);show("whytxt",false);
-  var h="";x.ch.forEach(function(c,i){h+="<button id=\"c"+i+"\" onclick=\""+(x.race?"raceAdd":"pick")+"("+i+")\">"+c+"</button>"});el("choices").innerHTML=h;
+  lv=null;
+  if(x.live){LIVE[x.live](x)}
+  else{var h="";x.ch.forEach(function(c,i){h+="<button id=\"c"+i+"\" onclick=\""+(x.race?"raceAdd":"pick")+"("+i+")\">"+c+"</button>"});el("choices").innerHTML=h}
   el("racecnt").style.display=x.race?"block":"none";el("racetrail").innerHTML="";
   if(x.race){race={c:0,said:[],T:x.T};el("racecnt").textContent="0"}
   show("pick",true);show("final",false);
 }
-function showWhy(){el("whytxt").innerHTML=cur.why;show("whytxt",true);show("whyb",false)}
+function peek(id){setTimeout(function(){try{el(id).scrollIntoView({block:"center"})}catch(e){}},60)}
+function showWhy(){el("whytxt").innerHTML=cur.why;show("whytxt",true);show("whyb",false);peek("whytxt")}
 function loseLife(){lives--;setHP();if(lives<=0){setTimeout(function(){finish(true)},900);return true}return false}
 function pick(i){
   if(locked)return;locked=true;var x=cur;tries++;
@@ -283,23 +304,102 @@ function pick(i){
     }
   },650);
 }
+/* Live rounds: each one ends in judge(ok), which scores exactly like pick(). */
+function judge(ok,detail,retry){
+  var x=cur;locked=true;tries++;lv.draw();
+  el("fb").innerHTML="The Grandmaster studies the board...";
+  setTimeout(function(){
+    if(ok){
+      if(tries===1){hp--;hitSet[r]=true;setHP();note("R"+(r+1)+":hit"+sfx());el("fb").innerHTML="<b>HIT!</b> The Grandmaster loses 1 HP. "+detail+" "+x.short;}
+      else{note("R"+(r+1)+":fixed on try 2"+sfx());el("fb").innerHTML="<b>Got it on try 2.</b> No damage this time. "+detail+" "+x.short;}
+      endRound();
+    } else if(tries>=2){
+      note("R"+(r+1)+":miss"+sfx());
+      el("fb").innerHTML="<b>The Grandmaster blocks it.</b> "+detail+" The answer: "+x.ans+". "+x.short;endRound();
+    } else {
+      var out=loseLife();if(out)note("R"+(r+1)+":miss (last life)"+sfx());
+      el("fb").innerHTML="<b>Miss! You lose a life.</b> "+detail+" "+(out?"That was your last life...":"One more try, but it won't do damage now. "+retry);
+      if(!out){locked=false;if(lv.reset)lv.reset();lv.draw()}
+    }
+  },650);
+}
+var PSTEP=[-10,-1,1,10];
+function pirateVotes(d,s){return [true,s[0]>(d.cheap==="Bo"?0:d.T),s[1]>(d.cheap==="Annie"?0:d.T)]}
+function pirateUI(x){
+  lv={s:[0,0],votes:null,over:false,draw:pDraw};
+  var h="<div class=\"cards\"><div class=\"pc lvpc\"><b>YOU</b><span id=\"pv0\"></span></div><div class=\"pc lvpc\"><b>BO</b><span id=\"pv1\"></span></div><div class=\"pc lvpc\"><b>ANNIE</b><span id=\"pv2\"></span></div></div>";
+  ["BO","ANNIE"].forEach(function(n,w){h+="<p class=\"note\" style=\"margin:6px 0 0\">CHANGE "+n+"'S COINS</p><div class=\"numrow\">";
+    PSTEP.forEach(function(d,j){h+="<button id=\"pb"+w+j+"\" onclick=\"padj("+w+","+d+")\">"+(d>0?"+":"&minus;")+Math.abs(d)+"</button>"});h+="</div>"});
+  h+="<p class=\"note\" style=\"margin:6px 0 0\">You keep whatever is left.</p><button id=\"pgo\" onclick=\"pvote()\">CALL THE VOTE</button>";
+  el("choices").innerHTML=h;pDraw();
+}
+function pDraw(){
+  var T=cur.d.T,s=lv.s,you=T-s[0]-s[1],v=lv.votes,sh=[you,s[0],s[1]],i,w;
+  for(i=0;i<3;i++)el("pv"+i).innerHTML=sh[i]+" coin"+(sh[i]===1?"":"s")+(v?"<br><span class=\"vote-"+(v[i]?"yes":"no")+"\">"+(v[i]?"YES":"NO")+"</span>":"");
+  for(w=0;w<2;w++)PSTEP.forEach(function(d,j){el("pb"+w+j).disabled=locked||lv.over||s[w]+d<0||you-d<0});
+  el("pgo").disabled=locked||lv.over;
+}
+function padj(w,d){if(locked||lv.over)return;var s=lv.s;if(s[w]+d<0||cur.d.T-s[0]-s[1]-d<0)return;s[w]+=d;lv.votes=null;pDraw()}
+function pvote(){
+  if(locked||lv.over)return;var d=cur.d,s=lv.s,v=pirateVotes(d,s),you=d.T-s[0]-s[1],yes=1+(v[1]?1:0)+(v[2]?1:0),pass=yes>=2,ok=pass&&you===d.T-1;
+  lv.votes=v;
+  judge(ok,"Bo votes "+(v[1]?"YES":"NO")+". Annie votes "+(v[2]?"YES":"NO")+". "+(pass?"With your vote that makes "+yes+" of 3, so the plan passes"+(ok?".":", but you only keep "+you+". You could keep more."):"Only you vote yes. The plan fails and you're kicked off."),"Change the split and call the vote again.");
+}
+function potUI(x){
+  lv={st:0,dead:false,over:false,draw:gDraw,reset:function(){lv.st=0}};
+  el("choices").innerHTML="<p class=\"note\" id=\"gturn\"></p><div class=\"piles\"><div class=\"pile lvpile\">BIG PILE<b id=\"gB\"></b></div><div class=\"pile lvpile\">SMALL PILE<b id=\"gS\"></b></div></div><button id=\"gtake\" onclick=\"gmove(1)\">TAKE "+x.B+"</button><button id=\"gpass\" onclick=\"gmove(0)\">PASS</button>";
+  gDraw();
+}
+function gDraw(){
+  var x=cur,p=lv.st===2;
+  el("gB").textContent=p?x.B*2:x.B;el("gS").textContent=p?x.S*2:x.S;
+  el("gturn").innerHTML=lv.st===0?"Turn "+x.turn+" of 6. <b>Your turn.</b>":(lv.st===1?"Turn "+x.turn+" of 6. You took the big pile.":"Turn "+(x.turn+1)+" of 6. The Grandmaster took the big pile.");
+  el("gtake").disabled=locked||lv.over;el("gpass").disabled=locked||lv.over||lv.dead;
+}
+function gmove(take){
+  if(locked||lv.over||(!take&&lv.dead))return;var x=cur;lv.st=take?1:2;if(!take)lv.dead=true;
+  judge(!!take,take?"You take "+x.B+" and the Grandmaster gets "+x.S+". If you had passed, he would have taken "+x.B*2+" and left you "+x.S*2+".":"The piles double to "+x.B*2+" and "+x.S*2+". The Grandmaster takes the "+x.B*2+". You get "+x.S*2+", but taking would have given you "+x.B+".","The turn is replayed: it is turn "+x.turn+" again.");
+}
+function aucUI(x){
+  lv={bid:-1,dead:[],over:false,draw:aDraw,reset:function(){lv.bid=-1}};
+  var h="<div class=\"numrow\">";x.d.bids.forEach(function(b,i){h+="<button id=\"ab"+i+"\" onclick=\"asel("+i+")\">"+b+"</button>"});
+  h+="</div><p class=\"note\" id=\"abid\"></p><button id=\"ago\" onclick=\"abidGo()\">PLACE BID</button>";
+  el("choices").innerHTML=h;aDraw();
+}
+function aDraw(){
+  var d=cur.d;
+  d.bids.forEach(function(b,i){var e=el("ab"+i);e.className=(lv.over?b===d.v:i===lv.bid)?"on":"";e.disabled=locked||lv.over||!!lv.dead[i]});
+  el("abid").textContent=lv.bid<0?"Your bid: none yet":"Your bid: "+d.bids[lv.bid];el("ago").disabled=locked||lv.over||lv.bid<0;
+}
+function asel(i){if(locked||lv.over||lv.dead[i])return;lv.bid=i;aDraw()}
+function abidGo(){
+  if(locked||lv.over||lv.bid<0)return;
+  var d=cur.d,b=d.bids[lv.bid],rv=d.bids[rnd(d.bids.length-1)]+5,win=b>rv,g=d.v-rv,ok=b===d.v;
+  var det="The Grandmaster's bid was "+rv+". "+(win?"You win and pay "+rv+" for a prize worth "+d.v+", so you "+(g>=0?"gain "+g:"lose "+(-g))+".":(rv>d.v?"He wins, but he pays more than the prize is worth to you. You lose nothing.":"He wins. You gain 0."));
+  if(!ok){lv.dead[lv.bid]=true;
+    det+=" "+(b<d.v?"A bid of "+b+" is risky. If he bids "+(b+5)+", you lose a prize you could have won for "+(b+5)+".":"A bid of "+b+" is risky. If he bids "+(b-5)+", you win and pay "+(b-5)+" for a prize worth only "+d.v+".")}
+  judge(ok,det,"New auction: he writes a new secret bid.");
+}
+var LIVE={pirate:pirateUI,pot:potUI,auc:aucUI};
+function raceQ(s){el("q").textContent=s}
 function raceDraw(){el("racecnt").textContent=race.c;for(var k=0;k<3;k++){var b=el("c"+k);if(b)b.disabled=locked||race.c+k+1>race.T}}
 function raceAdd(i){
   if(locked)return;var k=i+1;if(race.c+k>race.T)return;
   race.c+=k;race.said.push(race.c);el("racetrail").innerHTML+=(el("racetrail").innerHTML?" &rarr; ":"")+"<b>You "+race.c+"</b>";
-  if(race.c===race.T){locked=true;raceDraw();hp--;hitSet[r]=true;setHP();note("R8:hit ("+(cur.vt?"race to "+cur.vt+"; ":"")+"you said "+race.said.join(",")+")");el("fb").innerHTML="<b>YOU SAID "+race.T+"! HIT!</b> "+cur.short;endRound();return}
-  locked=true;raceDraw();el("fb").textContent="The Grandmaster moves...";
+  if(race.c===race.T){locked=true;raceDraw();hp--;hitSet[r]=true;setHP();note("R8:hit ("+(cur.vt?"race to "+cur.vt+"; ":"")+"you said "+race.said.join(",")+")");raceQ("Race over. You said "+race.T+".");el("fb").innerHTML="<b>YOU SAID "+race.T+"! HIT!</b> "+cur.short;endRound();return}
+  locked=true;raceDraw();raceQ("Wait for the Grandmaster's move.");el("fb").textContent="The Grandmaster moves...";
   setTimeout(function(){
     var m=0;for(var j=1;j<=3;j++){if(cur.keys.indexOf(race.c+j)>=0&&race.c+j<=race.T){m=j;break}}if(!m)m=1;
     race.c+=m;el("racetrail").innerHTML+=" &rarr; GM "+race.c;
-    if(race.c===race.T){raceDraw();note("R8:miss ("+(cur.vt?"race to "+cur.vt+"; ":"")+"you said "+race.said.join(",")+")");el("fb").innerHTML="<b>The Grandmaster says "+race.T+".</b> No hit, and no life lost. "+cur.short;endRound();return}
-    locked=false;el("fb").textContent="The Grandmaster added "+m+". Your move.";raceDraw();
+    if(race.c===race.T){raceDraw();raceQ("Race over. The Grandmaster said "+race.T+".");note("R8:miss ("+(cur.vt?"race to "+cur.vt+"; ":"")+"you said "+race.said.join(",")+")");el("fb").innerHTML="<b>The Grandmaster says "+race.T+".</b> No hit, and no life lost. "+cur.short;endRound();return}
+    locked=false;raceQ("Your move. Add 1, 2 or 3.");el("fb").textContent="The Grandmaster added "+m+". Your move.";raceDraw();
   },700);
 }
 function endRound(){
   for(var k=0;k<cur.ch.length;k++){var b=el("c"+k);if(b)b.disabled=true}
+  if(lv){lv.over=true;lv.draw()}
   show("whyb",true);
-  el("next").textContent=(qi===queue.length-1)?"SEE FINAL SCORE":"NEXT ROUND";show("next",true);
+  el("next").textContent=(qi===queue.length-1)?"SEE FINAL SCORE":"NEXT ROUND";show("next",true);peek("next");
 }
 function nextRound(){qi++;if(qi>=queue.length){finish(false);return}r=queue[qi];setup()}
 function rankOf(h){return h===8?"GRANDMASTER":(h>=6?"MASTERMIND":(h>=4?"STRATEGIST":"ROOKIE"))}
@@ -321,7 +421,8 @@ function finish(lost){
   show("final",true);
 }
 function rematch(){attempt++;queue=[];for(var i=0;i<8;i++){if(!hitSet[i])queue.push(i);res[i]=hitSet[i]?"hit (earlier)":"not reached"}
-  replayed=queue.slice();var p1=vt[0]||10,p8=vt[7]||13;vt[0]=queue.indexOf(0)>=0?pickVar(VAR1,p1):0;vt[7]=queue.indexOf(7)>=0?pickVar(VAR8,p8):0;begin()}
+  replayed=queue.slice();var p1=vt[0]||10,p8=vt[7]||13;vt[0]=queue.indexOf(0)>=0?pickVar(VAR1,p1):0;vt[7]=queue.indexOf(7)>=0?pickVar(VAR8,p8):0;
+  [1,2,5].forEach(function(i){vt[i]=queue.indexOf(i)>=0?(vt[i]===1?2:1):0});begin()}
 start();
 
 </script>
