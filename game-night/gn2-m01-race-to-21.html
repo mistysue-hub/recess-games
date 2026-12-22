@@ -218,7 +218,8 @@ function botMove(){var x=M[m];
   if(T-c<=3)return T-c;
   if(x.bot==="perfect"){for(var k=1;k<=3;k++){if(K.indexOf(c+k)>=0)return k}}
   return 1+rnd(3);}
-function setup(){var x=M[m];c=0;said=[];trail=[];mv=[];busy=false;
+function banner(t){var h=document.querySelector("h1");if(h)h.textContent="RACE TO "+t}
+function setup(){var x=M[m];banner(m===3?20:21);c=0;said=[];trail=[];mv=[];busy=false;
   el("mn").textContent=(m+1)+"/3";el("who").innerHTML="Match "+(m+1)+" vs <b>"+x.n+"</b><br><span class=\"note\">"+x.intro+"</span>";
   if(m===3){el("mn").textContent="BONUS";el("who").innerHTML="Bonus match vs <b>"+x.n+"</b>: <b>RACE TO 20</b><br><span class=\"note\">"+x.intro+"</span>"}
   el("fb").textContent="";el("skipb").style.display=(m===3&&!prac)?"":"none";draw();show("pick",true);show("round",false);
@@ -236,7 +237,7 @@ function end(won){if(won&&!prac&&m<3)wins++;el("wn").textContent=wins;var keys=s
   if(!prac&&m<3)res.push({n:M[m].n,won:won,said:said.slice(),keys:keys});
   if(m===3){bonus.won=won;bonus.said=said.slice()}
   el("headline").textContent=won?"YOU SAID "+T+". YOU WIN!":M[m].n.toUpperCase()+" SAID "+T+".";
-  el("detail").innerHTML="You said: "+said.join(", ")+".<br><span class=\"note\">"+(m===3?"New target, new key numbers: <b>4, 8, 12, 16, 20</b> (work back from 20 in steps of 4). The first player can't reach 4 in one move, so in a race to 20 going <b>second</b> wins. You chose to go "+(bonus.first?"first":"second")+".":m>=2||prac?"Key numbers you landed on: "+keys+". (Key numbers are the safe spots, 1, 5, 9, 13, 17 and 21: hit one, keep hitting them, and 21 is yours.)":"Some numbers are safe spots: land on one and you can keep landing on them all the way to 21. Can you find them?")+"</span>";
+  el("detail").innerHTML="You said: "+said.join(", ")+".<br><span class=\"note\">"+(m===3?"New target, new key numbers: <b>4, 8, 12, 16, 20</b> (work back from 20 in steps of 4). The first player can't reach 4 in one move, so in a race to 20 going <b>second</b> wins. You chose to go "+(bonus.first?"first":"second")+".":m>=2||prac?"You landed on "+keys+" key number"+(keys===1?"":"s")+". (Key numbers are the safe spots, 1, 5, 9, 13, 17 and 21: hit one, keep hitting them, and 21 is yours.)":"Some numbers are safe spots: land on one and you can keep landing on them all the way to 21. Can you find them?")+"</span>";
   var ms=won?null:missed();if(ms)el("detail").innerHTML+="<br><span class=\"note\">Hint: at "+ms.f+", saying "+ms.to+" would have "+(ms.to===T?"won it":"locked it")+".</span>";
   if(!won){var lastSaid=said[said.length-1];
     if(M[m].n==="Bishop Bea")el("detail").innerHTML+="<br><span class=\"note\">Bishop Bea adjusts her tiny crown: \"You said "+lastSaid+". I said thank you.\"</span>";
@@ -250,7 +251,7 @@ function bonusStart(f){el("next").style.display="";bonus={first:f};T=20;K=[4,8,1
   M[3]={n:"Castle Cass",first:f?"you":"bot",bot:"perfect",intro:"Race to 20. Cass never slips, so it comes down to who goes first."};m=3;setup()}
 function bonusSkip(){if(prac||m!==3)return;clearTimeout(bt);bonus=null;busy=true;el("next").style.display="";el("mn").textContent="3/3";show("pick",false);finish()}
 function practice(){prac=true;m=1;T=21;K=KEY;show("final",false);setup();el("mn").textContent="PRACTICE";el("who").innerHTML="Practice match vs <b>"+M[1].n+"</b> (doesn't count)<br><span class=\"note\">"+M[1].intro+"</span>"}
-function finish(){show("round",false);
+function finish(){banner(21);show("round",false);
   var rank=wins===3?"ENDGAME EXPERT":(wins===2?"SHARP PLAYER":"LEARNING THE BOARD");
   var rows="<tr><th>Match</th><th>Result</th><th>You said</th></tr>";res.forEach(function(r,i){rows+="<tr><td>"+(i+1)+". "+r.n+"</td><td>"+(r.won?"WIN":"LOSS")+"</td><td>"+r.said.join(", ")+"</td></tr>"});
   var totalKeys=res.reduce(function(a,r){return a+r.keys},0);
@@ -266,7 +267,7 @@ function cassMove(c,t,s){if(t-c<=s)return t-c;for(var k=1;k<=s;k++){if((t-c-k)%(
 function addWords(s){return s===2?"1 or 2":(s===3?"1, 2 or 3":"1, 2, 3 or 4")}
 function ownField(){var L=own.last;return own.n>0?" | own races (no rank points): "+own.n+" played, "+own.w+" won, last: target "+L.T+", add 1-"+L.S+", went "+(L.first?"first":"second")+", "+(L.won?"WIN":"LOSS"):""}
 function ownOpen(){mnWas=el("mn").textContent;show("final",false);show("rules",false);show("own",true);ownSetup()}
-function ownClose(){own.g++;show("own",false);show("rules",true);el("mn").textContent=mnWas;el("out").value=baseLine+ownField();
+function ownClose(){banner(21);own.g++;show("own",false);show("rules",true);el("mn").textContent=mnWas;el("out").value=baseLine+ownField();
   if(own.n>0)el("status").textContent="Your results line now ends with your own races. If you already copied it, copy it again.";show("final",true)}
 function ownSetup(){own.g++;own.first=null;el("mn").textContent="OWN RACE";show("ownset",true);show("ownplay",false);show("ownend",false);ownDrawSet()}
 function ownT(d){own.T=Math.max(10,Math.min(30,own.T+d));ownDrawSet()}
@@ -278,7 +279,7 @@ function ownDrawSet(){el("otv").textContent=own.T;el("otm5").disabled=el("otm1")
   var ok=own.S>0&&own.first!==null;el("go").disabled=!ok;
   el("ownsum").innerHTML="Your race: whoever says <b>"+own.T+"</b> wins. "+(own.S>0?"Each turn, add <b>"+addWords(own.S)+"</b>. ":"")+(own.first===null?"":(own.first?"<b>You go first.</b>":"<b>Cass goes first.</b>"))+
     (ok?"":"<br><span class=\"note\">Still to pick: "+(own.S>0?"":"what you can add (step 2)")+(own.S>0||own.first!==null?"":" and ")+(own.first!==null?"":"first or second (step 3)")+".</span>")}
-function ownStart(){if(!(own.S>0)||own.first===null)return;own.g++;own.c=0;own.said=[];own.trail=[];own.mv=[];
+function ownStart(){if(!(own.S>0)||own.first===null)return;banner(own.T);own.g++;own.c=0;own.said=[];own.trail=[];own.mv=[];
   el("ownwho").innerHTML="Your race vs <b>Castle Cass</b>: <b>RACE TO "+own.T+"</b><br><span class=\"note\">Each turn, add "+addWords(own.S)+". Whoever says "+own.T+" wins. "+(own.first?"You go first.":"Cass goes first.")+" Cass plays perfectly. This race doesn't change your rank.</span>";
   show("ownset",false);show("ownend",false);show("ownplay",true);
   if(own.first){own.busy=false;el("ownprompt").textContent="Your move. Add "+addWords(own.S)+".";ownDraw()}else ownWait()}
