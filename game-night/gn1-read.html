@@ -261,11 +261,11 @@ try{if(m===8){document.getElementById("lineinfo").innerHTML="This is your <b>rea
 var LS=L[m],i=0,first=0,checks=0,tried=false,skipped=0;
 function el(x){return document.getElementById(x)}
 document.title="Lesson "+m+": "+LS.t;el("ttl").textContent=LS.t;el("sub").textContent=LS.s+". Tap through, answer the checks.";
-LS.S.forEach(function(s){if(s.q)checks++});var nzP=0;LS.S.forEach(function(s){if(s.q&&/^NERD ZONE/.test(s.h))nzP++});
+LS.S.forEach(function(s){if(s.q)checks++});var nzP=0;LS.S.forEach(function(s){if(s.q&&/^NERD ZONE/.test(s.h))nzP++});var core=checks-nzP,nzFirst=0;function ftText(){return (first-nzFirst)+"/"+core+(nzFirst?" +"+nzFirst+" bonus":"")}
 if(checks===0){el("sub").textContent=LS.s+". Tap through at your own pace.";try{el("ft").parentNode.style.display="none"}catch(e){}}
 function shufIdx(n){var a=[],i,j,t;for(i=0;i<n;i++)a.push(i);for(i=n-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t}return a}
 function draw(){
-  var s=LS.S[i];el("sn").textContent=(i+1)+"/"+LS.S.length;el("ft").textContent=first+"/"+(checks-nzP);
+  var s=LS.S[i];el("sn").textContent=(i+1)+"/"+LS.S.length;el("ft").textContent=ftText();
   el("sh").textContent=s.h;el("sbody").innerHTML=s.b||"";el("fb").innerHTML="";el("sact").innerHTML="";tried=false;
   el("next").textContent=(i===LS.S.length-1)?"FINISH":"NEXT";
   if(s.q){el("next").style.display="none";var h="<p class=\"qq\"><b>"+s.q+"</b></p>";
@@ -273,12 +273,12 @@ function draw(){
     if(/^NERD ZONE/.test(s.h))h+="<button class=\"skip\" id=\"skipb\" onclick=\"skipNZ()\">SKIP (it's optional)</button>";
     el("sact").innerHTML=h;}
   else if(s.r){el("next").style.display="none";var h="";s.r.forEach(function(r,k){h+="<button class=\"opt\" onclick=\"rev("+k+",this)\">"+r[0]+"</button><div class=\"tape rv\" id=\"rv"+k+"\" style=\"display:none\"></div>"});
-    el("sact").innerHTML=h+"<p class=\"note\">Tap every card to go on.</p>";}
+    el("sact").innerHTML=h+"<p class=\"note\" id=\"tapnote\">Tap every card to go on.</p>";}
   else el("next").style.display="inline-block";
   window.scrollTo(0,0);
 }
 function rev(k,b){if(Date.now()-lastNav<300)return;var r=LS.S[i].r[k];var d=el("rv"+k);d.innerHTML="<b>"+r[0]+":</b> "+r[1];d.style.display="block";b.disabled=true;
-  var all=true;LS.S[i].r.forEach(function(x,j){if(el("rv"+j).style.display==="none")all=false});if(all)el("next").style.display="inline-block";}
+  var all=true;LS.S[i].r.forEach(function(x,j){if(el("rv"+j).style.display==="none")all=false});if(all){el("next").style.display="inline-block";try{el("tapnote").style.display="none"}catch(e){}}}
 var HINT={
 "In the mall game, when did you score":"Think about what happened in the rounds when you and Jordan picked different places.",
 "\"Both players throw at the same moment":"Ask: what does each player KNOW at the moment they choose?",
@@ -316,14 +316,14 @@ var HINT={
 "Game Night 1's games are":"Everyone choosing at the same moment is static. Taking turns is dynamic."
 };
 function hintFor(s){var q=s.q||"";for(var k in HINT){if(q.indexOf(k)===0)return HINT[k]}return ""}
-function pick(k,b){if(Date.now()-lastNav<300)return;var s=LS.S[i];if(s.q&&/^NERD ZONE/.test(s.h)&&!s._nz){s._nz=1;nzP--;el("ft").textContent=first+"/"+(checks-nzP)}
-  if(k===s.a){if(!tried)first++;el("ft").textContent=first+"/"+(checks-nzP);b.classList.add("on");
+function pick(k,b){if(Date.now()-lastNav<300)return;var s=LS.S[i];if(s.q&&/^NERD ZONE/.test(s.h)&&!s._nz){s._nz=1;nzP--;el("ft").textContent=ftText()}
+  if(k===s.a){if(!tried){first++;if(/^NERD ZONE/.test(s.h))nzFirst++}el("ft").textContent=ftText();b.classList.add("on");
     el("fb").innerHTML="<span class=\"good\"><b>"+(tried?"Got it.":"Yes!")+"</b></span> "+s.w;
     Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(x){x.disabled=true});var sk=el("skipb");if(sk)sk.style.display="none";el("next").style.display="inline-block";}
   else{tried=true;b.disabled=true;el("fb").innerHTML="<span class=\"bad\"><b>Not quite.</b></span> "+(hintFor(s)||"Look back at the screen and try another answer.");}
 }
 var lastNav=0;
-function skipNZ(){if(Date.now()-lastNav<300)return;var s=LS.S[i];if(!s||!s.q||s._sk||!/^NERD ZONE/.test(s.h))return;s._sk=true;if(!s._nz){s._nz=1;nzP--}checks--;skipped++;el("ft").textContent=first+"/"+(checks-nzP);nextScreen()}
+function skipNZ(){if(Date.now()-lastNav<300)return;var s=LS.S[i];if(!s||!s.q||s._sk||!/^NERD ZONE/.test(s.h))return;s._sk=true;if(!s._nz){s._nz=1;nzP--}checks--;skipped++;el("ft").textContent=ftText();nextScreen()}
 function nextScreen(){var t=Date.now();if(t-lastNav<300)return;lastNav=t;if(i<LS.S.length-1){i++;draw()}else finish()}
 function finish(){el("round").style.display="none";
   var rk=first===checks?"PERFECT RUN":(first>=checks-1?"SHARP READER":"LEVEL CLEARED");el("rank").textContent=rk;
