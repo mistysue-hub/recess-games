@@ -112,6 +112,7 @@ footer{max-width:760px;margin:0 auto;padding-block:0 30px;padding-left:max(16px,
 <div class="row"><button class="btn" id="mflip">Hold up a mirror</button></div>
 <div class="row"><label for="mname">Your turn:</label><input type="text" id="mname" maxlength="30" placeholder="Type your name"></div>
 <div class="mbox"><span class="mirror" id="mout">your name here</span></div>
+<div class="row"><button class="btn" id="mcheck">Check my name in a mirror</button></div>
 <p>Now picture it. Leonardo writes left to right, the normal way, with a pen in his <b>left</b> hand and wet ink. Where is his hand, compared with the words he just wrote?</p>
 <div class="opts" id="hq"></div><p class="fb" id="hfb"></p>
 </div>
@@ -129,11 +130,17 @@ footer{max-width:760px;margin:0 auto;padding-block:0 30px;padding-left:max(16px,
 <div id="lrest" hidden>
 <div class="quote"><p class="lbl">In his own words</p><p>I will make covered chariots, safe and unattackable which, entering among the enemy with their artillery, there is no body of men so great but they would break them.</p></div>
 <figure style="max-width:560px"><img src="img/war-machines.jpg" alt="Leonardo's drawing of a scythed chariot and a round armored car"><figcaption>War machines drawn by Leonardo, including a covered car. (Wikimedia Commons, public domain)</figcaption></figure>
-<p>Bridges, tunnels, cannons, armored cars and ships fill nine of the ten. Only number ten turns to peace (buildings and water pipes), and painting comes after that:</p>
+<p>Bridges, tunnels, cannons, armored cars and ships fill nine of the ten. Only number ten turns to peace (buildings and water pipes).</p>
+<div class="play"><h3>Guess again</h3>
+<p>Painting was what he was best at. Where do you think he put it in the letter?</p>
+<div class="opts" id="pq"></div><p class="fb" id="pfb"></p></div>
+<div id="lrest2" hidden>
+<p>Painting comes after all ten numbered skills:</p>
 <div class="quote"><p class="lbl">In his own words</p><p>Item: I can carry out sculpture in marble, bronze or clay, and also in painting whatever may be done, and as well as any other, be he whom he may.</p></div>
 <p>The man who would paint the Mona Lisa put painting near the bottom. Why would a painter do that? He ended with a dare: if anything on the list seemed impossible, he would test it for the ruler in his park.</p>
 <div class="hands"><h3>Try it for real</h3><p>His first promise was "extremely light and strong bridges." Build one from a single sheet of paper across two books a hand apart. How many coins does it hold flat? Now fold the same kind of sheet into a zigzag and test again. Add coins one at a time and count carefully. A fair test changes only the folding.</p>
 <div class="row"><label for="xb1">Coins, flat sheet:</label><input type="number" id="xb1" min="0" max="999" style="width:5em"><label for="xb2">Zigzag:</label><input type="number" id="xb2" min="0" max="999" style="width:5em"></div></div>
+</div>
 </div>
 </section>
 
@@ -319,7 +326,7 @@ function title(id){return P.find(function(p){return p.id===id}).t}
 function qn(k){var q=Q[k];if(!q)return '(not answered this visit)';return '"'+q.first+'" (tries: '+q.tries+(q.final&&q.final!==q.first?'; got there with "'+q.final+'"':'')+')'}
 function note(id){var L=['Leonardo notebook page: '+title(id)];
  if(id==='mirror')L.push('I used the mirror on his line.','My name in mirror writing: '+($('mname').value||'(not typed)'),'Where a left hand rests, writing left to right: '+qn('hq'));
- if(id==='letter')L.push('My first guess for war skills out of ten: '+qn('lq'));
+ if(id==='letter')L.push('My first guess for war skills out of ten: '+qn('lq'),'Where I guessed he put painting: '+qn('pq'));
  if(id==='body'){var h=parseFloat($('bh').value),a=parseFloat($('ba').value),u=unit==='inches'?'in':'cm';L.push('My height: '+(h||'?')+' '+u,"Leonardo's rule predicts arm span: "+(h||'?')+' '+u,'My measured arm span: '+(a||'(not entered)')+(a?' '+u:''));if(h&&a)L.push('Difference: '+((a-h)/h*100).toFixed(1)+'%')}
  if(id==='tree')L.push('My first guess for 4 branches from a 12 cm trunk: '+qn('tq'),'Most branches I tried on the slider: '+maxN);
  if(id==='moon')L.push('My first answer for what lights the dark part: '+qn('mq'));
@@ -373,11 +380,13 @@ function quiz(box,fb,opts,after){opts.forEach(function(o){var b=document.createE
 
 /* mirror */
 var fl=0,hok=0;function mirrorDone(){if(fl&&hok)earn('mirror')}
-$('mflip').onclick=function(){$('mtxt').classList.toggle('flip');$('mout').classList.toggle('flip');fl++;$('mflip').textContent=$('mtxt').classList.contains('flip')?'Take the mirror away':'Hold up a mirror';mirrorDone()};
+$('mflip').onclick=function(){$('mtxt').classList.toggle('flip');fl++;$('mflip').textContent=$('mtxt').classList.contains('flip')?'Take the mirror away':'Hold up a mirror';mirrorDone()};
 quiz($('hq'),'hfb',[['Ahead of the words, on blank paper',0,'That is where a right hand rests. Picture the left hand moving right across the page. What is it trailing over?'],['Nowhere near the page',0,'A writing hand always rests on the page. Which part of the page?'],['On top of the words he just wrote',1,'Yes. A left hand writing left to right drags over the fresh ink and smears it. Writing right to left, the hand stays on blank paper. That is the leading idea, though nobody knows for sure.']],function(ok){if(ok){hok=1;if(!fl)$('hfb').textContent+=' Now try the mirror button above.';mirrorDone()}});
 $('mname').oninput=function(){$('mout').textContent=this.value||'your name here'};
+$('mcheck').onclick=function(){var f=$('mout').classList.toggle('flip');this.textContent=f?'Back to mirror writing':'Check my name in a mirror'};
 /* letter */
-quiz($('lq'),'lfb',[['3',0,'More than that.'],['6',0,'More than that. Keep going.'],['9',1,'Nine of ten. War came first, and painting almost last.'],['All 10',0,'Close, but one of the ten is about peace.']],function(ok){if(ok){$('lrest').hidden=false;earn('letter')}});
+quiz($('lq'),'lfb',[['3',0,'More than that.'],['6',0,'More than that. Keep going.'],['9',1,'Nine of ten. War came first.'],['All 10',0,'Close, but one of the ten is about peace.']],function(ok){if(ok)$('lrest').hidden=false});
+quiz($('pq'),'pfb',[['First',0,'Not first. War got the top spots.'],['In the middle of the ten',0,'Lower than that.'],['Number ten, with the buildings',0,'Close, but even lower.'],['After all ten, in the extra lines',1,'Yes. His best skill came after all ten numbered skills.']],function(ok){if(ok){$('lrest2').hidden=false;earn('letter')}});
 /* body */
 var unit='inches';var R=[['Arm span','1/1',1],['Elbow to fingertip','1/5',1/5],['Foot','1/7',1/7],['Hand','1/10',1/10],['Shoulder width','1/4',1/4],['Chin to top of head','1/8',1/8]];
 function body(){var h=parseFloat($('bh').value)||0;$('bt').innerHTML=R.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+(h?(h*r[2]).toFixed(1)+' '+(unit==='inches'?'in':'cm'):'type your height')+'</td></tr>'}).join('')}
