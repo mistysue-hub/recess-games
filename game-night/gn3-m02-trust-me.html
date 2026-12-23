@@ -117,7 +117,7 @@ a[href*="-deck.html"]{display:inline-block;margin-top:8px;padding:10px 18px;bord
 <p class="note">Part A: you get 10 coins each round. Any coins you SEND to your partner are TRIPLED. Your partner decides how many to send back. Part B: you switch seats.</p>
 <p class="note"><b>Part A is 4 rounds. Part B is 4 rounds.</b> Partners remember how you treated them. Robin starts by sending back a third of what she gets. If you sent her 6 or more coins last round, she sends back half.</p>
 <div class="bar">
-  <div class="box">ROUND<b id="rn">1/8</b></div>
+  <div class="box">ROUND<b id="rn">1 of 8</b></div>
   <div class="box">YOUR COINS<b id="tot">0</b></div>
 </div>
 <div id="pick">
@@ -128,6 +128,7 @@ a[href*="-deck.html"]{display:inline-block;margin-top:8px;padding:10px 18px;bord
   <div class="amts" id="amts"></div>
 </div>
 <div id="round">
+  <p class="note" id="rlabel"></p>
   <h2 id="headline"></h2>
   <p id="detail"></p>
   <button id="next" onclick="nextRound()">NEXT ROUND</button>
@@ -177,16 +178,16 @@ function rint(n){try{var a=new Uint32Array(1);(window.crypto||window.msCrypto).g
 function simA(sends){var ls=null,t=0;sends.forEach(function(a,i){var f=(i>0&&ls!==null&&ls>=6)?1/2:1/3;t+=10-a+Math.round(3*a*f);ls=a});return t}
 function simB(fracs){var lr=null,t=0;fracs.forEach(function(fr,i){var s=(i===0||lr===null)?6:(lr>=1/2?10:(lr>0?4:0)),got=3*s;t+=got-Math.round(got*fr);if(s>0)lr=fr});return t}
 var r=0,tot=0,sent=[],back=[],partA=0,partB=0,keepLog=[],maxSends=[],lastRet=null,lastSend=null;
-function setup(){el("rn").textContent=(r+1)+"/8";show("round",false);
+function setup(){el("rn").textContent=(r+1)+" of 8";show("round",false);
  if(r<4){el("ptitle").textContent="PART A: YOU ARE THE SENDER";
   el("who").innerHTML="Partner: <b>Robin</b>"+(r===0?"<br><span class=\"note\">You've never played with Robin before.</span>":"");
   el("ask").textContent="You have 10 coins. How many will you send? (They triple on the way.)";
   el("amts").innerHTML=[0,2,4,6,8,10].map(function(a){return "<button onclick=\"send("+a+")\">"+a+"</button>"}).join("");
  }else{var s=maxSend();el("ptitle").textContent="PART B: YOU ARE THE RECEIVER";
   el("who").innerHTML="Partner: <b>Max</b> sent you <b>"+s+"</b> coins. Tripled, you now hold <b>"+(3*s)+"</b>."+(r===7?"<br><span class=\"note\"><b>FINAL ROUND.</b> There is no round after this one.</span>":"");
-  el("ask").textContent=s===0?"Max sent nothing, so there is nothing to split.":"How much will you send back to Max?";
+  el("ask").innerHTML=s===0?"Max sent nothing, so there is nothing to split. <span class=\"note\">If he still trusted you, he would have sent 10 and you would be holding <b>30</b> coins right now. That is what one broken trust costs, every round after.</span>":"How much will you send back to Max?";
   el("rules").style.display=r===4?"block":"none";
-  el("amts").innerHTML=s===0?"<button onclick=\"ret(0)\">OK</button>":[["keep it all",0],["send back a third",1/3],["send back half",1/2],["send back two-thirds",2/3]].map(function(o){return "<button onclick=\"ret("+o[1]+")\">"+o[0].toUpperCase()+"</button>"}).join("");
+  el("amts").innerHTML=s===0?"<button onclick=\"ret(0)\">0 COINS THIS ROUND. GO ON</button>":[["keep it all",0],["send back a third",1/3],["send back half",1/2],["send back two-thirds",2/3]].map(function(o){return "<button onclick=\"ret("+o[1]+")\">"+o[0].toUpperCase()+"</button>"}).join("");
  }
  show("pick",true)}
 function robinFrac(){return (r>0&&lastSend!==null&&lastSend>=6)?1/2:1/3}
@@ -194,14 +195,14 @@ function send(a){var f=robinFrac(),got=3*a,b=Math.round(got*f),gain=10-a+b;
  sent.push(a);back.push(b);partA+=gain;tot+=gain;lastSend=a;el("tot").textContent=tot;
  el("headline").textContent="You sent "+a+". Robin received "+got+".";
  el("detail").innerHTML="Robin sent back <b>"+b+"</b>"+(a?" ("+(f===1/2?"half":"a third")+")":"")+". You kept "+(10-a)+" + got back "+b+" = <b>"+gain+"</b> coins this round."+(r>=1&&a>0?"<br><span class=\"note\">Robin "+(f===1/2?"trusts you more after you sent a lot last round.":"is still careful with you.")+"</span>":"");
- el("next").textContent="NEXT ROUND";show("pick",false);show("round",true)}
+ el("rlabel").textContent="ROUND "+(r+1)+" RESULT";el("next").textContent="GO TO ROUND "+(r+2);show("pick",false);show("round",true)}
 function maxSend(){if(r===4)return 6;if(lastRet===null)return 6;return lastRet>=1/2?10:(lastRet>0?4:0)}
 function ret(fr){var s=maxSend(),got=3*s,give=Math.round(got*fr),keep=got-give;
  maxSends.push(s);keepLog.push(s===0?"had nothing to split":(fr===0?"kept all":fr<0.4?"returned a third":fr<0.6?"returned half":"returned two-thirds"));
  if(s>0)lastRet=fr;partB+=keep;tot+=keep;el("tot").textContent=tot;
  el("headline").textContent=s===0?"Max didn't trust you this time.":"You kept "+keep+" and sent "+give+" back.";
- el("detail").innerHTML=r===7?"That was the last round.":(s===0?"Max remembers. Once burned, he's done sending.":(fr===0?"Max has updated his Notes app. Your name is in red.":"<span class=\"note\">Max decides next round's send by how you treated him.</span>"));
- el("next").textContent=r===7?"SEE FINAL SCORE":"NEXT ROUND";show("pick",false);show("round",true)}
+ el("detail").innerHTML=r===7?"That was the last round.":(s===0?"Max remembers. Once burned, he's done sending. You earned 0 this round.":(fr===0?"Max has updated his Notes app. Your name is in red.":"<span class=\"note\">Max decides next round's send by how you treated him.</span>"));
+ el("rlabel").textContent="ROUND "+(r+1)+" RESULT";el("next").textContent=r===7?"SEE FINAL SCORE":"GO TO ROUND "+(r+2);show("pick",false);show("round",true)}
 function nextRound(){r++;if(r>=8){finish();return}setup()}
 function finish(){show("round",false);show("pick",false);
  var rows="<tr><th>Round</th><th>What happened</th></tr>";
@@ -209,7 +210,12 @@ function finish(){show("round",false);show("pick",false);
  for(var j=0;j<4;j++)rows+="<tr><td>"+(j+5)+"</td><td>Max sent "+maxSends[j]+": you "+keepLog[j]+"</td></tr>";
  el("log").innerHTML=rows;
  var rank=tot>=109?"TRUST TYCOON":(tot>=85?"SOLID PARTNER":"LONE SAVER");
- el("verdict").innerHTML="<p>Part A: <b>"+partA+"</b> coins. Part B: <b>"+partB+"</b> coins. Total: <b>"+tot+"</b> (best possible "+(simA([10,10,10,10])+simB([.5,.5,.5,0]))+").</p><div class=\"rank\">RANK: "+rank+"</div>"+
+ var zeros=sent.filter(function(a){return a===0}).length,big=sent.filter(function(a){return a>=6}).length,burn=-1;
+ for(var k=0;k<4;k++)if(maxSends[k]>0&&keepLog[k]==="kept all"){burn=k;break}
+ var howA=zeros===4?"You sent Robin nothing at all, so nothing was ever tripled.":(zeros>0?"You held back completely in "+zeros+" round"+(zeros>1?"s":"")+" with Robin, so nothing was tripled there.":(big===4?"You trusted Robin with 6 or more every round, and from round 2 she sent back half.":"You sent Robin something every round."));
+ var howB=burn===-1?"You shared with Max every round, so he kept sending.":(burn===3?"You shared with Max until the last round, then kept it all, when he could no longer answer back.":"You kept it all in round "+(burn+5)+", and Max stopped sending for good.");
+ var how="<div class=\"tape\"><b>HOW YOU PLAYED</b><br>"+howA+" "+howB+"<br><span class=\"note\">Your rank counts coins only. This note is about trust.</span></div>";
+ el("verdict").innerHTML="<p>Part A: <b>"+partA+"</b> coins. Part B: <b>"+partB+"</b> coins. Total: <b>"+tot+"</b> (best possible "+(simA([10,10,10,10])+simB([.5,.5,.5,0]))+").</p><div class=\"rank\">RANK: "+rank+"</div>"+how+
  "<h2>REPLAY THE TAPE</h2><div class=\"tape\">Send 10 every round: Robin returns a third in round 1 (break even), then half: <b>"+simA([10,10,10,10])+"</b> coins in Part A.</div>"+
  "<div class=\"tape\">Return half to Max every round: <b>"+simB([.5,.5,.5,.5])+"</b> coins in Part B, so <b>"+(simA([10,10,10,10])+simB([.5,.5,.5,.5]))+"</b> in all (TRUST TYCOON starts at 109). Keep it all in round 5: Max stops sending, and Part B is only <b>"+simB([0,0,0,0])+"</b>.</div>"+
  "<p class=\"note\">The last round is different, because Max can't punish you when there's no round left. Return half until then and only a third in round 8, and you get <b>"+(simA([10,10,10,10])+simB([.5,.5,.5,1/3]))+"</b>. Keep it all in round 8 and you get <b>"+(simA([10,10,10,10])+simB([.5,.5,.5,0]))+"</b>. With no tomorrow, keeping it all is tempting. Trust needs a tomorrow.</p>"+
