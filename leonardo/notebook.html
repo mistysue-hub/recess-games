@@ -347,8 +347,8 @@ document.querySelectorAll('.page .hands').forEach(function(h){var id=h.closest('
 function copyTo(ta,fb){function fin(ok){fb.textContent=ok?'Copied!':'Copy did not work. Your notes are selected. Press Ctrl+C or Cmd+C.';if(!ok){ta.focus();ta.select()}}
  function fall(){ta.focus();ta.select();try{return document.execCommand('copy')}catch(e){return false}}
  try{navigator.clipboard.writeText(ta.value).then(function(){fin(true)},function(){fin(fall())})}catch(e){fin(fall())}}
-function rockyBox(id){var s=$('p-'+id);if(!s||s.querySelector('.rocky'))return;var d=document.createElement('div');d.className='rocky';
- d.innerHTML='<h3>Notes for Rocky</h3><p>Stamp earned. Copy your notes and paste them into your chat with Rocky.</p><textarea readonly rows="6" id="rk-'+id+'" aria-label="Notes for Rocky"></textarea><div class="row"><button class="btn" id="rkb-'+id+'">Copy my notes for Rocky</button></div><p class="fb" id="rkf-'+id+'"></p>';
+function rockyBox(id,again){var s=$('p-'+id);if(!s||s.querySelector('.rocky'))return;var d=document.createElement('div');d.className='rocky';
+ d.innerHTML='<h3>Notes for Rocky</h3><p>'+(again?'Page played again! You already had this stamp, so your count stays the same. Copy your fresh notes and paste them into your chat with Rocky.':'Stamp earned. Copy your notes and paste them into your chat with Rocky.')+'</p><textarea readonly rows="6" id="rk-'+id+'" aria-label="Notes for Rocky"></textarea><div class="row"><button class="btn" id="rkb-'+id+'">Copy my notes for Rocky</button></div><p class="fb" id="rkf-'+id+'"></p>';
  s.appendChild(d);var ta=$('rk-'+id);ta.value=note(id);$('rkb-'+id).onclick=function(){ta.value=note(id);copyTo(ta,$('rkf-'+id))}}
 var N=P.length,fresh={};
 (function(){var rs=$('restart'),rt;rs.onclick=function(){if(!rs.dataset.arm){rs.dataset.arm='1';rs.textContent='Tap again to clear all stamps';clearTimeout(rt);rt=setTimeout(function(){delete rs.dataset.arm;rs.textContent='Start over'},4000);return}try{localStorage.removeItem('leoNotebook')}catch(e){}location.reload()}})();
@@ -360,7 +360,7 @@ function drawStamps(){var h='',n=0;P.forEach(function(p,i){if(done[p.id])n++;h+=
  if(n===N)finale();}
 function oldBox(id){var s=$('p-'+id);if(!s||s.querySelector('.rocky'))return;var d=document.createElement('div');d.className='rocky';d.id='old-'+id;
  d.innerHTML='<h3>Earlier visit</h3><p>You already have this stamp from an earlier visit. Play the page again below to make fresh notes for Rocky.</p>';var h2=s.querySelector('h2');h2.parentNode.insertBefore(d,h2.nextSibling)}
-function earn(id){var was=done[id];fresh[id]=1;var o=$('old-'+id);if(o)o.remove();if(!done[id]){done[id]=1;order.push(id);save();}drawStamps();rockyBox(id);var t=$('rk-'+id);if(t)t.value=note(id);if(!was&&Object.keys(done).length===N){var s=$('p-'+id);var f=document.createElement('p');f.className='fb';f.textContent='That was your last stamp: 11 of 11. Tap "Back to the desk" to see your result.';s.querySelector('.rocky').appendChild(f)}}
+function earn(id){var was=done[id];fresh[id]=1;var o=$('old-'+id);if(o)o.remove();if(!done[id]){done[id]=1;order.push(id);save();}drawStamps();rockyBox(id,was);var t=$('rk-'+id);if(t)t.value=note(id);if(!was&&Object.keys(done).length===N){var s=$('p-'+id);var f=document.createElement('p');f.className='fb';f.textContent='That was your last stamp: 11 of 11. Tap "Back to the desk" to see your result.';s.querySelector('.rocky').appendChild(f)}}
 function show(id){document.querySelectorAll('.page').forEach(function(s){s.hidden=true});
  $('hub').hidden=!!id;$('nav').hidden=!id;cur=id;if(id){$('p-'+id).hidden=false;if(done[id]&&!fresh[id])oldBox(id)}window.scrollTo(0,0);}
 P.forEach(function(p){var b=document.createElement('button');b.className='door';b.id='d-'+p.id;b.style.setProperty('--c',p.c);
