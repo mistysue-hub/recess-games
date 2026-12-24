@@ -58,7 +58,7 @@
 <main>
   <section class="card intro" id="intro"><span class="pin"></span>
     <p><strong>How it works.</strong> Six stops from Steve Martin's early career are shuffled below the road; tap them in the order they happened, earliest first, to build the road one slot at a time.</p>
-    <p>Every tap tells you what he learned at that stop. A wrong tap lets you try again, and after two misses on the same slot (one miss on the last two slots) the right card lights up.</p>
+    <p>Your score counts the stops you place right on the first try. Every tap tells you what he learned at that stop. A wrong tap lets you try again, and after two misses on the same slot (one miss on the last two slots) the right card lights up.</p>
     <p><strong>Hard mode:</strong> before you tap a stop, guess out loud what Steve learned there. Then check the card.</p>
     <button class="btn" id="start">Start the road</button>
   </section>
@@ -76,11 +76,20 @@
     <div class="big">You made it to the arena!</div>
     <div class="line" id="line"></div>
     <p id="closing"></p>
-    <p><strong>Copy your score, then go back to the lesson page.</strong></p>
+    <p><strong>Your score is saved on the lesson page. Scroll down there to keep going.</strong></p>
     <button class="btn" id="again">Play again</button>
     <p class="fine">Written for this course.</p>
   </section>
 </main>
+<script>
+// Tell the lesson page how tall this game is, and when a new round starts at the top.
+function _tell(m){try{if(parent!==window)parent.postMessage(m,'*')}catch(e){}}
+if(parent!==window)document.querySelector('header').style.display='none';
+function _h(){_tell({type:'gameHeight',h:Math.ceil(document.body.getBoundingClientRect().height)+6})}
+function _top(){window.scrollTo(0,0);_tell({type:'gameTop'})}
+document.addEventListener('click',function(){setTimeout(_h,60)});
+window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observe(document.body)}catch(e){setInterval(_h,700)}});
+</script>
 <script>
 (function(){
   // STOPS are listed in true chronological order (index = correct slot).
@@ -98,7 +107,7 @@
     {t:"TV writer",s:"He writes jokes for The Smothers Brothers Comedy Hour and shares an Emmy with the writing team.",
      w:"Not yet. He hasn't made it to television yet.",
      l:"Jokes on a deadline. Also: an Emmy is very nice, but it doesn't laugh back."},
-    {t:"Empty rooms",s:"He quits TV writing to do his own act in small clubs, against his agents' advice. Night after night of near-empty rooms.",
+    {t:"Empty rooms",s:"He quits TV writing, steady work, to try his own act in small clubs. Night after night of near-empty rooms.",
      w:"Not yet. He hasn't gotten the TV job to quit.",
      l:"Trust the weird act and keep sharpening it. Empty rooms are very honest. Also very quiet."},
     {t:"Arena headliner",s:"He is the biggest stand-up draw in America, selling out arenas.",
@@ -168,7 +177,7 @@
       el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');
       var v2=$('verdict');
       var lit=missesHere>=hintAt(slot);
-      v2.innerHTML=esc(STOPS[idx].w+' '+STOPS[idx].l)+(lit?' <strong>The next stop is lit up in green. Tap it.</strong>':' Try again.');
+      v2.innerHTML=esc(STOPS[idx].w+' What he learns when he gets there: '+STOPS[idx].l)+(lit?' <strong>The next stop is lit up in green. Tap it.</strong>':' Try again.');
       v2.style.display='block';
       if(lit){
         Array.prototype.forEach.call($('pool').children,function(c){
@@ -179,16 +188,16 @@
   }
   function finish(){
     $('play').style.display='none';
-    $('line').textContent='Stops in first-try order: '+firstTry+' of '+N;try{window.parent.postMessage({type:'gameScore',score:$('line').textContent},'*')}catch(e){}
+    $('line').textContent='First try: '+firstTry+' of '+N;try{window.parent.postMessage({type:'gameScore',score:$('line').textContent},'*')}catch(e){}
     $('closing').textContent=firstTry>=5?'You know this road. Every big act starts in rooms nobody remembers.':firstTry>=3?'Good road work. The middle stretch is the part most people forget, and it is the part that built him.':'Plenty of wrong turns, and you still made it to the arena. That is pretty much how he did it, too.';
-    $('done').style.display='block';window.scrollTo(0,0);
+    $('done').style.display='block';_top();
   }
   function start(){
     slot=0;firstTry=0;missesHere=0;firstMarks=[];pool=freshPool();
     $('intro').style.display='none';$('done').style.display='none';$('play').style.display='block';
     $('verdict').style.display='none';
     $('pool-label').style.display='';$('toEnd').style.display='none';
-    drawRoad();drawPool();window.scrollTo(0,0);
+    drawRoad();drawPool();_top();
   }
   $('start').onclick=start;
   $('toEnd').onclick=finish;

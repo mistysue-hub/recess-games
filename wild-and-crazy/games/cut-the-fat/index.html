@@ -48,7 +48,7 @@
 </header>
 <main>
   <section class="card intro" id="intro"><span class="pin"></span>
-    <p><strong>How it works.</strong> You get 3 jokes, each stuffed with extra words. Tap any word to cut it (tap again to bring it back) until the joke is 15 words or fewer. Then tap <strong>Lock it in</strong>. Keep every word that carries the joke for 2 points; lose one and you get 1.</p>
+    <p><strong>How it works.</strong> You get 3 jokes, each stuffed with extra words. Tap any word to cut it (tap again to bring it back) until the joke is 15 words or fewer. Then tap <strong>Lock it in</strong>. Keep every word that carries the joke for 2 points; lose one and you get 1; lose more and you get 0.</p>
     <p><strong>Hard mode:</strong> get each joke down to 10 words or fewer and still keep the laugh.</p>
     <button class="btn" id="start">Start trimming</button>
   </section>
@@ -69,24 +69,45 @@
     <div class="line" id="line"></div>
     <p class="fine">(2 points per joke)</p>
     <p id="closing"></p>
-    <p><strong>Copy your score, then go back to the lesson page.</strong></p>
+    <p><strong>Your score is saved on the lesson page. Scroll down there to keep going.</strong></p>
     <button class="btn" id="again">Play again</button>
     <p class="fine">Written for this course.</p>
   </section>
 </main>
 <script>
+// Tell the lesson page how tall this game is, and when a new round starts at the top.
+function _tell(m){try{if(parent!==window)parent.postMessage(m,'*')}catch(e){}}
+if(parent!==window)document.querySelector('header').style.display='none';
+function _h(){_tell({type:'gameHeight',h:Math.ceil(document.body.getBoundingClientRect().height)+6})}
+function _top(){window.scrollTo(0,0);_tell({type:'gameTop'})}
+document.addEventListener('click',function(){setTimeout(_h,60)});
+window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observe(document.body)}catch(e){setInterval(_h,700)}});
+</script>
+<script>
 (function(){
   // Every word is tappable. Words starting with * are the hidden essentials: the joke dies without them.
   // c is the course's own trim (15 words or fewer). It keeps every essential, in order, so a full score is always reachable.
   var JOKES=[
-    {t:"Last night, at home, I *asked my *dog what *two *minus *two is. He *said *nothing. Which, if you think about it, is the *right *answer.",
-     c:"I asked my dog what two minus two is. He said nothing. Right answer."},
+    {t:"Last night, at home, I *asked my *dog what *two *minus *two is. He *said *nothing. Which, if you think about it, is the right answer.",
+     c:"I asked my dog what two minus two is. He said nothing."},
     {t:"When I was little, my *mom *said I *could *be *anything I wanted. Anything at all, when I grew up. So I *picked *cat. She *took it *back.",
      c:"Mom said I could be anything. I picked cat. She took it back."},
     {t:"I *wrote a *book about *reverse *psychology, which is when you ask for the opposite. *Please *don't *read it. You see what I did there.",
-     c:"I wrote a book about reverse psychology. Please don't read it."}
+     c:"I wrote a book about reverse psychology. Please don't read it."},
+    {t:"So the other day I bought an *audiobook, a really long one, called How to Be More *Patient, and to be honest with you I *skipped to the *end.",
+     c:"I bought an audiobook called How to Be Patient. I skipped to the end."},
+    {t:"My little *brother, who is six years old, wanted to play *hide and *seek, so I *counted to ten, nice and slow. That was *Tuesday, a few days ago.",
+     c:"My brother wanted to play hide and seek. I counted to ten. That was Tuesday."},
+    {t:"Our school has a big *lost and *found box, right by the front office, and last week, believe it or not, *somebody *lost *it. Which is ironic.",
+     c:"Our school has a lost and found. Last week somebody lost it."}
   ];
-  var i=0,score=0,words=[],cut=[],locked=false;
+  var ROUNDS=3,deck=[];
+  function deal(){
+    // three jokes a game; "Play again" deals the three you haven't seen
+    if(deck.length<ROUNDS){deck=JOKES.map(function(_,k){return k});for(var k=deck.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=deck[k];deck[k]=deck[j];deck[j]=t}}
+    hand=deck.splice(0,ROUNDS).map(function(k){return JOKES[k]});
+  }
+  var hand=[],i=0,score=0,words=[],cut=[],locked=false;
   var $=function(id){return document.getElementById(id)};
   function parse(s){return s.split(' ').map(function(w){return w.charAt(0)==='*'?{w:w.slice(1),e:true}:{w:w,e:false}})}
   function norm(w){return w.toLowerCase().replace(/[^a-z']/g,'')}
@@ -117,8 +138,8 @@
     $('lock').style.display=(ok&&!locked)?'inline-block':'none';
   }
   function show(){
-    var j=JOKES[i];words=parse(j.t);cut=words.map(function(){return false});locked=false;
-    $('count').textContent='Joke '+(i+1)+' of '+JOKES.length;
+    var j=hand[i];words=parse(j.t);cut=words.map(function(){return false});locked=false;
+    $('count').textContent='Joke '+(i+1)+' of '+ROUNDS;
     var box=$('chips');box.innerHTML='';
     words.forEach(function(wd,k){
       var b=document.createElement('button');b.className='chip';b.textContent=wd.w;b.type='button';
@@ -140,7 +161,7 @@
       if(!cut[k])kept.push(wd.w); else if(wd.e){missing.push(k);chips[k].classList.add('gone')}
     });
     $('lock').style.display='none';
-    var j=JOKES[i],mine=esc(tidy(kept)),html;
+    var j=hand[i],mine=esc(tidy(kept)),html;
     if(missing.length===0){
       score+=2;
       html=kept.length<j.c.split(' ').length?'<strong>Shorter than ours. Nice.</strong>':'<strong>Still funny. You found the joke.</strong>';
@@ -151,17 +172,18 @@
       html='<strong>The joke went with the fat.</strong>';
     }
     html+='<div class="vs"><div><b>Your cut</b>'+mine+'</div><div><b>Course cut</b>'+courseHTML(j.c,missing)+'</div></div>';
+    if(kept.length<8)html+='<p>Read yours out loud. Would a person say it?</p>';
     var v=$('verdict');v.innerHTML=html;v.style.display='block';
-    $('next').textContent=(i===JOKES.length-1)?'See results':'Next joke';
+    $('next').textContent=(i===ROUNDS-1)?'See results':'Next joke';
     $('next').style.display='inline-block';
   }
   $('lock').onclick=lockIn;
-  $('start').onclick=function(){i=0;score=0;$('intro').style.display='none';$('done').style.display='none';$('play').style.display='block';show();window.scrollTo(0,0)};
-  $('next').onclick=function(){i++; if(i<JOKES.length){show();window.scrollTo(0,0)} else {
+  $('start').onclick=function(){deal();i=0;score=0;$('intro').style.display='none';$('done').style.display='none';$('play').style.display='block';show();_top()};
+  $('next').onclick=function(){i++; if(i<ROUNDS){show();_top()} else {
     $('play').style.display='none';
-    $('line').textContent='Jokes trimmed to size: '+score+' of 6';try{window.parent.postMessage({type:'gameScore',score:$('line').textContent},'*')}catch(e){}
-    $('closing').textContent=score===6?'Six for six. Every word left standing earned its spot.':score>=4?'Most of the fat is gone. Now try it on a joke of your own.':'Cutting is hard. Every comedian keeps words they love too long. Try one more round.';
-    $('done').style.display='block';window.scrollTo(0,0)}};
+    $('line').textContent='Trimming points: '+score+' of 6';try{window.parent.postMessage({type:'gameScore',score:$('line').textContent},'*')}catch(e){}
+    $('closing').textContent=score===6?'Full marks. Every word left standing earned its spot.':score>=4?'Most of the fat is gone. Now try it on a joke of your own.':'Cutting is hard. Every comedian keeps words they love too long. Try one more round.';
+    $('done').style.display='block';_top()}};
   $('again').onclick=function(){$('start').onclick()};
 })();
 </script>

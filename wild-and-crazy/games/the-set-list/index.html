@@ -73,11 +73,20 @@
     <div class="big">That's the show!</div>
     <div class="line" id="line"></div>
     <p id="closing"></p>
-    <p><strong>Copy your score, then go back to the lesson page.</strong></p>
+    <p><strong>Your score is saved on the lesson page. Scroll down there to keep going.</strong></p>
     <button class="btn" id="again">Play again</button>
     <p class="fine">Written for this course.</p>
   </section>
 </main>
+<script>
+// Tell the lesson page how tall this game is, and when a new round starts at the top.
+function _tell(m){try{if(parent!==window)parent.postMessage(m,'*')}catch(e){}}
+if(parent!==window)document.querySelector('header').style.display='none';
+function _h(){_tell({type:'gameHeight',h:Math.ceil(document.body.getBoundingClientRect().height)+6})}
+function _top(){window.scrollTo(0,0);_tell({type:'gameTop'})}
+document.addEventListener('click',function(){setTimeout(_h,60)});
+window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observe(document.body)}catch(e){setInterval(_h,700)}});
+</script>
 <script>
 (function(){
   // Each set: bits listed in correct order (index 0 = opener, 4 = closer).
@@ -87,7 +96,7 @@
       "I water Gary every morning. One small cup. He seems fine with it.",
       "Then I started talking to Gary. About school. About my day. About my feelings. For an hour.",
       "Last Saturday I threw Gary a birthday party. Twelve guests, a cake, a magician. Gary sat in the corner like it was any other Saturday.",
-      "So yes, I own one plant. His name is Gary. And Gary is now the most popular person in my house."
+      "Yesterday I bought a second plant. I haven't told Gary."
     ]},
     {who:"Comic #2: Marcus, who has a little brother.",bits:[
       "My little brother got a trumpet.",
@@ -169,15 +178,15 @@
     $('next').textContent=(r===SETS.length-1)?'See results':'Next set';
     $('next').style.display='inline-block';
   }
-  $('start').onclick=function(){setOrder=shuffle([0,1,2]);r=0;clean=0;$('intro').style.display='none';$('done').style.display='none';$('play').style.display='block';startRound();window.scrollTo(0,0)};
+  $('start').onclick=function(){setOrder=shuffle([0,1,2]);r=0;clean=0;$('intro').style.display='none';$('done').style.display='none';$('play').style.display='block';startRound();_top()};
   $('next').onclick=function(){
     r++;
-    if(r<SETS.length){startRound();window.scrollTo(0,0)}
+    if(r<SETS.length){startRound();_top()}
     else{
       $('play').style.display='none';
       $('line').textContent='Sets in order first try: '+clean+' of '+SETS.length;try{window.parent.postMessage({type:'gameScore',score:$('line').textContent},'*')}catch(e){}
-      $('closing').textContent=clean===3?'You can feel the shape of a set. Opener, build, callback. Now build your own.':clean>=1?'You found the shape. The callback closer is the easiest bit to spot once you listen for the opener.':'Every set got built in the end. Next time, find the closer first: it is the bit that repeats the opener.';
-      $('done').style.display='block';window.scrollTo(0,0);
+      $('closing').textContent=clean===3?'You can feel the shape of a set. Opener, build, callback. Now build your own.':clean>=1?'You found the shape. The callback closer is the easiest bit to spot once you listen for the opener.':'Every set got built in the end. Next time, find the closer first: it is the bit that brings the opener back.';
+      $('done').style.display='block';_top();
     }
   };
   $('again').onclick=function(){$('start').onclick()};

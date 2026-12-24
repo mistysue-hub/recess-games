@@ -1,10 +1,12 @@
 # Set Card 6: Every Word Counts
 
+*Inspired by Steve Martin's public career and comments. Not affiliated with or endorsed by him, and he isn't involved. Everything here is original.*
+
 ## One picture, one line
 
 This card is about 300 words long. A good joke is about 12. Let's see who wins.
 
-A cartoon has a picture and a caption. There is nowhere to hide. One extra word and the joke sags; one missing word and nobody gets it. In 2019 Steve started writing cartoons with the cartoonist Harry Bliss (their book came out in 2020), and he's talked about the precision a single line demands, and about waking in the night to write an idea down before it vanishes.
+A cartoon has a picture and a caption. There is nowhere to hide. One extra word and the joke sags; one missing word and nobody gets it. Steve started writing cartoons with the cartoonist Harry Bliss (their first book, A Wealth of Pigeons, came out in 2020), and he's talked about the precision a single line demands, and about waking in the night to write an idea down before it vanishes.
 
 That's tonight's rule: every word in a joke has to earn its place. In comedy, shorter is usually funnier, because a laugh is a surprise, and surprises don't survive padding. (Long jokes work too, but only when every word is load-bearing.)
 
@@ -20,7 +22,7 @@ Read it out loud. Find every word that explains the joke instead of being the jo
 
 ## Tonight's clip: the concise joy of cartoons
 
-A CBS Sunday Morning visit with Steve and Harry Bliss. Watch how he talks about the work: not inspiration, craft.
+A CBS Sunday Morning visit with Steve and Harry Bliss. What does he say a cartoon needs that a whole stand-up act can get away without?
 
 ## Your turn
 
@@ -29,6 +31,7 @@ Take the joke you wrote in Module 1 and cut it to half its length without losing
 ## Backstage (optional)
 
 He co-wrote The Jerk, wrote Roxanne, and has written plays, novels, and pieces for The New Yorker. Where this went: every caption that ever got screenshotted.
+
 ## Watch the clip
 
-[The concise joy of cartoons — CBS Sunday Morning](https://youtu.be/U4yisjMFMSs?end=120)
+[The concise joy of cartoons — CBS Sunday Morning](https://youtu.be/U4yisjMFMSs?end=136)

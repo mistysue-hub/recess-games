@@ -1,6 +1,6 @@
 # Set Card 1: What If There Were No Punchlines?
 
-**A note before we start.** This course teaches comedy by studying Steve Martin's career and what he's said in public about his work. He isn't involved, and nothing here is copied from his books or albums.
+**A note before we start.** This course teaches comedy by studying Steve Martin's career and what he's said in public about his work. He isn't involved, and the course isn't affiliated with or endorsed by him. Nothing here is copied from his books or albums.
 
 ## The man who wouldn't finish the joke
 
@@ -12,7 +12,7 @@ That was the plan.
 
 ## The question behind it
 
-Every joke runs on one machine: a setup builds pressure, a punchline pops it, the pressure escapes as a laugh. Steve learned that in a college psychology class and asked a strange question: what if you build the pressure and never pop it? No punchline, no wink, no pause that says "laugh now." The audience has to pick its own moment, and a laugh you choose feels stronger than one you were told to have.
+Every joke runs on one machine: a setup builds pressure, a punchline pops it, the pressure escapes as a laugh. Steve learned that in a college class and asked a strange question: what if you build the pressure and never pop it? No punchline, no wink, no pause that says "laugh now." The audience has to pick its own moment, and a laugh you choose feels stronger than one you were told to have.
 
 ## Tonight's clip: King Tut
 
@@ -20,13 +20,14 @@ In 1978 he brought a silly song to Saturday Night Live. The song has jokes, but 
 
 ## Your turn
 
-Write one joke twice: the normal way, with a punchline, then Steve's way, with the punchline taken out and something flat put in its place. Both go to Rocky.
+Write one joke twice: the normal way, with a punchline, then Steve's way, with the punchline taken out and something flat put in its place. The lesson page has a box for each.
 
-Two words you'll hear all week: a *bit* is one funny chunk about one thing. A *set* is your bits in a row, the way a comedian does them on stage.
+Two words you'll hear all course: a *bit* is one funny chunk about one thing. A *set* is your bits in a row, the way a comedian does them on stage.
 
 ## Backstage (optional)
 
-Steve did stand-up for about eighteen years and quit in 1981 at the top. The no-punchline idea played to near-empty rooms for years before it filled arenas. Cousins of this idea: Andy Kaufman, working in the same years (he once read a whole novel aloud on stage until the room cracked), and later Norm Macdonald's moth joke, which runs five minutes to reach one flat pun.
+Steve did stand-up for about eighteen years and quit in 1981 at the top. The no-punchline idea played to near-empty rooms for years before it filled arenas. Cousins of this idea: Andy Kaufman, working in the same years, once read a whole novel aloud on stage; later, Norm Macdonald's moth joke runs several minutes to reach one flat pun.
+
 ## Watch the clip
 
 [King Tut — SNL, 1978](https://youtu.be/FYbavuReVF4)

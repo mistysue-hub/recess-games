@@ -56,6 +56,9 @@
   @keyframes rise{0%{opacity:1;transform:translate(-50%,0) scale(.7)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),-70px) scale(1.3)}}
   .hint{font-size:.85rem;color:#8a7a6e;margin:4px 0 0}
   @media (prefers-reduced-motion:reduce){.spot.live,.spot.flash,.burst,.claps.pop{animation:none}}
+  .selfcheck{text-align:left;max-width:300px;margin:14px auto}
+  .selfcheck label{display:block;padding:8px 0;font-size:1.02rem;cursor:pointer}
+  .selfcheck input{width:20px;height:20px;vertical-align:middle;margin-right:8px}
 </style>
 </head>
 <body>
@@ -65,7 +68,7 @@
 </header>
 <main>
   <section class="card intro" id="intro"><span class="pin"></span>
-    <p><strong>Tonight is your night.</strong> Perform your set out loud to someone in your house, or type it line by line. Either way counts.</p>
+    <p><strong>Tonight is your night.</strong> Perform your set out loud: to someone in your house, a pet, or the mirror. All of them count.</p>
     <p>Tap the big button when you're ready to start the clock, and let your audience tap Applause whenever they feel like it.</p>
     <button class="btn bigbtn" id="start">Start</button>
   </section>
@@ -83,6 +86,12 @@
       <button class="btn bigbtn" id="finish" disabled>Finish set</button>
       <p class="hint" id="finhint">Finish set unlocks after 10 seconds on stage.</p>
     </div>
+    <div class="selfcheck">
+      <p class="hint">Before you finish, check your set:</p>
+      <label><input type="checkbox" class="chk"> I opened short</label>
+      <label><input type="checkbox" class="chk"> It built</label>
+      <label><input type="checkbox" class="chk"> I ended with a callback</label>
+    </div>
     <div class="applause row">
       <div class="clapwrap" id="clapwrap">
         <button class="btn clap" id="clap">&#128079; Applause</button>
@@ -95,16 +104,25 @@
     <div class="big">That's the set!</div>
     <div class="line" id="line"></div>
     <p id="closing">You stood up. That's the whole trick.</p>
-    <p><strong>Copy your score, then go back to the lesson page.</strong></p>
+    <p><strong>Your score is saved on the lesson page. Scroll down there to keep going.</strong></p>
     <button class="btn" id="again">Take the stage again</button>
     <p class="fine">Written for this course.</p>
   </section>
 </main>
 <script>
+// Tell the lesson page how tall this game is, and when a new round starts at the top.
+function _tell(m){try{if(parent!==window)parent.postMessage(m,'*')}catch(e){}}
+if(parent!==window)document.querySelector('header').style.display='none';
+function _h(){_tell({type:'gameHeight',h:Math.ceil(document.body.getBoundingClientRect().height)+6})}
+function _top(){window.scrollTo(0,0);_tell({type:'gameTop'})}
+document.addEventListener('click',function(){setTimeout(_h,60)});
+window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observe(document.body)}catch(e){setInterval(_h,700)}});
+</script>
+<script>
 (function(){
   var TOTAL=180, MAXCLAPS=999;
   var $=function(id){return document.getElementById(id)};
-  var tick=null, running=false, banked=0, startedAt=0, clapCount=0, timeUp=false;
+  var tick=null, running=false, banked=0, startedAt=0, clapCount=0, lastClap=0, timeUp=false;
 
   function elapsedMs(){return banked+(running?Date.now()-startedAt:0)}
   function elapsedSec(){return Math.min(TOTAL,Math.floor(elapsedMs()/1000))}
@@ -148,24 +166,25 @@
     $('go').style.display='inline-block';
     $('pause').style.display='none';$('pause').textContent='Pause';
     $('finish').disabled=true;$('finhint').style.display='block';
-    $('claps').textContent='0 claps';
+    $('claps').textContent='0 claps';document.querySelectorAll('.chk').forEach(function(c){c.checked=false});
     $('spot').classList.remove('live','flash');
   }
 
-  $('start').onclick=function(){reset();$('intro').style.display='none';$('done').style.display='none';$('stage').style.display='block';window.scrollTo(0,0)};
+  $('start').onclick=function(){reset();$('intro').style.display='none';$('done').style.display='none';$('stage').style.display='block';_top()};
   $('go').onclick=function(){$('go').style.display='none';$('pause').style.display='inline-block';play()};
   $('pause').onclick=function(){running?pause():play()};
   $('finish').onclick=function(){
     if($('finish').disabled) return;
     var e=elapsedSec();
     running=false;stopTick();
-    $('line').textContent='Set performed: '+fmt(e)+' on stage, applause '+clapCount;try{window.parent.postMessage({type:'gameScore',score:$('line').textContent},'*')}catch(e){}
-    $('closing').textContent=clapCount===0?'Applause: 0. Empty rooms are where Steve started. You\'re in good company.':clapCount>150?'Applause: '+clapCount+'. Our records show most of those were you. Still counts.':'You stood up. That\'s the whole trick.';
-    $('stage').style.display='none';$('done').style.display='block';window.scrollTo(0,0);
+    $('line').textContent='Set performed: '+fmt(e)+' on stage, applause '+clapCount+'. Checked: '+document.querySelectorAll('.chk:checked').length+' of 3';try{window.parent.postMessage({type:'gameScore',score:$('line').textContent},'*')}catch(e){}
+    $('closing').textContent=clapCount===0?'Applause: 0. Empty rooms are where Steve started. You\'re in good company.':clapCount>40?'Applause: '+clapCount+'. Our records show most of those were you. Still counts.':'You stood up. That\'s the whole trick.';
+    $('stage').style.display='none';$('done').style.display='block';_top();
   };
   $('again').onclick=function(){$('start').onclick()};
 
   $('clap').onclick=function(){
+    if(Date.now()-lastClap<400)return;lastClap=Date.now();
     if(clapCount<MAXCLAPS) clapCount++;
     var c=$('claps');c.textContent=clapCount+(clapCount===1?' clap':' claps');
     c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');

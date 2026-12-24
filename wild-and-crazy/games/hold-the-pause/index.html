@@ -102,24 +102,33 @@
     <div class="big">That's the set!</div>
     <div class="line" id="line"></div>
     <p id="closing"></p>
-    <p><strong>Copy your score, then go back to the lesson page.</strong></p>
+    <p><strong>Your score is saved on the lesson page. Scroll down there to keep going.</strong></p>
     <button class="btn" id="again">Play again</button>
     <p class="fine">Written for this course.</p>
   </section>
 </main>
 <script>
+// Tell the lesson page how tall this game is, and when a new round starts at the top.
+function _tell(m){try{if(parent!==window)parent.postMessage(m,'*')}catch(e){}}
+if(parent!==window)document.querySelector('header').style.display='none';
+function _h(){_tell({type:'gameHeight',h:Math.ceil(document.body.getBoundingClientRect().height)+6})}
+function _top(){window.scrollTo(0,0);_tell({type:'gameTop'})}
+document.addEventListener('click',function(){setTimeout(_h,60)});
+window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observe(document.body)}catch(e){setInterval(_h,700)}});
+</script>
+<script>
 (function(){
   // w = the walk-off beat (1-based). Beats after w repeat or explain, so the air leaks out.
   var BITS=[
-    {t:"The Waiter",w:5,beats:[
+    {t:"The Waiter",w:3,beats:[
       "“Your soup is ready. I'm bringing it out right now.”",
-      "“I'm walking it over. It's very hot, so I'm walking very slowly.”",
-      "“Here it is. Oh, wait. First I have to tell you about tonight's specials.”",
-      "“The specials are all soup. Including your soup. Which is still on its way.”",
-      "He sets down a single spoon, nods at it respectfully, and walks back into the kitchen."
+      "He walks out of the kitchen very slowly, both hands out in front of him, carrying nothing at all.",
+      "“Careful,” he says, setting it down in front of you. “It's hot.”",
+      "“There's no soup, by the way. We ran out of soup.”",
+      "“I was pretending to carry it. That's why my hands were empty.”"
     ],
-    early:"One beat early. Beat 4 was still winding up (the soup is “still on its way”). Beat 5 is the peak: a spoon, a respectful nod, and he leaves with the soup still out there somewhere. That's where he walks off.",
-    late:""},
+    early:"One beat early. Beat 2 is a great picture, but beat 3 tops it: he warns you about soup that isn't there, and he means it. Walk off while you're both looking at the empty table.",
+    late:"One beat late. Beat 4 admits there's no soup. Everyone could see that already, and nobody saying it was the whole fun."},
     {t:"The Group Project",w:3,beats:[
       "“Okay, team. I've divided up the project. Very fairly.”",
       "“Maya does the research. Jordan does the slides. Sam writes the whole report.”",
@@ -132,25 +141,25 @@
     {t:"The Magician",w:4,beats:[
       "“For my next trick I need a volunteer. You. Think of a card.”",
       "“Don't tell me. Just think of it. Really picture it. Give it a little frame.”",
-      "“Now put it back in your mind with the other cards. Shuffle your mind. Good.”",
-      "“I'm getting it. It's coming. Don't help me.” He presses two fingers to his forehead and stares at you for a long, long time.",
+      "He presses two fingers to his forehead and stares at you for a long, long time.",
+      "“I'm getting it. It's coming. Don't help me.”",
       "“It's… a card! Get it? I don't actually know any magic. That's the trick.”"
     ],
-    early:"One beat early. Beat 3 was still building the fake trick. Beat 4 is the peak: the long, silent stare while everyone waits for the magic. Walk off before he names anything.",
+    early:"One beat early. The long stare in beat 3 pumps in a lot of air, and beat 4 adds the last bit: “Don't help me.” Now everyone is waiting for the magic. Walk off before he names anything.",
     late:"One beat late. Beat 5 answers and then explains the joke. Once a comedian says “Get it?”, the audience doesn't have to find the laugh themselves anymore, and the tension is gone."},
-    {t:"The Weather Report",w:4,beats:[
-      "“Good evening. Tomorrow's forecast: sunny, with a high of 72.”",
-      "“Small update: clouds. A few. Friendly ones.”",
-      "“Update: the clouds have been joined by rain. And wind. And a smaller, angrier wind.”",
-      "He glances at the window, calmly opens a tiny umbrella indoors, and keeps smiling at the camera.",
-      "“So, to sum up: the weather is now worse than I said. Earlier. When I said sunny.”"
+    {t:"The Weather Report",w:2,beats:[
+      "“Good evening. Tomorrow's forecast: sunny, with a high of 72. Not a cloud in the sky.”",
+      "He stops, calmly wrings a cup of water out of his tie, and goes back to smiling at the camera.",
+      "“I should explain the tie. It's raining out there.”",
+      "“So the forecast was wrong. I said sunny, and it's the opposite of sunny.”",
+      "“Anyway, that's why I'm wet. It's because of the rain.”"
     ],
-    early:"One beat early. Beat 3 was big, but beat 4 tops it without a word: the tiny indoor umbrella and the frozen smile. That silent moment is the peak.",
-    late:"One beat late. Beat 5 sums up what everyone already saw. A recap is an explanation in disguise, and it lets the air out."},
+    early:"One beat early. Beat 1 is only a forecast. Beat 2 is the peak: the wet tie, the calm smile, and not one word about it. Walk off on the smile.",
+    late:"One beat late. Beat 3 explains the tie. A second ago the room was working it out for themselves, and that was the laugh."},
     {t:"The Secret",w:5,beats:[
       "“Okay, I'm going to tell you a secret. You can't tell anyone.”",
       "“Not even the dog. The dog already almost knows, so be careful around him.”",
-      "“It's about something that happened at school. Well, near school. On the bus.”",
+      "She looks left. She looks right. She checks behind the door, under the desk, and inside her own sleeve.",
       "“Wait. Pinky promise first. No, the other pinky. That one's been compromised.”",
       "“Okay. Here it is.” She leans in close, nods once, and walks away looking deeply satisfied."
     ],
@@ -241,12 +250,12 @@
   $('walk').onclick=function(){walkOff(beat+1)};
   $('next').onclick=function(){
     b++;
-    if(b<BITS.length){startBit();window.scrollTo(0,0)}
+    if(b<BITS.length){startBit();_top()}
     else{
       $('play').style.display='none';
       $('line').textContent='Tension held: '+total+' of '+MAX;try{window.parent.postMessage({type:'gameScore',score:$('line').textContent},'*')}catch(e){}
       $('closing').textContent=total===MAX?'Six bits, six perfect exits. You walked off every time the room was leaning in hardest.':total>=9?'You found the peak most of the time. The trick is noticing when the next beat would only say the same thing again.':total>=5?'You found some peaks and missed some. Next time, ask yourself: is this beat new, or is it repeating?':'Finding the walk-off moment is hard. Watch for the beat where a joke starts repeating or explaining itself, and leave just before it.';
-      $('done').style.display='block';window.scrollTo(0,0);
+      $('done').style.display='block';_top();
     }
   };
   $('start').onclick=function(){b=0;total=0;$('intro').style.display='none';$('done').style.display='none';$('play').style.display='block';startBit()};
