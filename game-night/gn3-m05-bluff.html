@@ -130,7 +130,7 @@ Your rival holds a hidden <b>middle</b> card: your <b>HIGH beats your rival's ca
   <div class="box">HAND<b id="rn">1/14</b></div>
   <div class="box">POINTS<b id="pts">0</b></div>
 </div>
-<div class="book" id="wesbook"></div>
+
 <div id="pick">
   <p class="partner" id="who"></p>
   <div id="mycard"></div>
@@ -142,6 +142,7 @@ Your rival holds a hidden <b>middle</b> card: your <b>HIGH beats your rival's ca
   <p id="detail"></p>
   <button id="next" onclick="nextHand()">NEXT HAND</button>
 </div>
+<div class="book" id="wesbook"></div>
 <div id="final">
   <h1>LAST HAND PLAYED</h1>
   <div class="cardwin tape">STRATEGY CARD UNLOCKED: <b>Bluff Master</b><br><a id="decklink" href="gn3-deck.html?card=5">See your deck</a></div>
@@ -250,7 +251,7 @@ function wesKnows(){var k={hands:hist.length,pushes:0,backed:0,seenH:0,seenL:0};
 function wesBook(){var b=el("wesbook");if(h<TESS){b.style.display="none";return}var k=wesKnows();
  b.innerHTML="<b>Wes's notebook</b> (after "+k.hands+" of 12 hands with you)<br>Your pushes: <b>"+k.pushes+"</b> &middot; He backed down: <b>"+k.backed+"</b> (card not seen)<br>Cards he has seen: <b>"+(k.seenH+k.seenL)+"</b> ("+k.seenH+" HIGH, "+k.seenL+" LOW)<br>His guess: about <b>"+Math.round(100*k.guess)+"%</b> of your pushes are HIGH";
  b.style.display="block"}
-function nextHand(){h++;if(h>=TOTAL){finish();return}setup()}
+function nextHand(){try{setTimeout(function(){document.querySelector(".bar").scrollIntoView({block:"start"})},0)}catch(e){}h++;if(h>=TOTAL){finish();return}setup()}
 function finish(){show("round",false);show("pick",false);el("wesbook").style.display="none";var NW=TOTAL-TESS;
  el("log").innerHTML="<tr><th>Hand</th><th>Card</th><th>You</th><th>Rival</th><th>Points</th></tr>"+log.map(function(x,i){return "<tr><td>"+(i+1)+"</td><td>"+(x.c==="H"?"HIGH":"LOW")+"</td><td>"+x.m+"</td><td>"+(x.o||"-")+"</td><td>"+(x.r>0?"+":"")+x.r+"</td></tr>"}).join("");
  var rateB=lowsB?Math.round(100*bluffsB/lowsB):0;
