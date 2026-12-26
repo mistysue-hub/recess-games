@@ -33,7 +33,7 @@
   .knot{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:8px solid #8a1f16;margin-top:-2px}
   .string{width:2px;height:46px;background:#8a7a6e}
   .rig.float{transform:translateY(-260px) rotate(-6deg);opacity:0}
-  .rig.sag{transform:translateY(34px) rotate(14deg)}
+  .rig.sag{transform:translateY(4px) rotate(14deg)}
   .balloon.deflate{filter:saturate(.35) brightness(.9);border-radius:50% 50% 46% 46%/60% 60% 40% 40%}
   .beats li.walkoff{border-color:var(--green);border-width:3px}
   .beats li .tag{display:inline-block;font-family:'Special Elite',monospace;font-size:.72rem;font-style:normal;padding:2px 7px;border-radius:4px;margin:0 6px 4px 0}
@@ -68,9 +68,9 @@
 </header>
 <main>
   <section class="card intro" id="intro"><span class="pin"></span>
-    <p><strong>How it works.</strong> Each bit is told one beat at a time, and the balloon is the room's tension: it grows with every beat you hold. Steve Martin never let the air out with a punchline. He walked off while the tension was at its peak.</p>
-    <p>Every bit has one perfect moment to walk off: the beat where the tension is highest. After it, the next beat would only repeat the joke or explain it, and the air leaks out. Tap <strong>Hold</strong> to hear the next beat, or <strong>Walk off</strong> to end the bit right there.</p>
-    <p>Six bits, up to five beats each. Walk off on the perfect beat for 2 points, one beat early or late for 1.</p>
+    <p><strong>How it works.</strong> Each bit is told one beat at a time, and the balloon is the room's tension: it grows while the tension builds. Steve Martin's idea was to skip the punchline and leave while the room was still leaning in.</p>
+    <p>Every bit has one perfect moment to walk off: the beat where the tension is highest. After it, the next beat would only repeat the joke or explain it, and the balloon starts to sag. Tap <strong>Hold</strong> to hear the next beat, or <strong>Walk off</strong> to end the bit right there.</p>
+    <p>Six bits, up to five beats each. Walk off on the perfect beat for 2 points, one beat early or late for 1. That's the course's call; you could argue a few of them.</p>
     <p><strong>Hard mode:</strong> after beat 2, say out loud which beat you think is the peak, then see if you were right.</p>
     <button class="btn" id="start">Start</button>
   </section>
@@ -203,11 +203,14 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
     var list=$('beats');
     Array.prototype.forEach.call(list.children,function(c){c.classList.remove('now')});
     list.appendChild(li(BITS[b].beats[beat],beat+1,'now'));
-    setBalloon(beat+1);
+    // grows up to the peak, then loses air with every beat held past it
+    var w=BITS[b].w,past=beat+1-w;
+    setBalloon(past>0?Math.max(.4,w-past*.8):beat+1);
+    if(past>0)$('rig').classList.add('sag');
     var last=beat===BEATS-1;
     $('hold').disabled=last;
     $('hold').textContent=last?'No more beats':'Hold';
-    $('meter').textContent='Beat '+(beat+1)+' of '+BEATS+' · Tension held so far: '+total;
+    $('meter').textContent='Beat '+(beat+1)+' of '+BEATS+' · Score so far: '+total;
   }
   function review(k){
     // Show every beat, marking the walk-off beat and where the learner walked off.
@@ -233,12 +236,12 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
     var rig=$('rig'),bl=$('balloon');
     if(pts===2){rig.classList.add('float')}
     else if(d>0){
-      bl.classList.add('deflate');setBalloon(Math.max(1,bit.w-1));rig.classList.add('sag');
+      bl.classList.add('deflate');setBalloon(0);rig.classList.add('sag');
       var pw=$('popword');pw.classList.remove('show');void pw.offsetWidth;pw.classList.add('show');
     }
     $('actions').style.display='none';
     review(k);
-    $('meter').textContent='Tension held so far: '+total+' of '+((b+1)*2);
+    $('meter').textContent='Score so far: '+total+' of '+((b+1)*2);
     var v=$('verdict');v.textContent=msg;v.style.display='block';
     $('next').textContent=(b===BITS.length-1)?'See results':'Next bit';
     $('next').style.display='inline-block';
@@ -253,7 +256,7 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
     if(b<BITS.length){startBit();_top()}
     else{
       $('play').style.display='none';
-      $('line').textContent='Tension held: '+total+' of '+MAX;try{window.parent.postMessage({type:'gameScore',score:$('line').textContent},'*')}catch(e){}
+      $('line').textContent='Tension held: '+total+' of '+MAX+' points';try{window.parent.postMessage({type:'gameScore',score:$('line').textContent},'*')}catch(e){}
       $('closing').textContent=total===MAX?'Six bits, six perfect exits. You walked off every time the room was leaning in hardest.':total>=9?'You found the peak most of the time. The trick is noticing when the next beat would only say the same thing again.':total>=5?'You found some peaks and missed some. Next time, ask yourself: is this beat new, or is it repeating?':'Finding the walk-off moment is hard. Watch for the beat where a joke starts repeating or explaining itself, and leave just before it.';
       $('done').style.display='block';_top();
     }

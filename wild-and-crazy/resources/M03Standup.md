@@ -4,7 +4,9 @@
 
 ## Things from the trousers
 
-In 1992, in the final weeks of Johnny Carson's Tonight Show, Carson talked Steve into an old favorite. Steve comes out as a magician in a tuxedo, says nothing, and produces things from the fly of his trousers: a handkerchief, eggs, a ringing telephone, a glass of wine, a tiny puppet of the opera singer Pavarotti, who sings, and, for an encore, bubbles. The magician believes this is the finest magic ever performed. That belief is the whole act.
+Heads up: tonight's act is a silly late-night TV bit where everything comes out of a magician's trouser fly. You can skip the clip if you'd rather.
+
+In 1992, in the final weeks of Johnny Carson's Tonight Show, Carson talked Steve into an old favorite. Steve comes out as a magician in a tuxedo, says nothing, and produces things from the fly of his trousers. What things? You'll see. The magician believes this is the finest magic ever performed. That belief is the whole act.
 
 ## The man in the white suit
 
@@ -14,7 +16,7 @@ An unsure fool is just sad. A confident fool is funny, because the gap between h
 
 ## Who the laugh lands on
 
-All the foolishness was pointed at the man in the suit, who was happy to take it. He never needed a target in the front row. Comedy that points at a character you built, especially one that looks like you, is harder than pointing at someone who can't answer back, and it lasts longer.
+All the foolishness was pointed at the man in the suit, who was happy to take it. He made himself the target, not someone in the front row. Comedy that points at a character you built, especially one that looks like you, is harder than pointing at someone who can't answer back, and it lasts longer.
 
 ## Your turn
 
@@ -22,10 +24,8 @@ Write about six lines for a character who is one hundred percent confident and o
 
 ## Backstage (optional)
 
-You can see something similar in Nathan Fielder's Nathan for You: a confident fool who never winks.
+You can see something similar in Nathan Fielder's Nathan for You: a confident fool who hardly ever winks. (Parts of that show are for adults, so ask a grown-up first.)
 
 ## Watch the clip
-
-Heads up: a silly late-night TV bit where everything comes out of his trouser fly. Skip it if you'd rather.
 
 [Steve Martin Is The Great Flydini — Johnny Carson's Tonight Show, 1992](https://youtu.be/s9xKU8eYCFk)

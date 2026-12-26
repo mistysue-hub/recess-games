@@ -12,7 +12,7 @@ That was the plan.
 
 ## The question behind it
 
-Every joke runs on one machine: a setup builds pressure, a punchline pops it, the pressure escapes as a laugh. Steve learned that in a college class and asked a strange question: what if you build the pressure and never pop it? No punchline, no wink, no pause that says "laugh now." The audience has to pick its own moment, and a laugh you choose feels stronger than one you were told to have.
+Most jokes run on one machine: a setup builds pressure, a punchline pops it, the pressure escapes as a laugh. Steve learned that in a college class and asked a strange question: what if you build the pressure and never pop it? No punchline, no wink, no pause that says "laugh now." The audience has to pick its own moment, and a laugh you choose feels stronger than one you were told to have.
 
 ## Tonight's clip: King Tut
 
@@ -26,7 +26,7 @@ Two words you'll hear all course: a *bit* is one funny chunk about one thing. A 
 
 ## Backstage (optional)
 
-Steve did stand-up for about eighteen years and quit in 1981 at the top. The no-punchline idea played to near-empty rooms for years before it filled arenas. Cousins of this idea: Andy Kaufman, working in the same years, once read a whole novel aloud on stage; later, Norm Macdonald's moth joke runs several minutes to reach one flat pun.
+Steve did stand-up for about eighteen years and quit in 1981 at the top. The no-punchline idea played to near-empty rooms for years before it filled arenas. Cousins of this idea: Andy Kaufman, working in the same years, would read aloud from The Great Gatsby, dead serious, and keep going long after the crowd wanted him to stop; later, Norm Macdonald's moth joke runs several minutes to reach one flat pun.
 
 ## Watch the clip
 

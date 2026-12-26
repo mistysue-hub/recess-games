@@ -12,7 +12,7 @@ That was his comedy school: not a class, a counter. Thousands of tiny audiences,
 
 He got a good job writing jokes for TV, shared an Emmy with the writing team, then quit to try his own act in clubs, even though writing was steady work. What followed was years of small rooms, late slots, and audiences that didn't laugh, followed by a drive to the next town to do it again.
 
-What he did with those rooms: he studied every audience and kept adjusting the act, and he later wrote about it in his memoir, Born Standing Up. Each audience was information, not a verdict.
+What he did with those rooms: he studied his audiences and kept adjusting the act, and he later wrote about it in his memoir, Born Standing Up. Each audience was information, not a verdict.
 
 Asked how to make it as a performer, he told Charlie Rose in 2007: "Be so good they can't ignore you."
 
@@ -26,7 +26,7 @@ Write the first five lines of a set about something you're bad at but keep doing
 
 ## Backstage (optional)
 
-The TV job was The Smothers Brothers Comedy Hour. He was in his early twenties, and the writing team shared an Emmy in 1969. Where this went: every comedian you like has a version of these years. Most just don't talk about them.
+The TV job was The Smothers Brothers Comedy Hour. He was in his early twenties, and the writing team shared an Emmy in 1969. Where this went: most comedians you like have a version of these years. Most just don't talk about them.
 
 ## Watch the clip
 

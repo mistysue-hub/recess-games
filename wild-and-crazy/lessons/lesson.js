@@ -1,7 +1,7 @@
 /* Shared behaviour for the Wild and Crazy lesson pages (m01-m08).
    Each page sets window.LESSON first:
    { key:'wc-m01', title:'...', hookRight:'yes' (tap hooks only),
-     write:[ids that must be filled], min:{id:words}, items:[[label, id or [ids]]],
+     write:[ids that must be filled], afterGame:'s-read' (only if the game comes first), min:{id:words}, items:[[label, id or [ids]]],
      gameLabel:'...', hookLine:function(ans){...} (optional) } */
 (function(){
   var L=window.LESSON, KEY=L.key, $=function(id){return document.getElementById(id)};
@@ -13,11 +13,11 @@
   function set(k,v){try{localStorage.setItem(KEY+'-'+k,v)}catch(e){}}
   function del(k){try{localStorage.removeItem(KEY+'-'+k)}catch(e){}}
   function saveState(){
-    if(stale){stale=false;L.write.forEach(del);var o=$('done-note');if(o)o.remove()}
+    if(stale){stale=false;L.write.forEach(del);del('w-punch');var o=$('done-note');if(o)o.remove()}
     var a=document.querySelector('.step.active');
     set('state',JSON.stringify({step:a?a.id:'s-hook',hook:hookAns,score:$('game-score').value,done:finished}));
   }
-  function clearAll(){L.write.forEach(del);del('state')}
+  function clearAll(){L.write.forEach(del);del('w-punch');del('state')}
 
   /* ---------- hook ---------- */
   function showHook(a){
@@ -51,7 +51,7 @@
 
   /* ---------- game: the score comes from the game, not from typing ---------- */
   function setScore(v){$('game-score').value=v;if($('game-next'))$('game-next').disabled=false}
-  window.skipGame=function(){if(!$('game-score').value)setScore('(game didn’t load)');goStep('s-write')};
+  window.skipGame=function(){if(!$('game-score').value)setScore('(game didn’t load)');goStep(L.afterGame||'s-write')};
   window.addEventListener('message',function(e){
     var f=document.querySelector('.game-frame');
     if(!f||e.source!==f.contentWindow||!e.data)return;
@@ -136,11 +136,13 @@
       if(s.hook)showHook(s.hook);
       if(s.score)setScore(s.score);
     }
+    if($('w-punch'))$('w-punch').value=get('w-punch')||'';
     checkWrite();
     if(s&&s.step&&s.step!=='s-hook'&&$(s.step))goStep(s.step);
   }
   var st=null;try{st=JSON.parse(get('state')||'null')}catch(e){}
   L.write.forEach(function(id){$(id).addEventListener('input',function(){set(id,$(id).value);checkWrite()})});
+  if($('w-punch'))$('w-punch').addEventListener('input',function(){set('w-punch',this.value);$('punch-msg').textContent=this.value.trim()?'Saved on this device.':''});
   if(st&&st.done){
     /* Someone finished this page here. Don't show their jokes to the next person on a shared device. */
     checkWrite();

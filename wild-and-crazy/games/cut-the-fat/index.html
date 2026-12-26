@@ -49,7 +49,7 @@
 <main>
   <section class="card intro" id="intro"><span class="pin"></span>
     <p><strong>How it works.</strong> You get 3 jokes, each stuffed with extra words. Tap any word to cut it (tap again to bring it back) until the joke is 15 words or fewer. Then tap <strong>Lock it in</strong>. Keep every word that carries the joke for 2 points; lose one and you get 1; lose more and you get 0.</p>
-    <p><strong>Hard mode:</strong> get each joke down to 10 words or fewer and still keep the laugh.</p>
+    <p><strong>Hard mode:</strong> use no more words than our cut (the counter shows our number) and still keep the laugh.</p>
     <button class="btn" id="start">Start trimming</button>
   </section>
 
@@ -88,17 +88,17 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
   // Every word is tappable. Words starting with * are the hidden essentials: the joke dies without them.
   // c is the course's own trim (15 words or fewer). It keeps every essential, in order, so a full score is always reachable.
   var JOKES=[
-    {t:"Last night, at home, I *asked my *dog what *two *minus *two is. He *said *nothing. Which, if you think about it, is the right answer.",
-     c:"I asked my dog what two minus two is. He said nothing."},
-    {t:"When I was little, my *mom *said I *could *be *anything I wanted. Anything at all, when I grew up. So I *picked *cat. She *took it *back.",
+    {t:"So my *dog, who is a good boy, *buried my *homework in the yard. My *teacher, obviously, wanted *proof. We're *still *digging, out there in the yard, looking for it.",
+     c:"My dog buried my homework. My teacher wanted proof. We're still digging."},
+    {t:"When I was little, my *mom *said I *could *be *anything, any job in the whole world. So I *picked *cat. She *took it *back.",
      c:"Mom said I could be anything. I picked cat. She took it back."},
-    {t:"I *wrote a *book about *reverse *psychology, which is when you ask for the opposite. *Please *don't *read it. You see what I did there.",
-     c:"I wrote a book about reverse psychology. Please don't read it."},
-    {t:"So the other day I bought an *audiobook, a really long one, called How to Be More *Patient, and to be honest with you I *skipped to the *end.",
+    {t:"My little *sister runs a *lemonade *stand in front of our house, every summer. I *complained once, about the ice. *Her *lawyer called, which is a lot for a lemonade stand. *He's *six.",
+     c:"My sister runs a lemonade stand. I complained once. Her lawyer called. He's six."},
+    {t:"So the other day I bought an *audiobook, a really long one, called How to Be More *Patient, from the library. I, to be honest with you, *skipped to the *end.",
      c:"I bought an audiobook called How to Be Patient. I skipped to the end."},
-    {t:"My little *brother, who is six years old, wanted to play *hide and *seek, so I *counted to ten, nice and slow. That was *Tuesday, a few days ago.",
+    {t:"My little *brother, who is six years old, wanted to play *hide and *seek, which he loves. So I *counted to ten, nice and slow. That was *Tuesday, a few days ago.",
      c:"My brother wanted to play hide and seek. I counted to ten. That was Tuesday."},
-    {t:"Our school has a big *lost and *found box, right by the front office, and last week, believe it or not, *somebody *lost *it. Which is ironic.",
+    {t:"Our school has a big *lost and *found box, right by the front office. Last week, believe it or not, *somebody *lost *it. Which is ironic.",
      c:"Our school has a lost and found. Last week somebody lost it."}
   ];
   var ROUNDS=3,deck=[];
@@ -133,7 +133,7 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
   }
   function update(){
     var n=left(),ok=n<=15;
-    var m=$('meter');m.textContent='Words: '+n+' / target 15 or fewer';
+    var m=$('meter');m.textContent='Words: '+n+' / target 15 or fewer (our cut: '+hand[i].c.split(' ').length+')';
     m.className='meter'+(ok?' ok':'');
     $('lock').style.display=(ok&&!locked)?'inline-block':'none';
   }
@@ -155,16 +155,22 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
   function lockIn(){
     if(left()>15||locked)return;
     locked=true;
-    var chips=$('chips').children,kept=[],missing=[];
+    var chips=$('chips').children,kept=[],missing=[],gap='',aside=false;
     words.forEach(function(wd,k){
       chips[k].disabled=true;
-      if(!cut[k])kept.push(wd.w); else if(wd.e){missing.push(k);chips[k].classList.add('gone')}
+      // if the end of a sentence was cut, its full stop moves to the last word kept
+      if(!cut[k]){
+        if(gap&&kept.length&&!/[.!?]"?$/.test(kept[kept.length-1]))kept[kept.length-1]=kept[kept.length-1].replace(/[,;:]$/,'')+gap;
+        else if(aside&&kept.length)kept[kept.length-1]=kept[kept.length-1].replace(/,$/,'');
+        gap='';aside=false;kept.push(wd.w);
+      }else{var end=wd.w.match(/[.!?]$/);if(end)gap=end[0];aside=/,$/.test(wd.w)}
+      if(cut[k]&&wd.e){missing.push(k);chips[k].classList.add('gone')}
     });
     $('lock').style.display='none';
     var j=hand[i],mine=esc(tidy(kept)),html;
     if(missing.length===0){
       score+=2;
-      html=kept.length<j.c.split(' ').length?'<strong>Shorter than ours. Nice.</strong>':'<strong>Still funny. You found the joke.</strong>';
+      html=kept.length<j.c.split(' ').length?'<strong>Shorter than ours. Nice.</strong>':kept.length===j.c.split(' ').length?'<strong>Same length as ours, and still funny.</strong>':'<strong>Still funny. You found the joke.</strong>';
     } else if(missing.length===1){
       score+=1;
       html='<mark>'+esc(norm(words[missing[0]].w))+'</mark> <strong>That one carried weight.</strong>';

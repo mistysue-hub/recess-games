@@ -8,7 +8,7 @@ This card is about not finishing things. It ends on time, though. Probably.
 
 Think of tension as a balloon. Each beat of a bit (one line, one look, one pause) adds a little air. A punchline is a pin. Steve's idea was to keep adding air and never bring out the pin, so the audience is squirming, grinning, waiting, and the laugh leaks out around the edges.
 
-Picture a bit in his style: announce a song, start tuning the banjo, and keep tuning. Past the point where it was a joke, through the point where it was annoying, out the other side into something else. The room would laugh, stop, get uncomfortable, and laugh harder, at nothing, because nothing was still happening.
+Imagine a bit in his style: announce a song, start tuning the banjo, and keep tuning. Past the point where it was a joke, through the point where it was annoying, out the other side into something else. The room would laugh, stop, get uncomfortable, and laugh harder, at nothing, because nothing was still happening.
 
 ## Silence is a tool
 

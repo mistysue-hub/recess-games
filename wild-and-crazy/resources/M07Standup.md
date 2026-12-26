@@ -12,7 +12,7 @@ Not because he was unsure of himself. Because he'd decided his own opinion of th
 
 When a joke doesn't land, most people hear "I'm not funny." That's a verdict, and it's useless. A writer hears a note: that beat didn't work. Was the setup long? Did they laugh in the wrong place? Notes are fixable.
 
-His friend Martin Short says Steve has the louder inner critic of the two of them. You need the critic; it's what makes the second draft better. But it works for you. It makes notes. It doesn't decide whether you go on tomorrow.
+Most writers have an inner critic: the voice that says a line isn't good enough. You need the critic; it's what makes the second draft better. But it works for you. It makes notes. It doesn't decide whether you go on tomorrow.
 
 ## Building a set
 
