@@ -136,7 +136,7 @@ canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
   <p>Mehretu, born in Addis Ababa in 1970, builds very large works out of layers of drawing that borrow from maps and architecture. Fine, architectural lines sit among fast, handwritten marks. Her work is under copyright, so it is not copied here. Ask Rocky to open <a href="https://art21.org/gallery/julie-mehretu-artwork-survey-2000s">her gallery on Art21</a>, and hunt for one place where a thick mark crosses a thin one.</p>
   <p class="small">This reading was written for this course. Nothing was copied.</p>
 
-  <div class="words"><b class="h">Studio words</b><dl><div><dt>Line weight:</dt> <dd>how thick or thin, dark or light, a line is.</dd></div><div><dt>Contour:</dt> <dd>the outline that describes the edge of a form.</dd></div><div><dt>Hatching:</dt> <dd>closely spaced parallel lines used to build tone.</dd></div><div><dt>Implied line:</dt> <dd>a line your eye completes that is not actually drawn.</dd></div></dl></div>
+  <div class="words"><b class="h">Studio words</b><dl><div><dt>Line weight:</dt> <dd>how thick or thin, dark or light, a line is.</dd></div><div><dt>Contour:</dt> <dd>a line that describes the edge of a form. Contour lines can also run across a form, which matters on Day 4.</dd></div><div><dt>Hatching:</dt> <dd>closely spaced parallel lines used to build tone.</dd></div><div><dt>Implied line:</dt> <dd>a line your eye completes that is not actually drawn.</dd></div></dl></div>
   <p class="seen"><b>Where you have seen this.</b> Manga and comic inkers thicken the outline of whatever is nearest and keep background lines thin, so a figure lifts off the page with no shading at all. Animation studios keep a character's outer line heavier than the lines inside it.</p>
 </section>
 <section class="card pin g" id="c-look">
@@ -158,7 +158,7 @@ canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
 <section class="card pin" id="c-lab">
   <span class="num g">Card 4 &middot; Line Lab</span>
   <h2>Three pens, no shading</h2>
-  <p>Pick a pen, then tap a piece of an outline to redraw it with that pen. You may only change line weight.</p>
+  <p>Pick a pen, then tap a piece of an outline to redraw it with that pen. You may only change line weight. The pen you pick stays picked for all three tasks.</p>
   <p class="kbd">Keyboard: Tab to a picture, use the arrow keys to choose a piece, and press Enter to redraw it with your pen.</p>
   <div class="row" id="pens"></div>
   <p><b>Task A.</b> The lamp is at the upper left. Make this apple look lit from there.</p>
@@ -211,6 +211,7 @@ canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
   <div class="row">
     <button data-s="100">All Version 1</button><button data-s="50">Half and half</button><button data-s="0">All the other version</button>
   </div>
+  <p class="kbd">Self-check: besides the one change you chose, is anything else different between your versions? If so, mention it below.</p>
   <label>Which reason did you use?</label>
   <div class="row" id="rulePick"></div>
   <label for="did">What did the change do to your drawing? One sentence.</label>
@@ -220,7 +221,7 @@ canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
   <span class="num">Card 7 &middot; Fresh Look</span>
   <h2>Three hills, one pen so far</h2>
 <p>Every hill here is drawn with the same line. You get to make exactly one of them heavy.</p>
-<canvas id="freshCv" width="720" height="300" aria-label="Three overlapping hills labelled A, B and C, all drawn with the same line"></canvas>
+<canvas id="freshCv" width="720" height="300" aria-label="Three overlapping hills labeled A, B and C, all drawn with the same line"></canvas>
   <p><b>Which hill gets the heavy line so it sits closest to you?</b></p>
   <div class="row" id="freshPick"></div>
   <label for="freshWhy">Why that one? Use at least one of today's studio words.</label>
@@ -252,9 +253,14 @@ window.U={$:function(id){return document.getElementById(id);},INK:"#2a2622",PAPE
    x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fillStyle=g;x.fill();},
  shadow:function(x,cx,cy,rx,ry){x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);x.fillStyle="rgba(42,38,34,.55)";x.fill();},
  lamp:function(x,px,py,word){x.save();x.translate(px,py);x.strokeStyle="#7a4fa3";x.fillStyle="#7a4fa3";x.lineWidth=3;x.lineCap="round";
+   if(word==="candle"){x.fillRect(-6,14,12,34);x.beginPath();x.moveTo(0,-22);x.quadraticCurveTo(13,-2,0,10);x.quadraticCurveTo(-13,-2,0,-22);x.fill();
+     x.font="700 16px Arial";x.textAlign="center";x.fillText("candle",0,-34);x.restore();return;}
    x.beginPath();x.arc(0,0,16,0,Math.PI*2);x.stroke();
    for(var i=0;i<8;i++){var a=i*Math.PI/4;x.beginPath();x.moveTo(Math.cos(a)*23,Math.sin(a)*23);x.lineTo(Math.cos(a)*32,Math.sin(a)*32);x.stroke();}
    x.font="700 16px Arial";x.textAlign="center";x.fillText(word||"lamp",0,54);x.restore();},
+ note:function(x,t,tx,ty,px,py,al){x.save();x.strokeStyle="#7a4fa3";x.fillStyle="#7a4fa3";x.lineWidth=2;x.beginPath();x.moveTo(tx,ty-5);x.lineTo(px,py);x.stroke();
+   x.beginPath();x.arc(px,py,3.5,0,Math.PI*2);x.fill();x.font="700 16px Arial";x.textAlign=al||"center";x.textBaseline="middle";
+   var w=x.measureText(t).width,x0=al==="left"?tx-4:al==="right"?tx-w-4:tx-w/2-4;x.fillStyle="rgba(255,253,247,.92)";x.fillRect(x0,ty-16,w+8,22);x.fillStyle="#7a4fa3";x.fillText(t,tx,ty-5);x.restore();},
  tag:function(x,t,px,py){x.fillStyle="#7a4fa3";x.font="700 26px Arial";x.textAlign="center";x.fillText(t,px,py);},
  rng:function(seed){var s=seed;return function(){s=(s*16807)%2147483647;return (s-1)/2147483646;};}
 };
@@ -279,13 +285,15 @@ MOD.lab=function(api){
          {id:"lnC",key:"c",objs:[{cx:250,cy:228,r:112},{cx:400,cy:182,r:94},{cx:520,cy:140,r:76}]}];
   function vis(objs,j,i){var o=objs[j],a=(i+0.5)*Math.PI/4,px=o.cx+Math.cos(a)*o.r,py=o.cy+Math.sin(a)*o.r;
     for(var k=0;k<j;k++)if(Math.hypot(px-objs[k].cx,py-objs[k].cy)<=objs[k].r+4)return false;return true;}
+  function eff(objs,j,W){var out=W.slice();for(var i=0;i<8;i++){if(vis(objs,j,i))continue;
+      for(var d=1;d<8;d++){var a=(i+d)%8,b=(i-d+8)%8;if(vis(objs,j,a)){out[i]=W[a];break;}if(vis(objs,j,b)){out[i]=W[b];break;}}}return out;}
   function segs(objs){var s=[];for(var j=0;j<objs.length;j++)for(var i=0;i<8;i++)if(vis(objs,j,i))s.push([j,i]);return s;}
   api.group("pens",[["1","Thin pen"],["2","Medium pen"],["3","Thick pen"]],function(){return pen;},function(v){pen=+v;});
   T.forEach(function(t,ti){
     var c=$(t.id),sel=0,foc=false;
     t.draw=function(){var x=U.clear(c),W=L[t.key];
       if(t.lamp){U.lamp(x,92,78);tline(x,150,660,t.objs[0].cy+t.objs[0].r,PX[2]);}
-      for(var j=t.objs.length-1;j>=0;j--){var o=t.objs[j];x.beginPath();x.arc(o.cx,o.cy,o.r,0,Math.PI*2);x.fillStyle=U.PAPER;x.fill();arcs(x,o,W[j]);stem(x,o,PX[2]);}
+      for(var j=t.objs.length-1;j>=0;j--){var o=t.objs[j];x.beginPath();x.arc(o.cx,o.cy,o.r,0,Math.PI*2);x.fillStyle=U.PAPER;x.fill();arcs(x,o,eff(t.objs,j,W[j]));stem(x,o,PX[2]);}
       if(foc&&!api.locked(ti)){var s=segs(t.objs)[sel],o2=t.objs[s[0]],a=(s[1]+0.5)*Math.PI/4;
         x.beginPath();x.arc(o2.cx+Math.cos(a)*o2.r,o2.cy+Math.sin(a)*o2.r,15,0,Math.PI*2);x.lineWidth=3;x.setLineDash([5,4]);x.strokeStyle="#7a4fa3";x.stroke();x.setLineDash([]);}};
     c.addEventListener("click",function(e){if(api.locked(ti))return;var q=window.EOA.pos(c,e);
@@ -307,6 +315,7 @@ MOD.lab=function(api){
       if(w.every(function(v){return v===w[0];}))return "All one weight still. The outline cannot change, so something about the line has to.";
       if(w[4]===3||w[5]===3)return "Your heaviest line is facing the lamp. Look at where the light cannot reach.";
       if(w[0]===1||w[1]===1)return "The side away from the lamp went thin. What would a shadow do to that edge?";
+      if((w[0]===3||w[1]===3)&&(w[4]===1||w[5]===1))return "Good start. Carry it further round on both sides.";
       return "Closer. Compare the edge nearest the lamp with the edge farthest from it: they should be as different as your pens allow.";},
     show:function(){L.a[0]=[3,3,2,2,1,1,2,2];}});
   api.task(1,{solved:"Every bit of the front outline is heavier than the back one.",redraw:T[1].draw,
@@ -317,7 +326,7 @@ MOD.lab=function(api){
     show:function(){L.b=[[3,3,3,3,3,3,3,3],[1,1,1,1,1,1,1,1]];}});
   api.task(2,{solved:"Three distances, three weights: thick in front, medium in the middle, thin at the back.",redraw:T[2].draw,
     check:function(){var f=mm(T[2],0),m=mm(T[2],1),k=mm(T[2],2);if(f[0]>m[1]&&m[0]>k[1])return true;
-      if(!(f[0]>m[1]))return "The nearest apple is not yet louder than the middle one all the way round.";
+      if(!(f[0]>m[1]))return "The nearest apple is not yet louder than the middle one all the way around.";
       return "The middle apple and the far apple still share a weight somewhere. Three distances need three weights.";},
     show:function(){L.c=[[3,3,3,3,3,3,3,3],[2,2,2,2,2,2,2,2],[1,1,1,1,1,1,1,1]];}});
   T.forEach(function(t){t.draw();});
@@ -362,12 +371,17 @@ function clean(t){return String(t||"").replace(/\s+/g," ").trim();}
 function wordsUsed(t){var low=" "+String(t||"").toLowerCase()+" ",out=[];(MOD.words||[]).forEach(function(w){if(low.indexOf(w.toLowerCase())>=0)out.push(w);});return out;}
 window.EOA={$:$,clear:clear,pos:pos,group:group,INK:INK,PAPER:PAPER,msg:msg,S:S,save:save};
 
+/* every drawing can be painted again: some browsers drop a canvas picture while the page is hidden */
+var PAINT=[];
+function repaint(){PAINT.forEach(function(f){try{f();}catch(e){}});}
+
 /* commit-then-reveal card (guess, warm-up and fresh look) */
 function commit(prefix,cfg,st,minWhy,needWord){
   if(!cfg)return;
   var why=$(prefix+"Why");
   function ans(){return typeof cfg.answer==="function"?cfg.answer(S.hook.side):cfg.answer;}
   function draw(){if(cfg.draw)cfg.draw(S.hook.side,st.locked);}
+  PAINT.push(draw);
   group(prefix+"Pick",cfg.options,function(){return st.pick;},function(v){if(!st.locked)st.pick=v;});
   if(why){why.value=st.why||"";why.addEventListener("input",function(){if(!st.locked){st.why=this.value;save();refresh();}});}
   function show(){
@@ -384,7 +398,7 @@ function commit(prefix,cfg,st,minWhy,needWord){
     if(!st.pick){msg(prefix+"Stat","Pick an answer first.",false);return;}
     if(why&&clean(st.why).length<minWhy){msg(prefix+"Stat",minWhy>3?"Give your reason in a few words first.":"Write your guess first. Any guess counts.",false);return;}
     if(needWord&&MOD.words&&MOD.words.length){st.used=wordsUsed(st.why);
-      if(!st.used.length){msg(prefix+"Stat","Use at least one of today's studio words in your reason.",false);return;}}
+      if(!st.used.length){msg(prefix+"Stat",MOD.wordsAll?"Use at least one studio word from any day of the course in your reason.":"Use at least one of today's studio words in your reason.",false);return;}}
     st.locked=true;save();msg(prefix+"Stat","",true);show();refresh();
   });
   draw();show();
@@ -407,7 +421,7 @@ var TASKS=[];
 var api={S:S.lab,save:save,$:$,clear:clear,pos:pos,group:group,INK:INK,PAPER:PAPER,
   locked:function(i){return !!S.tasks[i].r;},
   task:function(i,t){
-    TASKS[i]=t;var L="ABC".charAt(i),foot=document.querySelector('[data-task="'+i+'"]');
+    TASKS[i]=t;if(t.redraw)PAINT.push(t.redraw);var L="ABC".charAt(i),foot=document.querySelector('[data-task="'+i+'"]');
     foot.innerHTML='<div class="row"><button class="go" id="chk'+i+'">Check '+L+'</button><button id="shw'+i+'" class="hidden">Show me</button></div><div class="status" id="tst'+i+'"></div>';
     function fin(how){S.tasks[i].r=how;save();$("chk"+i).disabled=true;$("shw"+i).classList.add("hidden");
       msg("tst"+i,(how==="Solved"?"Solved. ":"Shown. ")+t.solved,true);if(t.redraw)t.redraw();refresh();}
@@ -514,6 +528,15 @@ $("copyBtn").addEventListener("click",function(){
   else fin(fallbackCopy(box));
 });
 refresh();
+var rq=window.requestAnimationFrame||function(f){setTimeout(f,16);};
+function later(){rq(repaint);setTimeout(repaint,400);}
+window.addEventListener("pageshow",later);window.addEventListener("load",later);window.addEventListener("focus",later);window.addEventListener("resize",later);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)later();});
+Array.prototype.forEach.call(document.querySelectorAll("canvas"),function(c){
+  c.addEventListener("contextlost",function(e){e.preventDefault();});c.addEventListener("contextrestored",later);});
+if(window.IntersectionObserver){var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++)if(es[i].isIntersecting){later();break;}});
+  Array.prototype.forEach.call(document.querySelectorAll("canvas"),function(c){io.observe(c);});}
+later();
 })();
 </script>
 </body>
