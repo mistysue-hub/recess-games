@@ -16,8 +16,9 @@ Flight 305
 <<set setup.mapPins to [{"dest": "Schaffner", "label": "Schaffner", "icon": "🗣️", "x": 14, "y": 12}, {"dest": "MoneyRoom", "label": "FBI money room", "icon": "💵", "x": 64, "y": 10}, {"dest": "Mitchell", "label": "Passenger", "icon": "💺", "x": 88, "y": 12}, {"dest": "Escort", "label": "Air base", "icon": "🛩️", "x": 70, "y": 34}, {"dest": "Gate", "label": "Portland gate", "icon": "🎫", "x": 34, "y": 48}, {"dest": "Newsroom", "label": "Newspaper", "icon": "📰", "x": 14, "y": 74}, {"dest": "Plane", "label": "The plane, Reno", "icon": "✈️", "x": 50, "y": 80}, {"dest": "Mucklow", "label": "Mucklow", "icon": "🗣️", "x": 88, "y": 62}, {"dest": "Cockpit", "label": "Cockpit crew", "icon": "👨‍✈️", "x": 88, "y": 84}]>>
 <<set setup.moduleRef to "M02">>
 <<set setup.leadsTotal to 7>>
-<<set setup.dedTotal to 6>>
-<<set setup.typeLabel to { evidence: "Fact", single: "One witness", assumption: "Guess", deduction: "Deduction" }>>
+<<set setup.dedTotal to 9>>
+<<set setup.askLimit to 3>>
+<<set setup.typeLabel to { evidence: "Fact", single: "One witness", estimate: "Experts disagree", assumption: "Guess", deduction: "Deduction" }>>
 <<set setup.cards = {
   "ticket":   { title: "A cash ticket as “Dan Cooper”", text: "In Portland, a quiet man paid cash for a one-way ticket to Seattle, a 30-minute flight, under the name Dan Cooper.", type: "evidence" },
   "plain":    { title: "Nobody remembers his face well", text: "Dark suit, white shirt, black clip-on tie, a raincoat and a briefcase. He looked like any businessman.", type: "evidence" },
@@ -38,7 +39,7 @@ Flight 305
   "light":    { title: "The stairs light", text: "Around 8:00 p.m., a cockpit warning light showed the back stairs had been lowered.", type: "evidence" },
   "bump":     { title: "The bump at 8:13", text: "At about 8:13 p.m., the tail of the plane suddenly jumped upward, as if a weight had left the stairs.", type: "evidence" },
   "route":    { title: "Where they were", text: "The plane was flying south on an airway called Victor 23, over the forests of southwest Washington, between Seattle and Portland.", type: "evidence" },
-  "estimates":{ title: "Two jump-spot estimates", text: "The FBI's first computer estimate put the jump near Ariel and Lake Merwin, north of the Lewis River. The co-pilot later thought it was farther south, near Portland's northern suburbs.", type: "evidence" },
+  "estimates":{ title: "Two jump-spot estimates", text: "The FBI's first computer estimate put the jump near Ariel and Lake Merwin, north of the Lewis River. The co-pilot later thought it was farther south, near Portland's northern suburbs.", type: "estimate" },
   "gone":     { title: "Gone in Reno", text: "When the plane landed in Reno late that night, the back stairs were down and the man was gone. So was the money.", type: "evidence" },
   "tie":      { title: "The clip-on tie", text: "On his seat: a thin black clip-on tie with a mother-of-pearl tie clip. Bag it. Someday, science may find something on it.", type: "evidence" },
   "butts":    { title: "Eight cigarette butts", text: "Eight cigarette butts in the ashtray by his seat in the last row.", type: "evidence" },
@@ -56,7 +57,10 @@ Flight 305
   "d_planned":{ title: "He planned ahead", text: "Four parachutes, exact amounts, fuel trucks, and orders that kept the plane low and slow: this wasn't a spur-of-the-moment crime.", type: "deduction" },
   "d_planes": { title: "He knew about planes", text: "He knew the back stairs of this jet could open in flight, and he knew the local air base. He may have had aviation or military experience.", type: "deduction" },
   "d_window": { title: "A jump window", text: "The bump at 8:13, the slow speed and the route together tell searchers roughly where to look.", type: "deduction" },
-  "d_bag":    { title: "He tied the money to himself", text: "Cords cut from a parachute, and something tied around his waist: he probably made a money bag he could jump with.", type: "deduction" }
+  "d_bag":    { title: "He tied the money to himself", text: "Cords cut from a parachute, and something tied around his waist: he probably made a money bag he could jump with.", type: "deduction" },
+  "d_jumped": { title: "He went out the back stairs", text: "The stairs light came on, the tail jumped at 8:13, and he was gone by Reno: he most likely jumped from the stairs around 8:13.", type: "deduction" },
+  "d_traces": { title: "He left traces behind", text: "A tie and eight cigarette butts, both left at his seat. Things he touched might hold clues science can read someday. Bag them.", type: "deduction" },
+  "d_unseen": { title: "Nobody could have seen him jump", text: "Thick clouds, sleet and darkness: even the chase planes right behind couldn't see the plane well. Nobody saw him jump.", type: "deduction" }
 }>>
 <<set setup.recipes = [
   { a: "descS", b: "descM", id: "d_agree" },
@@ -66,7 +70,20 @@ Flight 305
   { a: "orders", b: "local", id: "d_planes" },
   { a: "bump", b: "route", id: "d_window" },
   { a: "bump", b: "estimates", id: "d_window" },
-  { a: "chutes", b: "waist", id: "d_bag" }
+  { a: "chutes", b: "waist", id: "d_bag" },
+  { a: "light", b: "bump", id: "d_jumped" },
+  { a: "bump", b: "gone", id: "d_jumped" },
+  { a: "light", b: "gone", id: "d_jumped" },
+  { a: "tie", b: "butts", id: "d_traces" },
+  { a: "escort", b: "weather", id: "d_unseen" }
+]>>
+<<set setup.misses = [
+  { a: "waist", b: "bump", why: "Good thinking about the jump. But the waist clue is about what he carried. What else on the plane was cut or missing?" },
+  { a: "swap", b: "takeoff", why: "Those two are in order, but they don't add anything new. Put them on the timeline board instead." },
+  { a: "swap", b: "circle", why: "Those two are in order, but they don't add anything new. Put them on the timeline board instead." },
+  { a: "weather", b: "route", why: "Weather and route matter for searchers, but the route needs a time to pin down a spot. Which clue gives a time?" },
+  { a: "escort", b: "route", why: "The chase planes were on the route, but they saw nothing. What else made the jump impossible to see?" },
+  { a: "waist", b: "light", why: "Both happened around 8:00. That's a timeline order, not a new idea. Try the waist clue with something from the plane search." }
 ]>>
 <<set setup.timeline = [
   { id: "t1", need: "ticket",  text: "He buys a cash ticket in Portland as “Dan Cooper.”" },
@@ -74,6 +91,7 @@ Flight 305
   { id: "t3", need: "circle",  text: "The plane circles Seattle for more than two hours." },
   { id: "t4", need: "swap",    text: "Passengers walk off; money and parachutes come aboard." },
   { id: "t5", need: "takeoff", text: "The plane takes off again, heading south." },
+  { id: "t5b", need: "waist", text: "He ties something around his waist (about 8:00 p.m.)." },
   { id: "t6", need: "light",   text: "A cockpit light shows the back stairs are open." },
   { id: "t7", need: "bump",    text: "The tail jumps upward (about 8:13 p.m.)." },
   { id: "t8", need: "gone",    text: "The plane lands in Reno. He's gone." },
@@ -140,10 +158,10 @@ Flight 305
 <p><b>How to investigate</b></p>
 <ul>
 <li>Visiting a new place uses one lead. Going back is free.</li>
-<li>Interviews: two questions each. Witnesses won't always agree.</li>
+<li>Interviews: three questions each. Witnesses won't always agree.</li>
 <li>Cards marked <b>One witness</b> rest on a single person's memory. Two witnesses agreeing is stronger.</li>
 <li>Newspaper rumors aren't evidence. Keep them off your timeline.</li>
-<li>Build the night in order on the <b>timeline board</b>. Connect clues on the <b>deduction board</b>. Both are free.</li>
+<li>Build the night in order on the <b>timeline board</b>: at least 6 events for the timeline star. Connect clues on the <b>deduction board</b>. Both are free.</li>
 </ul>
 </div>
 <div class="actions">[[Start investigating|Hub]]</div>
@@ -183,7 +201,7 @@ Flight 305
 
 :: Timeline
 <h2>Timeline board</h2>
-<p class="meta">Tap the events in the order they happened. You can only place events you have a clue for. Tap "Clear" to start over.</p>
+<p class="meta">Tap the events in the order they happened. You can only place events you have a clue for. Place at least 6 in the right order for the timeline star. Tap "Clear" to start over.</p>
 <div id="tlboard"><<include "TimelineCards">></div>
 <div class="actions"><<link "Back">><<goto $return>><</link>></div>
 
@@ -336,7 +354,8 @@ Flight 305
 :: Verdict [nobar]
 <<set _order to setup.timeline.filter(function(t){ return !t.fake; }).map(function(t){ return t.id; })>>
 <<set _hasFake to $tl.some(function(id){ return _order.indexOf(id) < 0; })>>
-<<set _inOrder to $tl.every(function(id, i){ return i === 0 || _order.indexOf(id) > _order.indexOf($tl[i-1]); })>>
+<<set _rk to function(id){ return _order.indexOf(id === "t5b" ? "t6" : id); }>>
+<<set _inOrder to $tl.every(function(id, i){ return i === 0 || _rk(id) >= _rk($tl[i-1]); })>>
 <<set $tlOk to _inOrder and not _hasFake and $tl.length gte 6>>
 <<set _s1 to $tlOk>>
 <<set _twoAgree to $notebook.includes("descS") and $notebook.includes("descM")>>
@@ -391,11 +410,11 @@ Flight 305
 
 
 :: Banner [art]
-<svg class="art" viewBox="0 0 640 220" role="img" aria-label="A jet airliner flies through a stormy night sky, its back stairs lowered under the tail." preserveAspectRatio="xMidYMid slice">
+<svg class="art" viewBox="0 0 640 220" role="img" aria-label="A jet airliner flies through thick clouds and sleet on a moonless night, its back stairs lowered under the tail." preserveAspectRatio="xMidYMid slice">
 <defs><linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1b2e"/><stop offset="1" stop-color="#2c4a6e"/></linearGradient></defs>
 <rect width="640" height="220" fill="url(#sky1)"/>
-<g fill="#ffffff" opacity=".8"><circle cx="40" cy="30" r="1.5"/><circle cx="120" cy="18" r="1"/><circle cx="210" cy="42" r="1.3"/><circle cx="300" cy="14" r="1"/><circle cx="560" cy="24" r="1.4"/><circle cx="610" cy="60" r="1"/><circle cx="470" cy="12" r="1"/></g>
-<circle cx="560" cy="58" r="22" fill="#f3ead2"/><circle cx="570" cy="52" r="20" fill="#1a2d47"/>
+<g fill="#3d5776" opacity=".85"><ellipse cx="90" cy="34" rx="150" ry="30"/><ellipse cx="330" cy="22" rx="190" ry="28"/><ellipse cx="560" cy="40" rx="170" ry="32"/></g>
+<g stroke="#c9d6e4" stroke-width="1.5" stroke-linecap="round" opacity=".55"><line x1="40" y1="70" x2="32" y2="84"/><line x1="110" y1="56" x2="102" y2="70"/><line x1="200" y1="90" x2="192" y2="104"/><line x1="290" y1="62" x2="282" y2="76"/><line x1="380" y1="96" x2="372" y2="110"/><line x1="460" y1="66" x2="452" y2="80"/><line x1="540" y1="100" x2="532" y2="114"/><line x1="610" y1="72" x2="602" y2="86"/><line x1="250" y1="130" x2="242" y2="144"/><line x1="500" y1="140" x2="492" y2="154"/><line x1="80" y1="128" x2="72" y2="142"/></g>
 <g fill="#6f8aa8" opacity=".55"><ellipse cx="120" cy="190" rx="160" ry="34"/><ellipse cx="380" cy="205" rx="200" ry="32"/><ellipse cx="600" cy="185" rx="120" ry="30"/></g>
 <g transform="translate(150 70)">
 <path d="M0 40 C10 30 40 26 80 26 L300 26 C318 26 330 32 340 40 C330 48 318 52 300 52 L80 52 C40 52 10 50 0 40 Z" fill="#c9d3dd"/>
@@ -427,6 +446,8 @@ h1 { color: var(--accent); }
 .card { border-top-color: var(--accent); }
 svg.art { display: block; width: 100%; height: auto; border-radius: 6px; margin: 0 0 16px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 svg.art.scene { margin: 6px 0 14px; }
+.card.estimate .tag { color: #8a5a00; }
+.reveal .card.estimate { border-top-color: #c98a00; }
 
 
 :: MapArt [art]

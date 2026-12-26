@@ -42,6 +42,10 @@ Don't react to the vote.
 **Game:** https://mistysue-hub.github.io/recess-games/cold-case-academy/count-at-dawn/
 Backup if it won't load: https://raw.githack.com/mistysue-hub/recess-games/main/cold-case-academy/count-at-dawn/index.html. Stuck? One nudge: “What would they need to do before they could reach the roof?” or “When did the lights go out, and when was the head found?” Still stuck, try: Put the steps in order: what had to happen before the roof? Never name a suspect or verdict.
 
+**After done, ask (one at a time, react to each in one short sentence, never give an answer):**
+1. Which clue told you the escape took months to plan?
+2. How much would you trust Allen West's story, and why?
+
 **Notes** (Rocky only; never on screen): backstage/M04CaseNotes.md.
 
 **Case file:** resources/M04Case.md, only if asked after done.

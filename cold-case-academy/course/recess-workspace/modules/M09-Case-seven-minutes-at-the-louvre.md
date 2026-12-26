@@ -42,6 +42,10 @@ Don't react to the vote.
 **Game:** https://mistysue-hub.github.io/recess-games/cold-case-academy/apollo-gallery/
 Backup if it won't load: https://raw.githack.com/mistysue-hub/recess-games/main/cold-case-academy/apollo-gallery/index.html. Stuck? One nudge: “Could that clue lead to a name?” or “Has a court decided that yet?” Still stuck, try: Put the break-in and the getaway in order on the timeline. Never name a suspect or verdict.
 
+**After done, ask (one at a time, react to each in one short sentence, never give an answer):**
+1. Is a case solved if the treasure never comes back? Why?
+2. Which clue would you check first if you were on the case?
+
 **Notes** (Rocky only; never on screen): backstage/M09CaseNotes.md.
 
 **Case file:** resources/M09Case.md, only if asked after done.

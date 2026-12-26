@@ -42,6 +42,10 @@ Don't react to the vote.
 **Game:** https://mistysue-hub.github.io/recess-games/cold-case-academy/sensor-log/
 Backup if it won't load: https://raw.githack.com/mistysue-hub/recess-games/main/cold-case-academy/sensor-log/index.html. Stuck? One nudge: “Where would a record of the night be kept?” or “Was anything taken from a room nobody walked through?” Still stuck, try: Compare the times on the motion-detector record with when the guards were moved. Never name a suspect or verdict.
 
+**After done, ask (one at a time, react to each in one short sentence, never give an answer):**
+1. Which clue would you trust least, and why?
+2. What's one thing about those 81 minutes that still doesn't add up?
+
 **Notes** (Rocky only; never on screen): backstage/M06CaseNotes.md.
 
 **Case file:** resources/M06Case.md, only if asked after done.

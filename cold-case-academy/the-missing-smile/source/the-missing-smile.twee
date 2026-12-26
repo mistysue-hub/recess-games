@@ -155,7 +155,7 @@ The Missing Smile
 <<set _who to $args[0]>>
 <<set _left to 2 - $asked[_who].length>>
 <<if _left gt 0>>
-<p class="meta">You have time for <<print _left>> more <<print _left is 1 ? "question" : "questions">>.</p>
+<p class="meta"><<if $asked[_who].length is 0>>You can ask <<print _left>> questions.<<else>>You have time for <<print _left>> more <<print _left is 1 ? "question" : "questions">>.<</if>></p>
 <div class="choices">
 <<for _i to 0; _i lt setup.interviews[_who].length; _i++>>
 <<if not $asked[_who].includes(_i)>>
@@ -240,15 +240,26 @@ The Missing Smile
 <<for _id range _plain>><<capture _id>><span @class="$sel.includes(_id) ? 'opt pinned' : 'opt'"><<link setup.cards[_id].title>><<if $sel.includes(_id)>><<run $sel.delete(_id)>><<elseif $sel.length lt 2>><<run $sel.push(_id)>><</if>><<set $boardmsg to "">><<replace "#board">><<include "BoardCards">><</replace>><</link>></span><</capture>><</for>>
 </div>
 <<if $sel.length is 2>><div class="actions"><<link "Connect these two clues">>
-<<set _hit to setup.recipes.find(function(r){ return ($sel[0] === r.a && $sel[1] === r.b) || ($sel[0] === r.b && $sel[1] === r.a); })>>
-<<if _hit and $notebook.includes(_hit.id)>><<set $boardmsg to "already">><<elseif _hit>><<set $boardmsg to _hit.id>><<else>><<set $boardmsg to "miss">><</if>>
+<<set $boardpair to $sel.slice()>><<set _hit to setup.recipes.find(function(r){ return ($sel[0] === r.a && $sel[1] === r.b) || ($sel[0] === r.b && $sel[1] === r.a); })>>
+<<if _hit and $notebook.includes(_hit.id)>><<set $boardmsg to "already">><<elseif _hit>><<set $boardmsg to _hit.id>><<else>><<set $boardmsg to "miss">><<include "BoardWhy">><</if>>
 <<set $sel to []>><<replace "#board">><<include "BoardCards">><</replace>>
 <</link>></div><</if>>
 <div id="boardmsg" role="status">
-<<if $boardmsg is "miss">><p class="note">These two don't connect into anything new. Try a different pair.</p>
+<<if $boardmsg is "miss">><p class="note"><<print $boardwhy>></p>
 <<elseif $boardmsg is "already">><p class="note">You've already worked that one out.</p>
 <<elseif $boardmsg isnot "">><<clue $boardmsg>><<set $boardmsg to "">><</if>>
 </div>
+
+
+:: BoardWhy
+<<set _p to $boardpair>>
+<<set _m to (setup.misses || []).find(function(r){ return (r.a === _p[0] && r.b === _p[1]) || (r.a === _p[1] && r.b === _p[0]); })>>
+<<set _open to setup.recipes.filter(function(r){ return !$notebook.includes(r.id) && (_p.includes(r.a) || _p.includes(r.b)); })>>
+<<set _near to _open.find(function(r){ return $notebook.includes(r.a) && $notebook.includes(r.b); })>>
+<<if _m>><<set $boardwhy to _m.why>>
+<<elseif _near>><<set _k to _p.includes(_near.a) ? _near.a : _near.b>><<set $boardwhy to "Close. " + setup.cards[_k].title + " connects with a different clue you already have. Try it with another card.">>
+<<elseif _open.length gt 0>><<set $boardwhy to "One of these clues does fit a deduction, but its partner clue is still out there. Keep investigating, then come back.">>
+<<else>><<set $boardwhy to "These two don't connect into anything new. Try a different pair.">><</if>>
 
 
 :: Wall

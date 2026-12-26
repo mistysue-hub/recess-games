@@ -42,6 +42,10 @@ Don't react to the vote.
 **Game:** https://mistysue-hub.github.io/recess-games/cold-case-academy/flight-305/
 Backup if it won't load: https://raw.githack.com/mistysue-hub/recess-games/main/cold-case-academy/flight-305/index.html. Stuck? One nudge: “Which witness haven't you talked to yet?” or “Do any two witnesses agree?” Still stuck, try: Start with the two flight attendants' interviews, since they saw him up close. Never name a suspect or verdict.
 
+**After done, ask (one at a time, react to each in one short sentence, never give an answer):**
+1. Which clue would you trust least, and why?
+2. Do you think he survived the jump? What's your best evidence?
+
 **Notes** (Rocky only; never on screen): backstage/M02CaseNotes.md.
 
 **Case file:** resources/M02Case.md, only if asked after done.
