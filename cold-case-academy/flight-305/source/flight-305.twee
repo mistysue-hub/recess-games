@@ -21,7 +21,7 @@ Flight 305
 <<set setup.typeLabel to { evidence: "Fact", single: "One witness", estimate: "Experts disagree", assumption: "Guess", deduction: "Deduction" }>>
 <<set setup.cards = {
   "ticket":   { title: "A cash ticket as “Dan Cooper”", text: "In Portland, a quiet man paid cash for a one-way ticket to Seattle, a 30-minute flight, under the name Dan Cooper.", type: "evidence" },
-  "plain":    { title: "Nobody remembers his face well", text: "Dark suit, white shirt, black clip-on tie, a raincoat and a briefcase. He looked like any businessman.", type: "evidence" },
+  "plain":    { title: "The gate agent barely remembers him", text: "Dark suit, white shirt, black clip-on tie, a raincoat and a briefcase. He looked like any businessman.", type: "evidence" },
   "note":     { title: "The note", text: "Soon after takeoff he handed Florence Schaffner a note. She thought it was his phone number and put it in her purse unread. It said he had a bomb.", type: "evidence" },
   "bomb":     { title: "Wires and red sticks", text: "Schaffner saw inside his briefcase: wires, red sticks and a battery. Only she got a close look.", type: "single" },
   "demands":  { title: "His demands", text: "$200,000 in $20 bills, four parachutes (two main, two reserve), and fuel trucks waiting in Seattle.", type: "evidence" },
@@ -170,13 +170,13 @@ Flight 305
 :: Hub
 <<if $leads lte 0>><<goto "OutOfLeads">><</if>>
 <<set _ev to setup.events.filter(function(e){ return $leads <= e.at && !$events.includes(e.id); })>>
-<<for _e range _ev>><<run $events.push(_e.id)>>
-<<if _e.kind is "headline">><div class="headline"><span class="paper">Seattle Post-Intelligencer</span><<print _e.text>></div>
-<<else>><p class="quote chief"><<print _e.text>></p><</if>>
-<</for>>
 <h2>Where to?</h2>
 <p class="meta">New places cost a lead. Places you've visited are free to revisit.</p>
 <<casemap>>
+<div class="hub-news"><<for _e range _ev>><<run $events.push(_e.id)>>
+<<if _e.kind is "headline">><div class="headline"><span class="paper">Seattle Post-Intelligencer</span><<print _e.text>></div>
+<<else>><p class="quote chief"><<print _e.text>></p><</if>>
+<</for>></div>
 <details class="maplist"><summary>Show the places as a list</summary>
 <ul class="map">
 <li><<maplink "Gate" "🎫 Portland airport: the ticket counter and gate">></li>
@@ -331,7 +331,7 @@ Flight 305
 
 :: DescList
 <<set _parts to [
-  ["ph", "Height and build", [["att","About 5 ft 10 to 6 ft (both flight attendants)"],["mitch","About 5 ft 9 and slim (Bill Mitchell)"],["range","5 ft 9 to 6 ft: witnesses differ"]]],
+  ["ph", "Height and build", [["att","About 5 ft 10 to 6 ft (both flight attendants)"],["mitch","About 5 ft 9 and slim (a passenger who sat nearby)"],["range","5 ft 9 to 6 ft: witnesses differ"]]],
   ["pa", "Age", [["mid","Mid-forties (both flight attendants)"],["young","Late twenties: only a young daredevil would jump"]]],
   ["pe", "Hair and eyes", [["brown","Dark hair, brown eyes (both flight attendants)"],["skip","Leave hair and eyes off the poster"]]]
 ]>>
@@ -342,7 +342,8 @@ Flight 305
 
 
 :: ZoneList
-<<set _opts to [["ariel","North of the Lewis River, near Ariel and Lake Merwin"],["south","Farther south, toward Portland's northern suburbs"],["seattle","Around Seattle, where he got the money"],["reno","Near Reno, where the plane landed"]]>>
+<<set _est to $notebook.includes("estimates")>>
+<<set _opts to [["ariel", _est ? "North of the Lewis River, near Ariel and Lake Merwin (the FBI's first estimate)" : "Along the flight path, over the forests of southwest Washington"],["south", _est ? "Farther south, toward Portland's northern suburbs (the co-pilot's guess)" : "Farther south along the flight path, closer to Portland"],["seattle","Around Seattle, where he got the money"],["reno","Near Reno, where the plane landed"]]>>
 <div class="choices"><<for _o range _opts>><<capture _o>><span @class="$zone is _o[0] ? 'opt chosen' : 'opt'"><<link _o[1]>><<set $zone to _o[0]>><<replace "#zones">><<include "ZoneList">><</replace>><<replace "#file">><<include "ReportButton">><</replace>><</link>></span><</capture>><</for>></div>
 
 
@@ -376,7 +377,7 @@ Flight 305
 <p class="meta">Deductions worked out: <<print $deductions>> of <<print setup.dedTotal>></p>
 <h3>Your notebook, flipped over</h3>
 <<if $notebook.length is 0>><p class="note">You didn't collect any cards.</p><<else>>
-<div class="cards reveal"><<for _id range $notebook>><div @class="'card ' + setup.cards[_id].type"><span class="tag"><<print setup.typeLabel[setup.cards[_id].type]>></span><span class="card-title"><<print setup.cards[_id].title>></span></div><</for>></div><</if>>
+<div class="cards reveal"><<for _id range $notebook>><div @class="'card ' + setup.cards[_id].type"><span class="tag"><<print ($notebook.includes("d_agree") and (_id is "descS" or _id is "descM")) ? "Two agree" : setup.typeLabel[setup.cards[_id].type]>></span><span class="card-title"><<print setup.cards[_id].title>></span></div><</for>></div><</if>>
 <div class="actions">[[What really happened|RealHistory]]</div>
 
 

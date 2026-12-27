@@ -763,7 +763,7 @@ setup.placeArt = {"Third": {"color": "#6b4fa0", "svg": "<svg class=\"art placepi
 &lt;p class=&quot;meta&quot;&gt;&lt;&lt;if $asked[_who].length is 0&gt;&gt;You can ask &lt;&lt;print _left&gt;&gt; questions.&lt;&lt;else&gt;&gt;You have time for &lt;&lt;print _left&gt;&gt; more &lt;&lt;print _left is 1 ? &quot;question&quot; : &quot;questions&quot;&gt;&gt;.&lt;&lt;/if&gt;&gt;&lt;/p&gt;
 &lt;div class=&quot;choices&quot;&gt;
 &lt;&lt;for _i to 0; _i lt setup.interviews[_who].length; _i++&gt;&gt;
-&lt;&lt;if not $asked[_who].includes(_i)&gt;&gt;
+&lt;&lt;if not $asked[_who].includes(_i) and (not setup.interviews[_who][_i].need or $notebook.includes(setup.interviews[_who][_i].need))&gt;&gt;
 &lt;&lt;capture _who, _i&gt;&gt;&lt;span class=&quot;opt&quot;&gt;&lt;&lt;link setup.interviews[_who][_i].q&gt;&gt;&lt;&lt;run $asked[_who].push(_i)&gt;&gt;&lt;&lt;append &quot;#ans&quot;&gt;&gt;&lt;div class=&quot;exchange&quot;&gt;&lt;p class=&quot;asked&quot;&gt;&lt;&lt;print setup.interviews[_who][_i].q&gt;&gt;&lt;/p&gt;&lt;p class=&quot;quote&quot;&gt;&lt;&lt;print setup.interviews[_who][_i].a&gt;&gt;&lt;/p&gt;&lt;&lt;if setup.interviews[_who][_i].clue&gt;&gt;&lt;&lt;clue setup.interviews[_who][_i].clue&gt;&gt;&lt;&lt;/if&gt;&gt;&lt;/div&gt;&lt;&lt;/append&gt;&gt;&lt;&lt;replace &quot;#iv&quot;&gt;&gt;&lt;&lt;interview _who&gt;&gt;&lt;&lt;/replace&gt;&gt;&lt;&lt;run $(document).trigger(&quot;:interview-done&quot;)&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/span&gt;&lt;&lt;/capture&gt;&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;/for&gt;&gt;
@@ -887,13 +887,13 @@ setup.placeArt = {"Third": {"color": "#6b4fa0", "svg": "<svg class=\"art placepi
 &lt;/div&gt;
 &lt;div class=&quot;actions&quot;&gt;[[Start investigating|Hub]]&lt;/div&gt;</tw-passagedata><tw-passagedata pid="8" name="Hub" tags="" position="975,100" size="100,100">&lt;&lt;if $leads lte 0&gt;&gt;&lt;&lt;goto &quot;OutOfLeads&quot;&gt;&gt;&lt;&lt;/if&gt;&gt;
 &lt;&lt;set _ev to setup.events.filter(function(e){ return $leads &lt;= e.at &amp;&amp; !$events.includes(e.id); })&gt;&gt;
-&lt;&lt;for _e range _ev&gt;&gt;&lt;&lt;run $events.push(_e.id)&gt;&gt;
-&lt;&lt;if _e.kind is &quot;headline&quot;&gt;&gt;&lt;div class=&quot;headline&quot;&gt;&lt;span class=&quot;paper&quot;&gt;The Boston Globe&lt;/span&gt;&lt;&lt;print _e.text&gt;&gt;&lt;/div&gt;
-&lt;&lt;else&gt;&gt;&lt;p class=&quot;quote chief&quot;&gt;&lt;&lt;print _e.text&gt;&gt;&lt;/p&gt;&lt;&lt;/if&gt;&gt;
-&lt;&lt;/for&gt;&gt;
 &lt;h2&gt;Where to?&lt;/h2&gt;
 &lt;p class=&quot;meta&quot;&gt;New places cost a lead. Places you&#39;ve visited are free to revisit.&lt;/p&gt;
 &lt;&lt;casemap&gt;&gt;
+&lt;div class=&quot;hub-news&quot;&gt;&lt;&lt;for _e range _ev&gt;&gt;&lt;&lt;run $events.push(_e.id)&gt;&gt;
+&lt;&lt;if _e.kind is &quot;headline&quot;&gt;&gt;&lt;div class=&quot;headline&quot;&gt;&lt;span class=&quot;paper&quot;&gt;The Boston Globe&lt;/span&gt;&lt;&lt;print _e.text&gt;&gt;&lt;/div&gt;
+&lt;&lt;else&gt;&gt;&lt;p class=&quot;quote chief&quot;&gt;&lt;&lt;print _e.text&gt;&gt;&lt;/p&gt;&lt;&lt;/if&gt;&gt;
+&lt;&lt;/for&gt;&gt;&lt;/div&gt;
 &lt;details class=&quot;maplist&quot;&gt;&lt;summary&gt;Show the places as a list&lt;/summary&gt;
 &lt;ul class=&quot;map&quot;&gt;
 &lt;li&gt;&lt;&lt;maplink &quot;Guard&quot; &quot;🗣️ Interview the guard who opened the door&quot;&gt;&gt;&lt;/li&gt;

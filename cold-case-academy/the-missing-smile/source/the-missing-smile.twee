@@ -190,13 +190,13 @@ The Missing Smile
 :: Hub
 <<if $leads lte 0>><<goto "OutOfLeads">><</if>>
 <<set _ev to setup.events.filter(function(e){ return $leads <= e.at && !$events.includes(e.id); })>>
-<<for _e range _ev>><<run $events.push(_e.id)>>
-<<if _e.kind is "headline">><div class="headline"><span class="paper">Le Petit Parisien</span><<print _e.text>></div>
-<<else>><p class="quote chief"><<print _e.text>></p><</if>>
-<</for>>
 <h2>Where to?</h2>
 <p class="meta">New places cost a lead. Places you've visited are free to revisit.</p>
 <<casemap>>
+<div class="hub-news"><<for _e range _ev>><<run $events.push(_e.id)>>
+<<if _e.kind is "headline">><div class="headline"><span class="paper">Le Petit Parisien</span><<print _e.text>></div>
+<<else>><p class="quote chief"><<print _e.text>></p><</if>>
+<</for>></div>
 <div class="actions">
 <<if $notebook.includes("pprints") and $notebook.includes("print") and not $compared>><<link "Take Peruggia's prints to the records office">><<set $leads to $leads - 1>><<set $compared to true>><<goto "Compare">><</link>>
 <<elseif $compared>><span class="opt revisit"><<link "Comparing prints">><<goto "Compare">><</link>><em>Visited · going back is free</em></span><</if>></div>
@@ -418,7 +418,7 @@ The Missing Smile
 <p class="quote chief">The Chief taps the desk. "Well, Inspector? Who took the <i>Mona Lisa</i>?"</p>
 <h3>1. Choose your suspect</h3>
 <div id="suspects"><<include "SuspectList">></div>
-<h3>2. Pin up to 3 cards as proof</h3>
+<h3>2. Your proof (pin up to 3 cards)</h3>
 <<if $notebook.length is 0>><p class="note">Your notebook is empty. You'll have to report with no proof.</p>
 <<else>><div id="pins"><<include "PinList">></div><</if>>
 <div id="file"><<include "FileButton">></div>

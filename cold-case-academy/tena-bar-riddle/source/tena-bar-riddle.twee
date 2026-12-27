@@ -34,7 +34,7 @@ The Tena Bar Riddle
   "clothes":  { title: "Dressed for an office", text: "He jumped in a business suit, a raincoat and ordinary street shoes. No jumpsuit, no helmet, no boots.", type: "didnt" },
   "chute":    { title: "An older, harder chute", text: "Of the two main parachutes, he took the older military-style one, which is harder to steer. The reserve he took was a classroom dummy, sewn shut.", type: "didnt" },
   "planner":  { title: "A careful plan", text: "He asked for four parachutes so nobody could hand him a broken one, and made the plane fly low and slow with the stairs ready.", type: "survived" },
-  "nothing":  { title: "Nothing found in the woods", text: "Weeks of searching by soldiers, police and volunteers found no body, no parachute and no money in the woods.", type: "survived" },
+  "nothing":  { title: "Nothing found in the woods", text: "Weeks of searching by soldiers, police and volunteers found no body, no parachute and no money in the woods. Maybe there was nothing to find, or maybe they searched the wrong place.", type: "neither" },
   "placard":  { title: "The 1978 placard", text: "In 1978, a deer hunter found a 727 sign with instructions for lowering the back stairs, north of Lake Merwin, right under the flight path.", type: "neither" },
   "rich":     { title: "“He's living rich in Mexico”", text: "A newspaper story says he's surely on a beach somewhere, spending the money.", type: "assumption" },
   "dead":     { title: "“The beach is his grave”", text: "Another story says the money proves he crashed right there.", type: "assumption" },
@@ -114,7 +114,8 @@ The Tena Bar Riddle
 <<include "Banner">>
 <div class="stamp">Case file 001</div>
 <p class="meta">FBI Portland Office · February 1980</p>
-<h1>The Tena Bar Riddle</h1>
+<h1>Money on the Riverbank</h1>
+<p class="meta">The Tena Bar riddle</p>
 <p>It's been more than eight years since the man called D.B. Cooper jumped from Flight 305. The case has gone cold. Then the phone rings.</p>
 <p class="quote">"A family on a Columbia River beach called Tena Bar was digging to make a campfire. Their eight-year-old, Brian, found bundles of old twenty-dollar bills in the sand. Get down there. I need to know: is it Cooper's money, how did it get there, and is Cooper alive or dead? Seven leads."</p>
 <div class="how">
@@ -133,13 +134,13 @@ The Tena Bar Riddle
 :: Hub
 <<if $leads lte 0>><<goto "OutOfLeads">><</if>>
 <<set _ev to setup.events.filter(function(e){ return $leads <= e.at && !$events.includes(e.id); })>>
-<<for _e range _ev>><<run $events.push(_e.id)>>
-<<if _e.kind is "headline">><div class="headline"><span class="paper">The Oregonian</span><<print _e.text>></div>
-<<else>><p class="quote chief"><<print _e.text>></p><</if>>
-<</for>>
 <h2>Where to?</h2>
 <p class="meta">New places cost a lead. Places you've visited are free to revisit.</p>
 <<casemap>>
+<div class="hub-news"><<for _e range _ev>><<run $events.push(_e.id)>>
+<<if _e.kind is "headline">><div class="headline"><span class="paper">The Oregonian</span><<print _e.text>></div>
+<<else>><p class="quote chief"><<print _e.text>></p><</if>>
+<</for>></div>
 <details class="maplist"><summary>Show the places as a list</summary>
 <ul class="map">
 <li><<maplink "Beach" "🏖️ Tena Bar: the beach">></li>
@@ -303,7 +304,7 @@ The Tena Bar Riddle
 <div id="verdicts"><<include "VerdictList">></div>
 <h3>2. How sure are you?</h3>
 <div id="confs"><<include "ConfList">></div>
-<h3>3. Pin up to 3 cards as evidence</h3>
+<h3>3. Your evidence (pin up to 3 cards)</h3>
 <<if $notebook.length is 0>><p class="note">Your notebook is empty. You'll have to report with no evidence.</p>
 <<else>><div id="pins"><<include "PinList">></div><</if>>
 <div id="file"><<include "FileButton">></div>
@@ -382,6 +383,7 @@ The Tena Bar Riddle
 <div class="card"><span class="card-label">Lab result, 2001</span><span class="card-title">DNA from the tie</span><span class="card-text">The FBI got a partial DNA profile from Cooper's tie. But it isn't a strong sample, and nobody knows if the tie was secondhand, so it might not be Cooper's DNA at all.</span></div>
 <div class="card"><span class="card-label">Volunteer scientists, 2009 onward</span><span class="card-title">Specks of rare metal</span><span class="card-text">Under powerful microscopes, a volunteer team found tiny bits of rare metals on the tie, including pure titanium. In 1971, metals like that were used in only a few kinds of places, like aircraft factories.</span></div>
 <<if $locker.includes("butts")>><div class="card"><span class="card-label">From your evidence locker</span><span class="card-title">The cigarette butts you bagged</span><span class="card-text">Bad news. By the late 1990s, the eight cigarette butts had been lost or destroyed in FBI storage. They might have held DNA. Lesson: evidence has to be protected, or it's gone forever.</span></div><</if>>
+<div class="card"><span class="card-label">Scientific Reports, 2020</span><span class="card-title">Summer algae on the bills</span><span class="card-text">Two researchers looked at one of the Tena Bar bills under a microscope and found diatoms, tiny water algae. Most were a kind that blooms in early summer, around May and June. Cooper jumped in November, so the money may have gone into the water months later. The method is new, and they tested only one bill, so it's a clue, not proof. It still doesn't say how the money reached the beach.</span></div>
 <<if $locker.includes("prints")>><div class="card"><span class="card-label">From your evidence locker</span><span class="card-title">The fingerprints you bagged</span><span class="card-text">Investigators lifted 66 fingerprints from the plane. Nobody has ever proven that any of them belonged to the hijacker.</span></div><</if>>
 <p class="quote chief">"Over the years, investigators have looked at hundreds of suspects, more than 800 by many counts," says the agent on duty. "Here are five of the most famous. For each one, can the evidence rule him out?"</p>
 <div class="actions">[[Open the suspect drawer|Suspects]]</div>
@@ -445,7 +447,7 @@ The Tena Bar Riddle
 :: CaseClosed [nobar]
 <<include "Banner">>
 <<run setup.reportResult()>>
-<div class="stamp solved big">Case closed</div>
+<div class="stamp solved big">Report filed</div>
 <h2>Case 001, Part 2 complete</h2>
 <p>Detective rating: <b><<print $stars>> of 5</b>. Deductions: <b><<print $deductions>> of <<print setup.dedTotal>></b>.</p>
 <div class="tellrocky">Go back to Rocky and type <b>done</b>.</div>
