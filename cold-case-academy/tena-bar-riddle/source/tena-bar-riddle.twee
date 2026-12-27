@@ -16,7 +16,7 @@ The Tena Bar Riddle
 <<set setup.mapPins to [{"dest": "Lab", "label": "FBI lab", "icon": "🔬", "x": 12, "y": 14}, {"dest": "Weather", "label": "Weather office", "icon": "🌧️", "x": 36, "y": 14}, {"dest": "Files", "label": "1971 search", "icon": "🗂️", "x": 84, "y": 24}, {"dest": "Geologist", "label": "Geologist", "icon": "🪨", "x": 12, "y": 40}, {"dest": "Beach", "label": "Tena Bar", "icon": "🏖️", "x": 30, "y": 44}, {"dest": "RiverMap", "label": "River map", "icon": "🗺️", "x": 56, "y": 36}, {"dest": "Chutes", "label": "Chute records", "icon": "🪂", "x": 50, "y": 82}, {"dest": "Newsroom", "label": "Newspaper", "icon": "📰", "x": 80, "y": 82}]>>
 <<set setup.moduleRef to "M03">>
 <<set setup.leadsTotal to 7>>
-<<set setup.dedTotal to 8>>
+<<set setup.dedTotal to 9>>
 <<set setup.typeLabel to { survived: "Points to: survived", didnt: "Points to: didn't survive", neither: "Doesn't decide", assumption: "Guess", deduction: "Deduction" }>>
 <<set setup.cards = {
   "bundles":  { title: "Three bundles of twenties", text: "About $5,800 in rotting $20 bills, a few inches under the sand, still held together with rubber bands.", type: "neither" },
@@ -46,6 +46,7 @@ The Tena Bar Riddle
   "d_spent":  { title: "The money never surfaced", text: "The money is real and none of it ever turned up. Either he couldn't spend it, or he was very careful not to.", type: "deduction", leans: "didnt" },
   "d_vanish": { title: "A planner who left no trace", text: "Careful planning, and a huge search that found nothing at all. Maybe he got away, or maybe he landed somewhere nobody looked.", type: "deduction", leans: "survived" },
   "d_money":  { title: "It's the ransom money", text: "Three bundles of twenties whose serial numbers match the FBI's 1971 list: this is part of Cooper's ransom.", type: "deduction", leans: "neither" },
+  "d_nodrift":{ title: "It didn't drift for years", text: "The bundles were still held together by their rubber bands. Years in the river would have rotted the bands and scattered the bills.", type: "deduction", leans: "neither" },
   "d_dredge": { title: "Not the dredge", text: "The dredge clay is underneath, and the money was above it. The money didn't arrive with the 1974 dredging.", type: "deduction", leans: "neither" }
 }>>
 <<set setup.recipes = [
@@ -57,6 +58,7 @@ The Tena Bar Riddle
   { a: "clothes", b: "chute", id: "d_gear" },
   { a: "unspent", b: "match", id: "d_spent" },
   { a: "bundles", b: "match", id: "d_money" },
+  { a: "bundles", b: "banded", id: "d_nodrift" },
   { a: "planner", b: "nothing", id: "d_vanish" },
   { a: "dredge", b: "trench", id: "d_dredge" },
   { a: "dredge", b: "layers", id: "d_dredge" }
@@ -76,7 +78,7 @@ The Tena Bar Riddle
 ]>>
 <<set setup.theories = [
   { id: "tDredge", text: "It came with the 1974 dredge sand", answer: "out", needs: ["layers","trench","d_dredge"], why: "The money was above the dredge clay, so it arrived after 1974." },
-  { id: "tDrift",  text: "It drifted in the river for years", answer: "out", needs: ["banded","d_late"], why: "The rubber bands were still on. Years in the water would have rotted them." },
+  { id: "tDrift",  text: "It drifted in the river for years", answer: "out", needs: ["banded","d_late","d_nodrift"], why: "The rubber bands were still on. Years in the water would have rotted them." },
   { id: "tLewis",  text: "It washed down the Lewis River from near Ariel", answer: "out", needs: ["rivers","d_notLewis"], why: "The Lewis joins the Columbia below Tena Bar. Water doesn't flow uphill." },
   { id: "tBuried", text: "Someone buried it there", answer: "possible", needs: [], why: "Nothing proves it, and nothing rules it out." }
 ]>>
@@ -230,15 +232,18 @@ The Tena Bar Riddle
 <text x="8" y="292" font-size="10" fill="#6b5d4f">Simplified map, not to scale</text>
 </svg>
 </figure>
+<div id="rivpick"><<include "RiverPick">></div>
+<<tomap>>
+
+
+:: RiverPick
 <div class="choices">
-<span @class="$riv.includes('w') ? 'opt chosen' : 'opt'"><<link "Follow the Washougal River">><<run $riv.pushUnique("w")>><<goto "RiverMap">><</link>></span>
-<span @class="$riv.includes('l') ? 'opt chosen' : 'opt'"><<link "Follow the Lewis River">><<run $riv.pushUnique("l")>><<goto "RiverMap">><</link>></span>
+<span @class="$riv.includes('w') ? 'opt chosen' : 'opt'"><<link "Follow the Washougal River">><<run $riv.pushUnique("w")>><<replace "#rivpick">><<include "RiverPick">><</replace>><<run $(document).trigger(":interview-done")>><</link>></span>
+<span @class="$riv.includes('l') ? 'opt chosen' : 'opt'"><<link "Follow the Lewis River">><<run $riv.pushUnique("l")>><<replace "#rivpick">><<include "RiverPick">><</replace>><<run $(document).trigger(":interview-done")>><</link>></span>
 </div>
 <<if $riv.includes("w")>><p class="quote">The Washougal flows into the Columbia east of Vancouver, <b>upstream</b> of Tena Bar. Something floating in it could reach the beach.</p><</if>>
 <<if $riv.includes("l")>><p class="quote">The Lewis runs past Ariel and Lake Merwin, where the first search happened. It flows into the Columbia <b>downstream</b> of Tena Bar. Something floating in it would never reach the beach.</p><</if>>
 <<if $riv.includes("w") and $riv.includes("l")>><<clue "rivers">><</if>>
-<<tomap>>
-
 
 :: Chutes
 <h2>The parachute records</h2>
@@ -341,12 +346,12 @@ The Tena Bar Riddle
 <<set _nb to $notebook.map(_lean)>>
 <<set _haveS to _nb.includes("survived")>>
 <<set _haveD to _nb.includes("didnt")>>
-<<if $verdict is "survived">><<set _s1 to _nS gte 2 and _nA is 0>>
-<<elseif $verdict is "didnt">><<set _s1 to _nD gte 2 and _nA is 0>>
+<<if $verdict is "survived">><<set _s1 to _nS gte 2 and _nS is $pinned.length>>
+<<elseif $verdict is "didnt">><<set _s1 to _nD gte 2 and _nD is $pinned.length>>
 <<else>><<set _s1 to _nS gte 1 and _nD gte 1 and _nA is 0>><</if>>
 <<if $verdict is "unknown">><<set _s2 to $conf isnot "very">>
 <<elseif $conf is "very">><<set _s2 to false>>
-<<elseif $conf is "fairly">><<set _s2 to _s1>>
+<<elseif $conf is "fairly">><<set _s2 to _s1 and $pinned.length is 3>>
 <<else>><<set _s2 to true>><</if>>
 <<if $verdict is "survived">><<set _s3 to _haveD>><<elseif $verdict is "didnt">><<set _s3 to _haveS>><<else>><<set _s3 to _haveS and _haveD>><</if>>
 <<set _thOk to setup.theories.map(function(t){ return $th[t.id] === t.answer && (t.answer !== "out" || t.needs.some(function(n){ return $notebook.includes(n); })); })>>
@@ -361,8 +366,8 @@ The Tena Bar Riddle
 <h2>So far: <<print $stars>> of 4 stars</h2>
 <p class="meta">Nobody knows the true answer, so these stars measure how well you used evidence, not whether you "won." One more star waits in the suspect drawer.</p>
 <ul class="stars">
-<li @class="_s1 ? 'on' : 'off'"><span aria-hidden="true"><<print _s1 ? '★' : '☆'>></span> <b>Evidence that fits your verdict.</b> <<if _s1>>The cards you pinned back up what you said.<<elseif _nA gt 0>>You pinned a newspaper guess. Guesses aren't evidence.<<elseif $verdict is "unknown">>For "can't tell yet," pin at least one card pointing each way.<<else>>Pin at least two cards that point toward your verdict.<</if>></li>
-<li @class="_s2 ? 'on' : 'off'"><span aria-hidden="true"><<print _s2 ? '★' : '☆'>></span> <b>Confidence that fits the evidence.</b> <<if $conf is "very" and $verdict isnot "unknown">>The evidence points both ways, so "very sure" is too sure.<<elseif $verdict is "unknown" and $conf is "very">>Very sure that nobody can tell? Fair, but "fairly sure" fits better.<<elseif _s2>>Your confidence matches how strong your evidence is.<<else>>"Fairly sure" needs pinned evidence that backs you up. Otherwise it's a hunch.<</if>></li>
+<li @class="_s1 ? 'on' : 'off'"><span aria-hidden="true"><<print _s1 ? '★' : '☆'>></span> <b>Evidence that fits your verdict.</b> <<if _s1>>The cards you pinned back up what you said.<<elseif _nA gt 0>>You pinned a newspaper guess. Guesses aren't evidence.<<elseif $verdict is "unknown">>For "can't tell yet," pin at least one card pointing each way.<<else>>Pin at least two cards that point toward your verdict, and only cards that do. A "Doesn't decide" card can't back up a yes-or-no verdict.<</if>></li>
+<li @class="_s2 ? 'on' : 'off'"><span aria-hidden="true"><<print _s2 ? '★' : '☆'>></span> <b>Confidence that fits the evidence.</b> <<if $conf is "very" and $verdict isnot "unknown">>The evidence points both ways, so "very sure" is too sure.<<elseif $verdict is "unknown" and $conf is "very">>Very sure that nobody can tell? Fair, but "fairly sure" fits better.<<elseif _s2>>Your confidence matches how strong your evidence is.<<else>>"Fairly sure" needs three pinned cards that all back you up, and the evidence in this case points both ways. "Just a hunch" is more honest here.<</if>></li>
 <li @class="_s3 ? 'on' : 'off'"><span aria-hidden="true"><<print _s3 ? '★' : '☆'>></span> <b>Looked at the other side.</b> <<if _s3>>You collected evidence pointing the other way, too.<<else>>You never found a clue pointing the other way. Good detectives look for evidence that could prove them wrong.<</if>></li>
 <li @class="_s4 ? 'on' : 'off'"><span aria-hidden="true"><<print _s4 ? '★' : '☆'>></span> <b>The theory board.</b> <<if _s4>>You ruled out three theories with evidence and kept the one nobody can rule out.<<else>>See how the evidence sorts the four theories, just below.<</if>></li>
 </ul>

@@ -172,7 +172,10 @@ a:focus-visible, .macro-link:focus-visible, summary:focus-visible { outline: 3px
 .choices .chosen a { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .pinboard a { display: block; background: var(--card); color: var(--ink); text-decoration: none; border: 2px solid var(--line); padding: 12px; border-radius: 3px; min-height: 44px; box-sizing: border-box; font-weight: 700; }
 .pinboard .pinned a { border-color: var(--stamp); box-shadow: inset 0 0 0 2px var(--stamp); }
-.pinboard .pinned a::before { content: "📌 "; }
+.pinboard .opt a::before { content: "📌 "; opacity: 0; }
+.pinboard .pinned a::before { opacity: 1; }
+.pinboard .used a { background: #ece6d8; border-style: dashed; }
+.pinboard .used a::after { content: " ✓ used"; font-size: .75em; color: #7a6f60; }
 
 .stars { list-style: none; padding: 0; display: grid; gap: 8px; }
 .stars li { padding: 10px 12px; border-radius: 6px; background: var(--card); border: 1px solid var(--line); }
@@ -781,11 +784,12 @@ setup.placeArt = {"Third": {"color": "#6b4fa0", "svg": "<svg class=\"art placepi
 &lt;div class=&quot;actions&quot;&gt;&lt;&lt;link &quot;Back&quot;&gt;&gt;&lt;&lt;goto $return&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="5" name="BoardCards" tags="" position="600,100" size="100,100">&lt;&lt;set _plain to $notebook.filter(function(id){ return setup.cards[id].type !== &quot;deduction&quot;; })&gt;&gt;
 &lt;p class=&quot;meta&quot;&gt;Selected: &lt;&lt;print $sel.length&gt;&gt; of 2&lt;/p&gt;
 &lt;div class=&quot;cards pinboard&quot;&gt;
-&lt;&lt;for _id range _plain&gt;&gt;&lt;&lt;capture _id&gt;&gt;&lt;span @class=&quot;$sel.includes(_id) ? &#39;opt pinned&#39; : &#39;opt&#39;&quot;&gt;&lt;&lt;link setup.cards[_id].title&gt;&gt;&lt;&lt;if $sel.includes(_id)&gt;&gt;&lt;&lt;run $sel.delete(_id)&gt;&gt;&lt;&lt;elseif $sel.length lt 2&gt;&gt;&lt;&lt;run $sel.push(_id)&gt;&gt;&lt;&lt;/if&gt;&gt;&lt;&lt;set $boardmsg to &quot;&quot;&gt;&gt;&lt;&lt;replace &quot;#board&quot;&gt;&gt;&lt;&lt;include &quot;BoardCards&quot;&gt;&gt;&lt;&lt;/replace&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/span&gt;&lt;&lt;/capture&gt;&gt;&lt;&lt;/for&gt;&gt;
+&lt;&lt;set _used to $usedCards || []&gt;&gt;
+&lt;&lt;for _id range _plain&gt;&gt;&lt;&lt;capture _id&gt;&gt;&lt;span @class=&quot;($sel.includes(_id) ? &#39;opt pinned&#39; : &#39;opt&#39;) + (_used.includes(_id) ? &#39; used&#39; : &#39;&#39;)&quot;&gt;&lt;&lt;link setup.cards[_id].title&gt;&gt;&lt;&lt;if $sel.includes(_id)&gt;&gt;&lt;&lt;run $sel.delete(_id)&gt;&gt;&lt;&lt;elseif $sel.length lt 2&gt;&gt;&lt;&lt;run $sel.push(_id)&gt;&gt;&lt;&lt;/if&gt;&gt;&lt;&lt;set $boardmsg to &quot;&quot;&gt;&gt;&lt;&lt;replace &quot;#board&quot;&gt;&gt;&lt;&lt;include &quot;BoardCards&quot;&gt;&gt;&lt;&lt;/replace&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/span&gt;&lt;&lt;/capture&gt;&gt;&lt;&lt;/for&gt;&gt;
 &lt;/div&gt;
 &lt;&lt;if $sel.length is 2&gt;&gt;&lt;div class=&quot;actions&quot;&gt;&lt;&lt;link &quot;Connect these two clues&quot;&gt;&gt;
 &lt;&lt;set $boardpair to $sel.slice()&gt;&gt;&lt;&lt;set _hit to setup.recipes.find(function(r){ return ($sel[0] === r.a &amp;&amp; $sel[1] === r.b) || ($sel[0] === r.b &amp;&amp; $sel[1] === r.a); })&gt;&gt;
-&lt;&lt;if _hit and $notebook.includes(_hit.id)&gt;&gt;&lt;&lt;set $boardmsg to &quot;already&quot;&gt;&gt;&lt;&lt;elseif _hit&gt;&gt;&lt;&lt;set $boardmsg to _hit.id&gt;&gt;&lt;&lt;else&gt;&gt;&lt;&lt;set $boardmsg to &quot;miss&quot;&gt;&gt;&lt;&lt;include &quot;BoardWhy&quot;&gt;&gt;&lt;&lt;/if&gt;&gt;
+&lt;&lt;if _hit and $notebook.includes(_hit.id)&gt;&gt;&lt;&lt;set $boardmsg to &quot;already&quot;&gt;&gt;&lt;&lt;elseif _hit&gt;&gt;&lt;&lt;set $boardmsg to _hit.id&gt;&gt;&lt;&lt;set $usedCards to ($usedCards || []).concat($sel)&gt;&gt;&lt;&lt;else&gt;&gt;&lt;&lt;set $boardmsg to &quot;miss&quot;&gt;&gt;&lt;&lt;include &quot;BoardWhy&quot;&gt;&gt;&lt;&lt;/if&gt;&gt;
 &lt;&lt;set $sel to []&gt;&gt;&lt;&lt;replace &quot;#board&quot;&gt;&gt;&lt;&lt;include &quot;BoardCards&quot;&gt;&gt;&lt;&lt;/replace&gt;&gt;
 &lt;&lt;/link&gt;&gt;&lt;/div&gt;&lt;&lt;/if&gt;&gt;
 &lt;div id=&quot;boardmsg&quot; role=&quot;status&quot;&gt;
