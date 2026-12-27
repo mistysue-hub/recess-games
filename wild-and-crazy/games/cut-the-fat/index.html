@@ -48,7 +48,7 @@
 </header>
 <main>
   <section class="card intro" id="intro"><span class="pin"></span>
-    <p><strong>How it works.</strong> You get 3 jokes, each stuffed with extra words. Tap any word to cut it (tap again to bring it back) until the joke is 15 words or fewer. Then tap <strong>Lock it in</strong>. Keep every word that carries the joke for 2 points; lose one and you get 1; lose more and you get 0.</p>
+    <p><strong>How it works.</strong> You get 5 jokes, each stuffed with extra words. Tap any word to cut it (tap again to bring it back) until the joke is 15 words or fewer. Then tap <strong>Lock it in</strong>. Keep every word that carries the joke for 2 points; lose one and you get 1; lose more and you get 0.</p>
     <p><strong>Hard mode:</strong> use no more words than our cut (the counter shows our number) and still keep the laugh.</p>
     <button class="btn" id="start">Start trimming</button>
   </section>
@@ -99,11 +99,19 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
     {t:"My little *brother, who is six years old, wanted to play *hide and *seek, which he loves. So I *counted to ten, nice and slow. That was *Tuesday, a few days ago.",
      c:"My brother wanted to play hide and seek. I counted to ten. That was Tuesday."},
     {t:"Our school has a big *lost and *found box, right by the front office. Last week, believe it or not, *somebody *lost *it. Which is ironic.",
-     c:"Our school has a lost and found. Last week somebody lost it."}
+     c:"Our school has a lost and found. Last week somebody lost it."},
+    {t:"I finally *cleaned my *room on Saturday, which took all day. I *found a *second *bed in there, under the laundry.",
+     c:"I cleaned my room. I found a second bed."},
+    {t:"My *goldfish, the orange one, and I had a big *staring *contest. It lasted *three *days, if you can believe it. *He *wasn't even *trying.",
+     c:"My goldfish and I had a staring contest. Three days. He wasn't even trying."},
+    {t:"The *vending *machine by the gym *took my *dollar yesterday. My *teacher, who is very brave, *tried to help. *Now it *has *two.",
+     c:"The vending machine took my dollar. My teacher tried to help. Now it has two."},
+    {t:"My *smart *speaker, the one in the kitchen, *laughed at me this morning. I *hadn't *told a *joke or anything. I was just *singing.",
+     c:"My smart speaker laughed at me. I hadn't told a joke. I was singing."}
   ];
-  var ROUNDS=3,deck=[];
+  var ROUNDS=5,deck=[];
   function deal(){
-    // three jokes a game; "Play again" deals the three you haven't seen
+    // five jokes a game; "Play again" deals the five you haven't seen
     if(deck.length<ROUNDS){deck=JOKES.map(function(_,k){return k});for(var k=deck.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=deck[k];deck[k]=deck[j];deck[j]=t}}
     hand=deck.splice(0,ROUNDS).map(function(k){return JOKES[k]});
   }
@@ -139,7 +147,7 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
   }
   function show(){
     var j=hand[i];words=parse(j.t);cut=words.map(function(){return false});locked=false;
-    $('count').textContent='Joke '+(i+1)+' of '+ROUNDS;
+    $('count').textContent='Joke '+(i+1)+' of '+ROUNDS+(i?' · Points so far: '+score:'');
     var box=$('chips');box.innerHTML='';
     words.forEach(function(wd,k){
       var b=document.createElement('button');b.className='chip';b.textContent=wd.w;b.type='button';
@@ -177,7 +185,7 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
     } else {
       html='<strong>The joke went with the fat.</strong>';
     }
-    html+='<div class="vs"><div><b>Your cut</b>'+mine+'</div><div><b>Course cut</b>'+courseHTML(j.c,missing)+'</div></div>';
+    html+=' +'+Math.max(0,2-missing.length)+'<div class="vs"><div><b>Your cut</b>'+mine+'</div><div><b>Course cut</b>'+courseHTML(j.c,missing)+'</div></div>';
     if(kept.length<8)html+='<p>Read yours out loud. Would a person say it?</p>';
     var v=$('verdict');v.innerHTML=html;v.style.display='block';
     $('next').textContent=(i===ROUNDS-1)?'See results':'Next joke';
@@ -187,8 +195,8 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
   $('start').onclick=function(){deal();i=0;score=0;$('intro').style.display='none';$('done').style.display='none';$('play').style.display='block';show();_top()};
   $('next').onclick=function(){i++; if(i<ROUNDS){show();_top()} else {
     $('play').style.display='none';
-    $('line').textContent='Trimming points: '+score+' of 6';try{window.parent.postMessage({type:'gameScore',score:$('line').textContent},'*')}catch(e){}
-    $('closing').textContent=score===6?'Full marks. Every word left standing earned its spot.':score>=4?'Most of the fat is gone. Now try it on a joke of your own.':'Cutting is hard. Every comedian keeps words they love too long. Try one more round.';
+    $('line').textContent='Trimming points: '+score+' of '+ROUNDS*2;try{window.parent.postMessage({type:'gameScore',score:$('line').textContent},'*')}catch(e){}
+    $('closing').textContent=score===ROUNDS*2?'Full marks. Every word left standing earned its spot.':score>=6?'Most of the fat is gone. Now try it on a joke of your own.':'Cutting is hard. Every comedian keeps words they love too long. Try one more round.';
     $('done').style.display='block';_top()}};
   $('again').onclick=function(){$('start').onclick()};
 })();

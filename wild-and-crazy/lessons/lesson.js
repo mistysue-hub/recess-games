@@ -57,7 +57,7 @@
     if(!f||e.source!==f.contentWindow||!e.data)return;
     if(e.data.type==='gameScore'){setScore(String(e.data.score));saveState()}
     if(e.data.type==='gameHeight'&&e.data.h>0)f.style.height=Math.ceil(e.data.h)+'px';
-    if(e.data.type==='gameTop'&&f.getBoundingClientRect().top<0)f.scrollIntoView({block:'start'});
+    if(e.data.type==='gameTop'&&f.getBoundingClientRect().top<($('mic-set')?$('mic-set').offsetHeight:0))f.scrollIntoView({block:'start'});
   });
 
   /* ---------- writing gate: counts words, and names the box that is short ---------- */

@@ -32,18 +32,26 @@
   .fine{font-size:.82rem;color:#5e534b;font-style:italic}
 
   /* The Long Road additions */
-  .road{list-style:none;margin:0 0 6px;padding:0 0 0 30px;position:relative}
-  .road:before{content:"";position:absolute;left:11px;top:6px;bottom:6px;border-left:4px dashed #b9a77c}
-  .slot{position:relative;min-height:56px;border:2px dashed #d9c9a0;border-radius:6px;padding:10px 14px;margin:8px 0;font-size:.98rem;color:#9a8b78;display:flex;align-items:center}
-  .slot .num{position:absolute;left:-30px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:#d9c9a0;color:#fff;font-family:'Special Elite',monospace;font-size:.85rem;display:flex;align-items:center;justify-content:center}
-  .slot.next{border-color:var(--red);color:var(--red);font-family:'Patrick Hand',cursive;font-size:1.08rem}
+  /* a short road (two across), so road and cards fit on a phone together */
+  .road{list-style:none;margin:0 0 6px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:5px 6px}
+  .slot{height:40px;overflow:hidden;border:2px dashed #d9c9a0;border-radius:6px;padding:3px 6px;font-size:.8rem;line-height:1.15;color:#9a8b78;display:flex;align-items:center;gap:6px}
+  .slot .num{flex:none;width:20px;height:20px;border-radius:50%;background:#d9c9a0;color:#fff;font-family:'Special Elite',monospace;font-size:.75rem;display:flex;align-items:center;justify-content:center}
+  .slot.next{border-color:var(--red);color:var(--red)}
   .slot.next .num{background:var(--red)}
-  .slot.filled{border-style:solid;border-color:var(--green);background:#eef7f0;color:var(--ink);display:block}
+  .slot.filled{border-style:solid;border-color:var(--green);background:#eef7f0;color:var(--ink)}
   .slot.filled .num{background:var(--green)}
-  .slot .tag{display:block;font-family:'Special Elite',monospace;font-size:.8rem;color:var(--green)}
-  .slot .star{font-family:'Patrick Hand',cursive;color:#a2741a;margin-left:6px}
-  .pool-label{font-family:'Special Elite',monospace;font-size:.85rem;color:#8a7a6e;margin:18px 0 0}
+  .slot .star{color:#a2741a}
+  .pool-label{font-family:'Special Elite',monospace;font-size:.85rem;color:#8a7a6e;margin:8px 0 0;min-height:2.6em;line-height:1.3;display:flex;align-items:center}
   .choice .tag{display:block;font-family:'Special Elite',monospace;font-size:.8rem;color:#8a7a6e}
+  #play{padding:22px 14px 16px}
+  #pool .choice{padding:7px 12px;margin:6px 0;font-size:.9rem;line-height:1.35}
+  .embed main{padding:12px 4px 20px}
+  .faces{display:grid}
+  .faces>span{grid-area:1/1;visibility:hidden}
+  .f-front,.choice.wrong .f-wrong{visibility:visible!important}
+  .choice.wrong .f-front{visibility:hidden!important}
+  .choice.used{border-color:var(--green);background:#eef7f0;color:var(--ink)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .choice.wrong{border-color:var(--red);animation:shake .4s}
   .choice.hint{border-color:var(--green);background:#eef7f0;box-shadow:0 0 0 3px rgba(47,125,74,.3)}
   @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
@@ -57,19 +65,29 @@
 </header>
 <main>
   <section class="card intro" id="intro"><span class="pin"></span>
-    <p><strong>How it works.</strong> Six stops from Steve Martin's early career are shuffled below the road; tap them in the order they happened, earliest first, to build the road one slot at a time.</p>
-    <p>Your score counts the stops you place right on the first try. Every tap tells you what he learned at that stop. A wrong tap lets you try again, and after two misses on the same slot (one miss on the last two slots) the right card lights up.</p>
-    <p><strong>Hard mode:</strong> before you tap a stop, guess out loud what Steve learned there. Then check the card.</p>
+    <p><strong>How it works.</strong> Six stops from Steve Martin's early career are shuffled below the road; tap them in the order they happened, earliest first, to build the road one slot at a time. Then comes part two: match what Steve learned to the stop where he learned it.</p>
+    <p>Your score counts what you get right on the first try. On the road, a wrong tap lets you try again, and after two misses on the same slot (one miss on the last two slots) the right card lights up.</p>
+    <p><strong>Hard mode:</strong> in part two, cover the three choices, read the lesson, and say the stop out loud before you look.</p>
     <button class="btn" id="start">Start the road</button>
   </section>
 
   <section class="card" id="play" style="display:none"><span class="pin"></span>
     <div class="count" id="count"></div>
     <ol class="road" id="road"></ol>
-    <div class="verdict" id="verdict" aria-live="polite"></div>
-    <p class="pool-label" id="pool-label">Tap the stop that comes next:</p>
+    <div class="sr" id="verdict" aria-live="polite"></div>
+    <p class="pool-label" id="pool-label"></p>
     <div id="pool"></div>
-    <button class="btn" id="toEnd" type="button" style="display:none">See the results</button>
+    <button class="btn" id="toEnd" type="button" style="display:none">Part two: what did he learn? &rarr;</button>
+  </section>
+
+  <section class="card" id="match" style="display:none"><span class="pin"></span>
+    <div class="count" id="mcount"></div>
+    <p class="fine" style="margin:0">At one stop, Steve learned this:</p>
+    <p class="setup" id="lesson"></p>
+    <p class="pool-label">Where was he?</p>
+    <div id="mchoices"></div>
+    <div class="verdict" id="mverdict" aria-live="polite"></div>
+    <button class="btn" id="mnext" type="button" style="display:none">Next lesson</button>
   </section>
 
   <section class="card result" id="done" style="display:none"><span class="pin"></span>
@@ -84,7 +102,7 @@
 <script>
 // Tell the lesson page how tall this game is, and when a new round starts at the top.
 function _tell(m){try{if(parent!==window)parent.postMessage(m,'*')}catch(e){}}
-if(parent!==window)document.querySelector('header').style.display='none';
+if(parent!==window)document.querySelector('header').style.display='none',document.body.classList.add('embed');
 function _h(){_tell({type:'gameHeight',h:Math.ceil(document.body.getBoundingClientRect().height)+6})}
 function _top(){window.scrollTo(0,0);_tell({type:'gameTop'})}
 document.addEventListener('click',function(){setTimeout(_h,60)});
@@ -94,24 +112,30 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
 (function(){
   // STOPS are listed in true chronological order (index = correct slot).
   var STOPS=[
-    // w = lead-in shown on a wrong tap; l = what he learned here (shown on every tap of this stop)
+    // w = shown on a wrong tap; q = the lesson as a part-two question, x = the two wrong stops offered with it; l = the full lesson, shown after the pick
     {t:"Guidebook kid",s:"He sells guidebooks to visitors at Disneyland.",
      w:"Not yet. He's still a kid at Disneyland, explaining maps to people who are already lost.",
+     q:"How to walk up to strangers and win them over in a few seconds.",x:[3, 5],
      l:"Walk up to strangers, get their attention fast, and sell them a map of where they're standing."},
     {t:"Magic shop counter",s:"He works the counter at Disneyland's magic shop, demonstrating tricks all day.",
      w:"Not yet. He's still at the first stop, not the magic shop.",
+     q:"Timing. And the hundredth trick of the day has to look like the first.",x:[3, 5],
      l:"Timing, and that a trick you've done all day is brand new to whoever just walked in."},
     {t:"A little stage",s:"He does a small stage show at Knott's Berry Farm's little theater, several shows a day.",
      w:"Too soon. Nobody hands a stage to a kid who's still stuck behind a counter.",
+     q:"How to finish a show, catch your breath, and do the whole thing again. And again.",x:[3, 0],
      l:"Keep going whether the room laughs or not. Several shows a day gave him plenty of practice at \"not.\""},
     {t:"TV writer",s:"He writes jokes for The Smothers Brothers Comedy Hour and shares an Emmy with the writing team.",
      w:"Not yet. He hasn't made it to television yet.",
+     q:"How to be funny by Thursday, whether you feel funny or not.",x:[1, 5],
      l:"Jokes on a deadline. Also: an Emmy is very nice, but it doesn't laugh back."},
     {t:"Empty rooms",s:"He quits TV writing, steady work, to try his own act in small clubs. Night after night of near-empty rooms.",
      w:"Not yet. He hasn't gotten the TV job to quit.",
+     q:"How to trust a strange act before anyone else does.",x:[3, 0],
      l:"Trust the weird act and keep sharpening it. Empty rooms are very honest. Also very quiet."},
     {t:"Arena headliner",s:"He is the biggest stand-up draw in America, selling out arenas.",
      w:"Not yet. He's not famous enough for arenas yet.",
+     q:"Silly can be huge, if you mean every second of it.",x:[0, 3],
      l:"A silly act can fill an arena. Thousands of people, one fake arrow through his head."}
   ];
   // misses on one slot before the right card lights up: one on the last two slots, two elsewhere
@@ -131,54 +155,43 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
   function drawRoad(){
     var html='';
     for(var k=0;k<N;k++){
-      if(k<slot){
-        var st=STOPS[k];
-        html+='<li class="slot filled"><span class="num">'+(k+1)+'</span><span class="tag">'+esc(st.t)+(firstMarks[k]?'<span class="star">first try!</span>':'')+'</span>'+esc(st.s)+'</li>';
-      }else if(k===slot){
-        html+='<li class="slot next"><span class="num">'+(k+1)+'</span>'+(k===0?'Where does the road start?':'What comes next?')+'</li>';
-      }else{
-        html+='<li class="slot"><span class="num">'+(k+1)+'</span>&nbsp;</li>';
-      }
+      html+='<li class="slot'+(k<slot?' filled':k===slot?' next':'')+'"><span class="num">'+(k+1)+'</span><span>'+(k<slot?esc(STOPS[k].t)+(firstMarks[k]?' <span class="star" role="img" aria-label="first try">★</span>':''):k===slot?(k===0?'Start':'Next?'):'&nbsp;')+'</span></li>';
     }
     $('road').innerHTML=html;
     $('count').textContent='Slot '+Math.min(slot+1,N)+' of '+N;
   }
+  // Each card holds its three faces stacked in one spot, so its height never changes and nothing moves under a finger.
   function drawPool(){
     var box=$('pool');box.innerHTML='';
     pool.forEach(function(idx){
-      var b=document.createElement('button');
+      var st=STOPS[idx],b=document.createElement('button');
       b.className='choice';b.type='button';
       b.setAttribute('data-i',idx);
-      b.innerHTML='<span class="tag">'+esc(STOPS[idx].t)+'</span>'+esc(STOPS[idx].s);
-      if(missesHere>=hintAt(slot)&&idx===slot)b.classList.add('hint');
+      b.innerHTML='<span class="tag">'+esc(st.t)+'</span><span class="faces"><span class="f-front">'+esc(st.s)+'</span><span class="f-wrong" aria-hidden="true">'+esc(st.w)+'</span></span>';
       b.onclick=function(){tap(idx,b)};
       box.appendChild(b);
     });
   }
   var firstMarks=[];
   function tap(idx,el){
+    Array.prototype.forEach.call($('pool').children,function(c){c.classList.remove('wrong')});
     if(idx===slot){
       var clean=(missesHere===0);
       if(clean)firstTry++;
       firstMarks[slot]=clean;
-      pool.splice(pool.indexOf(idx),1);
       slot++;missesHere=0;
-      var v=$('verdict');
-      v.innerHTML='<strong>Locked in.</strong> '+(clean?'Right on the first try.':'You found it.')+' What he learned here: '+esc(STOPS[idx].l);
-      v.style.display='block';
-      drawRoad();drawPool();
-      if(slot>=N){
-        // last stop: let the learner read its lesson before the results screen
-        $('pool-label').style.display='none';
-        $('toEnd').style.display='inline-block';
-      }
+      el.classList.remove('hint');el.classList.add('used');el.disabled=true;
+      el.querySelector('.tag').textContent=slot+'. '+STOPS[idx].t; // the number shows even when the road is off screen
+      $('verdict').textContent='Locked in: '+STOPS[idx].t+'.';
+      $('pool-label').textContent=slot>=N?'The road is built.':(clean?'Right on the first try! What comes next?':'You found it. What comes next?');
+      drawRoad();
+      if(slot>=N)$('toEnd').style.display='inline-block';
     }else{
       missesHere++;
-      el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');
-      var v2=$('verdict');
+      void el.offsetWidth;el.classList.add('wrong');
       var lit=missesHere>=hintAt(slot);
-      v2.innerHTML=esc(STOPS[idx].w+' What he learns when he gets there: '+STOPS[idx].l)+(lit?' <strong>The next stop is lit up in green. Tap it.</strong>':' Try again.');
-      v2.style.display='block';
+      $('verdict').textContent=STOPS[idx].w+(lit?' The next stop is lit up in green.':' Try again.');
+      $('pool-label').textContent=lit?'The next stop is lit up in green. Tap it.':'Not that one yet. Try again.';
       if(lit){
         Array.prototype.forEach.call($('pool').children,function(c){
           if(+c.getAttribute('data-i')===slot)c.classList.add('hint');
@@ -186,21 +199,44 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
       }
     }
   }
+  // ---- part two ----
+  var m=0,matched=0,morder=[];
+  function startMatch(){m=0;matched=0;morder=shuffle([0,1,2,3,4,5]);$('play').style.display='none';$('match').style.display='block';showMatch();_top()}
+  function showMatch(){
+    var st=STOPS[morder[m]],box=$('mchoices');box.innerHTML='';
+    $('mcount').textContent='Lesson '+(m+1)+' of '+N;$('lesson').textContent=st.q;
+    $('mverdict').style.display='none';$('mnext').style.display='none';
+    shuffle([morder[m]].concat(st.x)).forEach(function(idx){
+      var b=document.createElement('button');b.className='choice';b.type='button';b.setAttribute('data-i',idx);
+      b.innerHTML='<span class="tag">'+esc(STOPS[idx].t)+'</span>'+esc(STOPS[idx].s);
+      b.onclick=function(){pickMatch(idx,b)};box.appendChild(b);
+    });
+  }
+  function pickMatch(idx,el){
+    var right=morder[m],st=STOPS[right],ok=idx===right;
+    if(ok)matched++;
+    Array.prototype.forEach.call($('mchoices').children,function(c){c.disabled=true;if(+c.getAttribute('data-i')===right)c.classList.add('steve')});
+    if(!ok)el.classList.add('pick');
+    $('mverdict').innerHTML='<strong>'+(ok?'That\'s the stop.':'It was '+esc(st.t)+'.')+'</strong> '+esc(st.l);
+    $('mverdict').style.display='block';
+    $('mnext').textContent=m===N-1?'See the results':'Next lesson';$('mnext').style.display='inline-block';
+  }
   function finish(){
-    $('play').style.display='none';
-    $('line').textContent='First try: '+firstTry+' of '+N;try{window.parent.postMessage({type:'gameScore',score:$('line').textContent},'*')}catch(e){}
-    $('closing').textContent=firstTry>=5?'You know this road. Every big act starts in rooms nobody remembers.':firstTry>=3?'Good road work. The middle stretch is the part most people forget, and it is the part that built him.':'Plenty of wrong turns, and you still made it to the arena. That is pretty much how he did it, too.';
+    $('match').style.display='none';
+    $('line').textContent='Road: '+firstTry+' of '+N+' · Lessons: '+matched+' of '+N;try{window.parent.postMessage({type:'gameScore',score:$('line').textContent},'*')}catch(e){}
+    $('closing').textContent=firstTry+matched>=10?'You know this road. Every big act starts in rooms nobody remembers.':firstTry+matched>=6?'Good road work. The middle stretch is the part most people forget, and it is the part that built him.':'Plenty of wrong turns, and you still made it to the arena. That is pretty much how he did it, too.';
     $('done').style.display='block';_top();
   }
   function start(){
     slot=0;firstTry=0;missesHere=0;firstMarks=[];pool=freshPool();
-    $('intro').style.display='none';$('done').style.display='none';$('play').style.display='block';
-    $('verdict').style.display='none';
-    $('pool-label').style.display='';$('toEnd').style.display='none';
+    $('intro').style.display='none';$('match').style.display='none';$('done').style.display='none';$('play').style.display='block';
+    $('verdict').textContent='';
+    $('pool-label').textContent='Tap the stop that comes first:';$('toEnd').style.display='none';
     drawRoad();drawPool();_top();
   }
   $('start').onclick=start;
-  $('toEnd').onclick=finish;
+  $('toEnd').onclick=startMatch;
+  $('mnext').onclick=function(){m++;if(m<N){showMatch();_top()}else finish()};
   $('again').onclick=start;
 })();
 </script>
