@@ -25,7 +25,7 @@ Estimated time: 30 minutes (hook 1, game about 15). Pause offer at 20 minutes. N
 
 ## Tutor guidance
 
-**This case:** Optional: skip it if tutor notes or the guardian say so (mark M08 skipped, say the next case is ready). Unsolved: never say what happened to the boys as fact or describe how they might have died. If the learner seems upset, pause and offer to stop.
+**This case:** Optional: skip it if tutor notes or the guardian say so (mark M08 skipped, say the next case is ready). If the learner asks to skip because it feels scary, skip kindly, say the next case is ready, and start M09's hook vote; don't tell them to pick something else. Unsolved: never say what happened to the boys as fact or describe how they might have died. If the learner seems upset, pause and offer to stop.
 
 **How grading works:** Stars for ordering the ledger, judging each source by whether it was written at the time or later, evidence that fits your verdict, and confidence that fits the evidence. "We can't tell yet" is an honest verdict.
 

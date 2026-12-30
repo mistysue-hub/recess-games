@@ -27,8 +27,8 @@ Frame by Frame
   "chips":    { title: "The paint chips", text: "Experts said the paint chips he handed over were from Rembrandt's time, but they didn't match the Storm.", type: "evidence" },
   "raid":     { title: "The warehouse search", text: "When the FBI searched the warehouse later, nothing was there.", type: "evidence" },
   "fbi2013":  { title: "The FBI's 2013 statement", text: "The FBI said it believed, “with a high degree of confidence,” it knew who the thieves were: members of a criminal group based in the mid-Atlantic states and New England.", type: "evidence" },
-  "fbi2015":  { title: "Both thieves are dead", text: "In 2015, the FBI said both thieves had died. It never named them in public.", type: "evidence" },
-  "philly":   { title: "Connecticut and Philadelphia", text: "The FBI said the art was taken to Connecticut and Philadelphia after the theft, and that someone tried to sell some of it around 2002.", type: "evidence" },
+  "fbi2015":  { title: "Both thieves are dead", text: "In 2015, the FBI said both thieves had died. It never named them in public.", type: "claim" },
+  "philly":   { title: "Connecticut and Philadelphia", text: "The FBI said the art was taken to Connecticut and Philadelphia after the theft, and that someone tried to sell some of it around 2002.", type: "claim" },
   "shed":     { title: "The empty hiding place", text: "Agents searched an older Connecticut man's house and yard. Under a shed they found a hiding place. It was empty.", type: "evidence" },
   "sketch":   { title: "The police sketches", text: "People walking by before the theft saw two men in police uniforms in a car. Police drew sketches from their descriptions.", type: "single" },
   "relatives":{ title: "A painting on a bedroom wall", text: "Relatives of one man who resembled a sketch later said they remembered a painting like the Manet in his room. He died in 1991.", type: "claim" },
@@ -66,6 +66,10 @@ Frame by Frame
   { id: "ctman", name: "An older man in Connecticut", facts: ["The FBI believed for years that he knew where some of the art went.", "He always denied knowing anything about it.", "Agents searched his house and yard and found a hiding place under a shed. It was empty.", "Never charged with the theft. He died in 2021."], keys: [["The FBI believed he knew something", false], ["The search, and the empty hiding place", true], ["He was old", false]], note: "A belief isn't evidence. The search is: it was checked, and it found nothing." }
 ]>>
 <<set setup.resultFields = function () { var v = State.variables; return { theories: v.th, suspects: v.key, whoWhere: v.ww, nextLead: v.lead }; }>>
+<<set setup.summaryExtra = function () { var v = State.variables;
+  var th = setup.theories.map(function (t) { return "<li>" + t.text + ": " + (v.th[t.id] === "out" ? "ruled out" : v.th[t.id] === "possible" ? "still possible" : "not marked") + "</li>"; }).join("");
+  var su = setup.suspects.map(function (s) { var k = s.keys[v.key[s.id]]; return "<li>" + s.name + ": " + (k ? k[0] : "no pick") + "</li>"; }).join("");
+  return '<div class="cs-row"><p class="cs-q">Theory board</p><ul>' + th + '</ul></div><div class="cs-row"><p class="cs-q">Evidence picked for each suspect</p><ul>' + su + '</ul></div>'; }>>
 <<set $leads to 7>>
 <<set $notebook to []>>
 <<set $visited to []>>

@@ -50,7 +50,7 @@ In 1484, Parliament wrote the claim into law, in a document called the **Titulus
 
 **EXHIBIT B: An Italian visitor's report**
 
-An Italian named **Dominic Mancini** was in London that spring and summer. He wrote a report before the end of 1483, so it's the only account written at the time.
+An Italian named **Dominic Mancini** was in London that spring and summer. He wrote a report before the end of 1483, so it's the main account written at the time.
 
 Mancini wrote that the boys were moved further inside the Tower, and were seen "less and less" behind the windows, until one day they weren't seen at all. He wrote that people in London feared the boys were dead, but he admitted he didn't know what had happened.
 

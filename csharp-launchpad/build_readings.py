@@ -21,16 +21,17 @@ MISSIONS = [
    ("brief", "Welcome aboard, cadet. The ship's computer is called SHARP. SHARP is fast, powerful, and completely literal. It never guesses what you meant. It does exactly what you typed, in the order you typed it, and nothing else."),
    ("brief", "A program is a list of instructions. SHARP reads them top to bottom. Each instruction is called a statement, and every statement ends with a semicolon. Think of the semicolon as the period at the end of a sentence; forget it and SHARP refuses to move."),
    ("code", ["Console.WriteLine(\"Hello, Computer\");"]),
-   ("rule", "Console", "the text screen.", "WriteLine", "write this, then start a new line.", "\"...\"", "the words to print. The quotes mark where the text starts and ends. They do not print."),
+   ("rule", "Console", "the text screen.", "WriteLine", "write this, then start a new line.", "\"...\"", "the words to print. The quotes mark where the text starts and ends."),
    ("tip", "The line <code>using System;</code> at the top is SHARP's toolbox; it's what makes <code>Console</code> work. Every program in this course starts with it. The editor opens with some code already in it: delete <b>all</b> of it first, then type yours."),
    ("tip", "SHARP cares about capital letters. <code>Console</code> works. <code>console</code> gets you a red error and a very unhelpful stare."),
    ("brief", "A comment is a note for humans. SHARP skips it completely. A comment starts with two slashes."),
    ("code", ["// SHARP ignores this line. Write notes to yourself here."]),
-   ("predict", "Before you run the code below: what will the <b>second</b> line print? Say it in your head. Then run it."),
+   ("predict", "Before you run the code below: what will the <b>second</b> thing it prints be? Say it in your head. Then run it."),
    ("code", ["using System;", "", "Console.WriteLine(\"Hello, Computer\");",
              "Console.WriteLine(\"My name is on the next line.\");",
              "// The computer ignores this comment.",
              "Console.WriteLine(\"Bye!\");"], "STARTER"),
+   ("tip", "Look at the output panel. The quotes are gone: they mark the text, and they never print."),
    ("alert", "SHARP is stuck. One tiny thing is missing. Type this in, run it, read the red error, fix it.",
      ["using System;", "", "Console.WriteLine(\"Lunch is at noon.\")", "Console.WriteLine(\"Bring a sandwich.\");"]),
    ("launch", "Make a sign for your door",
@@ -57,7 +58,7 @@ MISSIONS = [
    ("brief", "To print a box inside a sentence, put a dollar sign before the opening quote and wrap the label in curly braces. SHARP swaps the label for the value."),
    ("code", ["Console.WriteLine($\"{hero} has {lives} lives.\");"]),
    ("tip", "Forget the <code>$</code> and SHARP prints the curly braces and the label as plain text. Do it once on purpose. You'll do it by accident later anyway."),
-   ("predict", "Look at the <b>third</b> line. <code>hasKey</code> holds <code>true</code>. What exactly will SHARP print? Write your guess down, letter for letter. Then run. (SHARP has a tiny surprise here.)"),
+   ("predict", "Look at the <b>third</b> thing it prints. <code>hasKey</code> holds <code>true</code>. What exactly will SHARP print? Write your guess down, letter for letter. Then run. (SHARP has a tiny surprise here.)"),
    ("code", ["using System;", "", "string hero = \"Kai\";", "int lives = 3;", "double height = 1.52;", "bool hasKey = true;",
              "Console.WriteLine($\"{hero} is {height} meters tall.\");",
              "Console.WriteLine($\"Lives left: {lives}\");",
@@ -83,7 +84,7 @@ MISSIONS = [
    ("brief", "If at least one number has a decimal point, you get the decimal answer: <code>7.0 / 2</code> is <code>3.5</code>."),
    ("brief", "Text has tools too. <code>.Length</code> counts the characters. <code>.ToUpper()</code> SHOUTS."),
    ("code", ["string pet = \"ferret\";", "Console.WriteLine(pet.Length);      // 6", "Console.WriteLine(pet.ToUpper());   // FERRET"]),
-   ("predict", "Guess the <b>fourth</b> line's output before running. (Hint: SHARP multiplies before it adds, like math class.)"),
+   ("predict", "Guess the output of the <b>fourth</b> thing it prints before running. (Hint: SHARP multiplies before it adds, like math class.)"),
    ("code", ["using System;", "", "Console.WriteLine(7 / 2);", "Console.WriteLine(7.0 / 2);", "Console.WriteLine(7 % 2);",
              "Console.WriteLine(3 + 4 * 2);", "string pet = \"ferret\";", "Console.WriteLine(pet.Length);",
              "Console.WriteLine(pet.ToUpper());"], "STARTER"),
@@ -114,7 +115,7 @@ background-image:radial-gradient(circle at 20% 0,#1a2a5a 0,transparent 40%),radi
 .bar span{margin-left:8px}
 .hero{padding:28px 28px 18px}.k{font:700 13px var(--mono);letter-spacing:.18em;color:var(--lime)}
 h1{font:800 40px/1.1 'Nunito',sans-serif;margin:6px 0 8px;letter-spacing:-.01em}.tag{color:var(--dim);font-size:18px;margin:0}
-.body{padding:8px 28px 28px}p{margin:14px 0}code{font:15px var(--mono);background:#0008;padding:2px 6px;border-radius:5px;color:var(--cyan)}
+.body{padding:8px 28px 28px}pre,code{font-variant-ligatures:none}p{margin:14px 0}code{font:15px var(--mono);background:#0008;padding:2px 6px;border-radius:5px;color:var(--cyan)}
 .ed{margin:18px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#070b18}
 .ed .t{display:flex;justify-content:space-between;font:12px var(--mono);letter-spacing:.14em;color:var(--dim);padding:7px 12px;background:#0b1226;border-bottom:1px solid var(--line)}
 .ed .t b{color:var(--lime)}.ed .tr{display:flex;align-items:center;gap:10px}.cp{font:700 12px var(--mono);letter-spacing:.08em;background:transparent;color:var(--cyan);border:1px solid var(--cyan);border-radius:6px;padding:4px 10px;cursor:pointer;min-height:30px}.cp:hover{background:#6fe3ff1a}.cp.ok{color:var(--bg);background:var(--lime);border-color:var(--lime)}
@@ -161,7 +162,7 @@ COPY_JS = '<script>\ndocument.addEventListener("click", function (e) {\n  var b 
 
 def editor(lines, label="C#", show_run=True):
     rows = "".join(f'<div class="l"><span class="n">{i+1}</span><span>{hl(l)}</span></div>' for i, l in enumerate(lines))
-    run = '<div class="run"><b>▶ RUN</b> output shows here. Guess first.</div>' if show_run else ""
+    run = '<div class="run"><b>Next:</b> copy this code into the editor and press Run. Guess first.</div>' if show_run else ""
     copy = ""
     if label != "C#":
         raw = html.escape("\n".join(lines), quote=True)

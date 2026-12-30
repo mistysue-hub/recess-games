@@ -17,7 +17,7 @@ The Sensor Log
 <<set setup.moduleRef to "M06">>
 <<set setup.leadsTotal to 7>>
 <<set setup.dedTotal to 5>>
-<<set setup.typeLabel to { evidence: "Fact", single: "One witness", assumption: "Guess", deduction: "Deduction" }>>
+<<set setup.typeLabel to { evidence: "Fact", single: "One witness", group: "A few witnesses", assumption: "Guess", deduction: "Deduction" }>>
 <<set setup.cards = {
   "buzzer":   { title: "1:24 a.m.: the buzzer", text: "Two men in police uniforms buzzed the side door and said they were answering a disturbance call. The guard let them in.", type: "single" },
   "alarm":    { title: "Away from the alarm", text: "The men told the guard he looked familiar, as if there might be a warrant for him, and got him to step away from the desk, where the only alarm button was.", type: "single" },
@@ -37,7 +37,7 @@ The Sensor Log
   "blueLoss": { title: "Missing from the Blue Room", text: "Manet's Chez Tortoni, a small painting of a man in a top hat at a café table.", type: "evidence" },
   "titian":   { title: "The third floor, untouched", text: "Upstairs on the third floor, a famous Titian painting, one of the most valuable in the museum, is still on the wall. The detectors show nobody went up there.", type: "evidence" },
   "sidedoor": { title: "The side door, earlier", text: "Earlier that night, the guard opened the side door for a moment and closed it again. He says it was part of checking that it was locked.", type: "single" },
-  "car":      { title: "Two men in a car", text: "People walking home from parties saw two men in police uniforms sitting in a hatchback near the museum before the theft.", type: "single" },
+  "car":      { title: "Two men in a car", text: "People walking home from parties saw two men in police uniforms sitting in a hatchback near the museum before the theft.", type: "group" },
   "inside":   { title: "“It was an inside job”", text: "A reporter is sure one of the guards was in on it.", type: "assumption" },
   "genius":   { title: "“Expert art thieves”", text: "Another reporter says only expert art thieves would pick such famous paintings.", type: "assumption" },
 
@@ -80,6 +80,9 @@ The Sensor Log
   { at: 2, id: "e3", kind: "headline", text: "MASTERPIECES WORTH MILLIONS VANISH IN THE NIGHT" }
 ]>>
 <<set setup.resultFields = function () { var v = State.variables; return { minutes: v.mins, rooms: v.rm, oddity: v.odd }; }>>
+<<set setup.summaryExtra = function () { var v = State.variables;
+  var li = setup.rooms.map(function (r) { return "<li>" + r.name + ": " + (v.rm[r.id] === "yes" ? "thieves recorded" : v.rm[r.id] === "no" ? "nobody recorded" : "not marked") + "</li>"; }).join("");
+  return '<div class="cs-row"><p class="cs-q">Sensor board</p><ul>' + li + '</ul></div>'; }>>
 <<set $leads to 7>>
 <<set $notebook to []>>
 <<set $visited to []>>
@@ -245,7 +248,7 @@ The Sensor Log
 <div class="stamp">Report</div>
 <h2>Your report</h2>
 <p class="quote chief">"Three things," your lieutenant says. "How long, where, and what doesn't fit."</p>
-<h3>1. How long were the thieves inside?</h3>
+<h3>1. Which two moments show how long they were inside?</h3>
 <div id="mins"><<include "MinList">></div>
 <h3>2. The rooms</h3>
 <<set _marked to setup.rooms.filter(function(r){ return $rm[r.id]; })>>
@@ -258,7 +261,7 @@ The Sensor Log
 
 
 :: MinList
-<<set _opts to [["15","About 15 minutes"],["81","About 81 minutes"],["5h","About 5 hours"]]>>
+<<set _opts to [["15","From the buzzer to when the guards were tied up"],["81","From the buzzer at 1:24 to leaving at 2:45"],["5h","From the guards' shift starting to the morning shift finding them"]]>>
 <div class="choices"><<for _o range _opts>><<capture _o>><span @class="$mins is _o[0] ? 'opt chosen' : 'opt'"><<link _o[1]>><<set $mins to _o[0]>><<replace "#mins">><<include "MinList">><</replace>><<replace "#file">><<include "ReportButton">><</replace>><</link>></span><</capture>><</for>></div>
 
 
@@ -283,7 +286,7 @@ The Sensor Log
 <<if $stars is 3>><div class="stamp solved">Report accepted</div><<else>><div class="stamp">Report filed</div><</if>>
 <h2>Detective rating: <<print $stars>> of 3 stars</h2>
 <ul class="stars">
-<li @class="_s1 ? 'on' : 'off'"><span aria-hidden="true"><<print _s1 ? '★' : '☆'>></span> <b>How long.</b> <<if _s1>>From the buzzer at 1:24 to leaving at 2:45: 81 minutes.<<elseif $mins is "81">>Right number, but you never pinned down both ends: when they arrived and when they left.<<else>>Check the clock: when did the buzzer ring, and when did they leave?<</if>></li>
+<li @class="_s1 ? 'on' : 'off'"><span aria-hidden="true"><<print _s1 ? '★' : '☆'>></span> <b>How long.</b> <<if _s1>>From the buzzer at 1:24 to leaving at 2:45: 81 minutes.<<elseif $mins is "81">>Right moments, but you never found the clues for both ends: when they arrived and when they left.<<else>>Check the clock: when did the buzzer ring, and when did they leave?<</if>></li>
 <li @class="_s2 ? 'on' : 'off'"><span aria-hidden="true"><<print _s2 ? '★' : '☆'>></span> <b>The rooms.</b> <<if _s2>>Your sensor board matches the record.<<elseif _wrong gt 0>>Some rooms don't match the motion-detector record. The printout in the security office is the witness here.<<else>>You didn't mark enough rooms. The printout and the third floor would help.<</if>></li>
 <li @class="_s3 ? 'on' : 'off'"><span aria-hidden="true"><<print _s3 ? '★' : '☆'>></span> <b>What doesn't fit.</b> <<if _s3>>A missing painting, and a room where the detectors recorded nobody. That's the riddle investigators still argue about.<<elseif $odd is "blue">>That's the riddle, but you didn't collect both clues that prove it: the silent printout and the missing Manet.<<elseif $odd is "inside">>That's a guess from a newspaper, not evidence. Nobody was ever charged.<<else>>Strange, yes, but it's explained: the thieves never went up there. Something else doesn't fit at all.<</if>></li>
 </ul>

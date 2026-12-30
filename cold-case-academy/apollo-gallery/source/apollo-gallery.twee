@@ -394,7 +394,8 @@ The Apollo Gallery
 <<set _unknowns to setup.meter.filter(function(m){ return $mt[m.id] === "unknown"; }).length>>
 <<set _reasonType to setup.cards[$reason].type>>
 <<set _consistent to not ($solved is "yes" and _unknowns gt 0)>>
-<<set _s4 to _consistent and _reasonType isnot "assumption">>
+<<set _strong to _reasonType is "evidence" or _reasonType is "opinion">>
+<<set _s4 to _consistent and _strong>>
 <<set $stars to (_s1 ? 1 : 0) + (_s2 ? 1 : 0) + (_s3 ? 1 : 0) + (_s4 ? 1 : 0)>>
 <<set $deductions to $notebook.filter(function(id){ return setup.cards[id].type === "deduction"; }).length>>
 <<if $stars is 4>><div class="stamp solved">Report accepted</div><<else>><div class="stamp">Report filed</div><</if>>
@@ -403,7 +404,7 @@ The Apollo Gallery
 <li @class="_s1 ? 'on' : 'off'"><span aria-hidden="true"><<print _s1 ? '★' : '☆'>></span> <b>The timeline.</b> <<if _s1>>All seven steps, in order<<if $rmiss gt 0>>, with only <<print $rmiss>> wrong <<print $rmiss is 1 ? "try" : "tries">><</if>>.<<elseif $routeOk>>All seven steps, but it took <<print $rmiss>> wrong tries. Ask "what had to happen first?" before each step.<<else>>Your timeline has <<print $rt.length>> of 7 steps. Some places in the file were never visited.<</if>></li>
 <li @class="_s2 ? 'on' : 'off'"><span aria-hidden="true"><<print _s2 ? '★' : '☆'>></span> <b>Who vs. how.</b> <<if _s2>>You can tell evidence that leads to a person from evidence that only shows how.<<elseif _trWrong.length gt 0>>Some sorts don't fit. DNA and phone records can lead to people. Times, tools and disguises show how it was done.<<else>>You didn't find enough of the evidence to sort.<</if>></li>
 <li @class="_s3 ? 'on' : 'off'"><span aria-hidden="true"><<print _s3 ? '★' : '☆'>></span> <b>The solved meter.</b> <<if _s3>>Exactly right: how is known, the stealing is charged but not proven, and the planner and the jewels are unknown.<<else>>Here's how the evidence fills it in:<</if>></li>
-<li @class="_s4 ? 'on' : 'off'"><span aria-hidden="true"><<print _s4 ? '★' : '☆'>></span> <b>Your verdict.</b> <<if _s4>>Your answer matches your own meter, and your reason is real evidence.<<elseif not _consistent>>You called it solved, but your own meter says some answers are still unknown.<<else>>Your verdict fits, but you pinned a guess from TV as your reason. Pin evidence instead.<</if>></li>
+<li @class="_s4 ? 'on' : 'off'"><span aria-hidden="true"><<print _s4 ? '★' : '☆'>></span> <b>Your verdict.</b> <<if _s4>>Your answer matches your own meter, and your reason is real evidence.<<elseif not _consistent>>You called it solved, but your own meter says some answers are still unknown.<<elseif _reasonType is "assumption">>Your verdict fits, but you pinned a guess from TV as your reason. Pin evidence instead.<<else>>Your verdict fits, but your reason is <<print _reasonType is "single" ? "one witness" : "a claim">>, which nobody has checked. Pin a fact or an expert's view instead.<</if>></li>
 </ul>
 <<if not _s3>><ul class="theory-key"><<for _i to 0; _i lt setup.meter.length; _i++>><<set _m to setup.meter[_i]>><li @class="_mtOk[_i] ? 'ok' : 'no'"><b><<print _m.q>></b> <<print _m.answer is "known" ? "Known" : _m.answer is "charged" ? "Charged, not proven" : "Unknown">>. <<print _m.why>><<if $mt[_m.id] is _m.answer and not _mtOk[_i]>> (You didn't collect the clue that shows it.)<</if>></li><</for>></ul><</if>>
 <p class="meta">Deductions worked out: <<print $deductions>> of <<print setup.dedTotal>></p>

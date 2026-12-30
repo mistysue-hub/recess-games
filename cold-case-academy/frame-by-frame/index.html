@@ -810,8 +810,8 @@ setup.placeArt = {"Letter": {"color": "#6b5d4f", "svg": "<svg class=\"art placep
   &quot;chips&quot;:    { title: &quot;The paint chips&quot;, text: &quot;Experts said the paint chips he handed over were from Rembrandt&#39;s time, but they didn&#39;t match the Storm.&quot;, type: &quot;evidence&quot; },
   &quot;raid&quot;:     { title: &quot;The warehouse search&quot;, text: &quot;When the FBI searched the warehouse later, nothing was there.&quot;, type: &quot;evidence&quot; },
   &quot;fbi2013&quot;:  { title: &quot;The FBI&#39;s 2013 statement&quot;, text: &quot;The FBI said it believed, “with a high degree of confidence,” it knew who the thieves were: members of a criminal group based in the mid-Atlantic states and New England.&quot;, type: &quot;evidence&quot; },
-  &quot;fbi2015&quot;:  { title: &quot;Both thieves are dead&quot;, text: &quot;In 2015, the FBI said both thieves had died. It never named them in public.&quot;, type: &quot;evidence&quot; },
-  &quot;philly&quot;:   { title: &quot;Connecticut and Philadelphia&quot;, text: &quot;The FBI said the art was taken to Connecticut and Philadelphia after the theft, and that someone tried to sell some of it around 2002.&quot;, type: &quot;evidence&quot; },
+  &quot;fbi2015&quot;:  { title: &quot;Both thieves are dead&quot;, text: &quot;In 2015, the FBI said both thieves had died. It never named them in public.&quot;, type: &quot;claim&quot; },
+  &quot;philly&quot;:   { title: &quot;Connecticut and Philadelphia&quot;, text: &quot;The FBI said the art was taken to Connecticut and Philadelphia after the theft, and that someone tried to sell some of it around 2002.&quot;, type: &quot;claim&quot; },
   &quot;shed&quot;:     { title: &quot;The empty hiding place&quot;, text: &quot;Agents searched an older Connecticut man&#39;s house and yard. Under a shed they found a hiding place. It was empty.&quot;, type: &quot;evidence&quot; },
   &quot;sketch&quot;:   { title: &quot;The police sketches&quot;, text: &quot;People walking by before the theft saw two men in police uniforms in a car. Police drew sketches from their descriptions.&quot;, type: &quot;single&quot; },
   &quot;relatives&quot;:{ title: &quot;A painting on a bedroom wall&quot;, text: &quot;Relatives of one man who resembled a sketch later said they remembered a painting like the Manet in his room. He died in 1991.&quot;, type: &quot;claim&quot; },
@@ -849,6 +849,10 @@ setup.placeArt = {"Letter": {"color": "#6b5d4f", "svg": "<svg class=\"art placep
   { id: &quot;ctman&quot;, name: &quot;An older man in Connecticut&quot;, facts: [&quot;The FBI believed for years that he knew where some of the art went.&quot;, &quot;He always denied knowing anything about it.&quot;, &quot;Agents searched his house and yard and found a hiding place under a shed. It was empty.&quot;, &quot;Never charged with the theft. He died in 2021.&quot;], keys: [[&quot;The FBI believed he knew something&quot;, false], [&quot;The search, and the empty hiding place&quot;, true], [&quot;He was old&quot;, false]], note: &quot;A belief isn&#39;t evidence. The search is: it was checked, and it found nothing.&quot; }
 ]&gt;&gt;
 &lt;&lt;set setup.resultFields = function () { var v = State.variables; return { theories: v.th, suspects: v.key, whoWhere: v.ww, nextLead: v.lead }; }&gt;&gt;
+&lt;&lt;set setup.summaryExtra = function () { var v = State.variables;
+  var th = setup.theories.map(function (t) { return &quot;&lt;li&gt;&quot; + t.text + &quot;: &quot; + (v.th[t.id] === &quot;out&quot; ? &quot;ruled out&quot; : v.th[t.id] === &quot;possible&quot; ? &quot;still possible&quot; : &quot;not marked&quot;) + &quot;&lt;/li&gt;&quot;; }).join(&quot;&quot;);
+  var su = setup.suspects.map(function (s) { var k = s.keys[v.key[s.id]]; return &quot;&lt;li&gt;&quot; + s.name + &quot;: &quot; + (k ? k[0] : &quot;no pick&quot;) + &quot;&lt;/li&gt;&quot;; }).join(&quot;&quot;);
+  return &#39;&lt;div class=&quot;cs-row&quot;&gt;&lt;p class=&quot;cs-q&quot;&gt;Theory board&lt;/p&gt;&lt;ul&gt;&#39; + th + &#39;&lt;/ul&gt;&lt;/div&gt;&lt;div class=&quot;cs-row&quot;&gt;&lt;p class=&quot;cs-q&quot;&gt;Evidence picked for each suspect&lt;/p&gt;&lt;ul&gt;&#39; + su + &#39;&lt;/ul&gt;&lt;/div&gt;&#39;; }&gt;&gt;
 &lt;&lt;set $leads to 7&gt;&gt;
 &lt;&lt;set $notebook to []&gt;&gt;
 &lt;&lt;set $visited to []&gt;&gt;

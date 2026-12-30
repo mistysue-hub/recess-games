@@ -25,9 +25,11 @@ Estimated time: 30 minutes (hook 1, game about 15). Pause offer at 20 minutes. N
 
 ## Tutor guidance
 
+**Name:** always call this case "Eight Minutes at the Louvre" (the file name is older). Use that name for any to-do.
+
 **This case:** Still open (current as of October 2026): four men charged, not convicted. Never call anyone guilty, name a suspect, or say where the jewels are.
 
-**How grading works:** Stars for the timeline, separating who did it from how, the solved meter, and a verdict whose reasons rest on evidence rather than assumptions.
+**How grading works:** Stars for the timeline, separating who did it from how, the solved meter, and a verdict whose reason is a fact or an expert's view, not a guess or an unchecked claim.
 
 **Hook:**
 

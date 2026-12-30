@@ -233,7 +233,7 @@ a:focus-visible, .macro-link:focus-visible, summary:focus-visible { outline: 3px
 .roster td:first-child { font-weight: 700; white-space: nowrap; }
 @media (max-width: 480px) { .roster td:first-child { white-space: normal; } }
 
-.card.single .tag, .tag.single { color: #8a5a00; }
+.card.single .tag, .tag.single, .card.group .tag { color: #8a5a00; }
 .reveal .card.single { border-top-color: #c98a00; }
 .card.survived .tag { color: #2f5d8a; } .reveal .card.survived { border-top-color: #2f5d8a; }
 .card.didnt .tag { color: #6b3f8a; } .reveal .card.didnt { border-top-color: #6b3f8a; }
@@ -800,7 +800,7 @@ setup.placeArt = {"Third": {"color": "#6b4fa0", "svg": "<svg class=\"art placepi
 &lt;&lt;set setup.moduleRef to &quot;M06&quot;&gt;&gt;
 &lt;&lt;set setup.leadsTotal to 7&gt;&gt;
 &lt;&lt;set setup.dedTotal to 5&gt;&gt;
-&lt;&lt;set setup.typeLabel to { evidence: &quot;Fact&quot;, single: &quot;One witness&quot;, assumption: &quot;Guess&quot;, deduction: &quot;Deduction&quot; }&gt;&gt;
+&lt;&lt;set setup.typeLabel to { evidence: &quot;Fact&quot;, single: &quot;One witness&quot;, group: &quot;A few witnesses&quot;, assumption: &quot;Guess&quot;, deduction: &quot;Deduction&quot; }&gt;&gt;
 &lt;&lt;set setup.cards = {
   &quot;buzzer&quot;:   { title: &quot;1:24 a.m.: the buzzer&quot;, text: &quot;Two men in police uniforms buzzed the side door and said they were answering a disturbance call. The guard let them in.&quot;, type: &quot;single&quot; },
   &quot;alarm&quot;:    { title: &quot;Away from the alarm&quot;, text: &quot;The men told the guard he looked familiar, as if there might be a warrant for him, and got him to step away from the desk, where the only alarm button was.&quot;, type: &quot;single&quot; },
@@ -820,7 +820,7 @@ setup.placeArt = {"Third": {"color": "#6b4fa0", "svg": "<svg class=\"art placepi
   &quot;blueLoss&quot;: { title: &quot;Missing from the Blue Room&quot;, text: &quot;Manet&#39;s Chez Tortoni, a small painting of a man in a top hat at a café table.&quot;, type: &quot;evidence&quot; },
   &quot;titian&quot;:   { title: &quot;The third floor, untouched&quot;, text: &quot;Upstairs on the third floor, a famous Titian painting, one of the most valuable in the museum, is still on the wall. The detectors show nobody went up there.&quot;, type: &quot;evidence&quot; },
   &quot;sidedoor&quot;: { title: &quot;The side door, earlier&quot;, text: &quot;Earlier that night, the guard opened the side door for a moment and closed it again. He says it was part of checking that it was locked.&quot;, type: &quot;single&quot; },
-  &quot;car&quot;:      { title: &quot;Two men in a car&quot;, text: &quot;People walking home from parties saw two men in police uniforms sitting in a hatchback near the museum before the theft.&quot;, type: &quot;single&quot; },
+  &quot;car&quot;:      { title: &quot;Two men in a car&quot;, text: &quot;People walking home from parties saw two men in police uniforms sitting in a hatchback near the museum before the theft.&quot;, type: &quot;group&quot; },
   &quot;inside&quot;:   { title: &quot;“It was an inside job”&quot;, text: &quot;A reporter is sure one of the guards was in on it.&quot;, type: &quot;assumption&quot; },
   &quot;genius&quot;:   { title: &quot;“Expert art thieves”&quot;, text: &quot;Another reporter says only expert art thieves would pick such famous paintings.&quot;, type: &quot;assumption&quot; },
 
@@ -863,6 +863,9 @@ setup.placeArt = {"Third": {"color": "#6b4fa0", "svg": "<svg class=\"art placepi
   { at: 2, id: &quot;e3&quot;, kind: &quot;headline&quot;, text: &quot;MASTERPIECES WORTH MILLIONS VANISH IN THE NIGHT&quot; }
 ]&gt;&gt;
 &lt;&lt;set setup.resultFields = function () { var v = State.variables; return { minutes: v.mins, rooms: v.rm, oddity: v.odd }; }&gt;&gt;
+&lt;&lt;set setup.summaryExtra = function () { var v = State.variables;
+  var li = setup.rooms.map(function (r) { return &quot;&lt;li&gt;&quot; + r.name + &quot;: &quot; + (v.rm[r.id] === &quot;yes&quot; ? &quot;thieves recorded&quot; : v.rm[r.id] === &quot;no&quot; ? &quot;nobody recorded&quot; : &quot;not marked&quot;) + &quot;&lt;/li&gt;&quot;; }).join(&quot;&quot;);
+  return &#39;&lt;div class=&quot;cs-row&quot;&gt;&lt;p class=&quot;cs-q&quot;&gt;Sensor board&lt;/p&gt;&lt;ul&gt;&#39; + li + &#39;&lt;/ul&gt;&lt;/div&gt;&#39;; }&gt;&gt;
 &lt;&lt;set $leads to 7&gt;&gt;
 &lt;&lt;set $notebook to []&gt;&gt;
 &lt;&lt;set $visited to []&gt;&gt;
@@ -968,7 +971,7 @@ setup.placeArt = {"Third": {"color": "#6b4fa0", "svg": "<svg class=\"art placepi
 &lt;&lt;tomap&gt;&gt;</tw-passagedata><tw-passagedata pid="21" name="Report" tags="nobar" position="100,350" size="100,100">&lt;div class=&quot;stamp&quot;&gt;Report&lt;/div&gt;
 &lt;h2&gt;Your report&lt;/h2&gt;
 &lt;p class=&quot;quote chief&quot;&gt;&quot;Three things,&quot; your lieutenant says. &quot;How long, where, and what doesn&#39;t fit.&quot;&lt;/p&gt;
-&lt;h3&gt;1. How long were the thieves inside?&lt;/h3&gt;
+&lt;h3&gt;1. Which two moments show how long they were inside?&lt;/h3&gt;
 &lt;div id=&quot;mins&quot;&gt;&lt;&lt;include &quot;MinList&quot;&gt;&gt;&lt;/div&gt;
 &lt;h3&gt;2. The rooms&lt;/h3&gt;
 &lt;&lt;set _marked to setup.rooms.filter(function(r){ return $rm[r.id]; })&gt;&gt;
@@ -977,7 +980,7 @@ setup.placeArt = {"Third": {"color": "#6b4fa0", "svg": "<svg class=\"art placepi
 &lt;div class=&quot;actions secondary&quot;&gt;&lt;&lt;link &quot;Edit the sensor board&quot;&gt;&gt;&lt;&lt;set $return to &quot;Report&quot;&gt;&gt;&lt;&lt;goto &quot;Sensors&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
 &lt;h3&gt;3. What doesn&#39;t fit?&lt;/h3&gt;
 &lt;div id=&quot;odds&quot;&gt;&lt;&lt;include &quot;OddList&quot;&gt;&gt;&lt;/div&gt;
-&lt;div id=&quot;file&quot;&gt;&lt;&lt;include &quot;ReportButton&quot;&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="22" name="MinList" tags="" position="225,350" size="100,100">&lt;&lt;set _opts to [[&quot;15&quot;,&quot;About 15 minutes&quot;],[&quot;81&quot;,&quot;About 81 minutes&quot;],[&quot;5h&quot;,&quot;About 5 hours&quot;]]&gt;&gt;
+&lt;div id=&quot;file&quot;&gt;&lt;&lt;include &quot;ReportButton&quot;&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="22" name="MinList" tags="" position="225,350" size="100,100">&lt;&lt;set _opts to [[&quot;15&quot;,&quot;From the buzzer to when the guards were tied up&quot;],[&quot;81&quot;,&quot;From the buzzer at 1:24 to leaving at 2:45&quot;],[&quot;5h&quot;,&quot;From the guards&#39; shift starting to the morning shift finding them&quot;]]&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;&lt;&lt;for _o range _opts&gt;&gt;&lt;&lt;capture _o&gt;&gt;&lt;span @class=&quot;$mins is _o[0] ? &#39;opt chosen&#39; : &#39;opt&#39;&quot;&gt;&lt;&lt;link _o[1]&gt;&gt;&lt;&lt;set $mins to _o[0]&gt;&gt;&lt;&lt;replace &quot;#mins&quot;&gt;&gt;&lt;&lt;include &quot;MinList&quot;&gt;&gt;&lt;&lt;/replace&gt;&gt;&lt;&lt;replace &quot;#file&quot;&gt;&gt;&lt;&lt;include &quot;ReportButton&quot;&gt;&gt;&lt;&lt;/replace&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/span&gt;&lt;&lt;/capture&gt;&gt;&lt;&lt;/for&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="23" name="OddList" tags="" position="350,350" size="100,100">&lt;&lt;set _opts to [[&quot;blue&quot;,&quot;A painting is missing from the Blue Room, but the detectors recorded nobody there while the thieves were inside&quot;],[&quot;titian&quot;,&quot;The thieves didn&#39;t take the Titian&quot;],[&quot;inside&quot;,&quot;The guards must have been in on it&quot;]]&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;&lt;&lt;for _o range _opts&gt;&gt;&lt;&lt;capture _o&gt;&gt;&lt;span @class=&quot;$odd is _o[0] ? &#39;opt chosen&#39; : &#39;opt&#39;&quot;&gt;&lt;&lt;link _o[1]&gt;&gt;&lt;&lt;set $odd to _o[0]&gt;&gt;&lt;&lt;replace &quot;#odds&quot;&gt;&gt;&lt;&lt;include &quot;OddList&quot;&gt;&gt;&lt;&lt;/replace&gt;&gt;&lt;&lt;replace &quot;#file&quot;&gt;&gt;&lt;&lt;include &quot;ReportButton&quot;&gt;&gt;&lt;&lt;/replace&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/span&gt;&lt;&lt;/capture&gt;&gt;&lt;&lt;/for&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="24" name="ReportButton" tags="" position="475,350" size="100,100">&lt;&lt;if $mins is &quot;&quot; or $odd is &quot;&quot;&gt;&gt;&lt;p class=&quot;note&quot;&gt;Choose how long, and what doesn&#39;t fit, to file your report.&lt;/p&gt;
 &lt;&lt;else&gt;&gt;&lt;div class=&quot;actions&quot;&gt;[[File my report|Verdict]]&lt;/div&gt;&lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="25" name="Verdict" tags="nobar" position="600,350" size="100,100">&lt;&lt;set _s1 to $mins is &quot;81&quot; and $notebook.includes(&quot;buzzer&quot;) and $notebook.includes(&quot;leave&quot;)&gt;&gt;
@@ -990,7 +993,7 @@ setup.placeArt = {"Third": {"color": "#6b4fa0", "svg": "<svg class=\"art placepi
 &lt;&lt;if $stars is 3&gt;&gt;&lt;div class=&quot;stamp solved&quot;&gt;Report accepted&lt;/div&gt;&lt;&lt;else&gt;&gt;&lt;div class=&quot;stamp&quot;&gt;Report filed&lt;/div&gt;&lt;&lt;/if&gt;&gt;
 &lt;h2&gt;Detective rating: &lt;&lt;print $stars&gt;&gt; of 3 stars&lt;/h2&gt;
 &lt;ul class=&quot;stars&quot;&gt;
-&lt;li @class=&quot;_s1 ? &#39;on&#39; : &#39;off&#39;&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;&lt;&lt;print _s1 ? &#39;★&#39; : &#39;☆&#39;&gt;&gt;&lt;/span&gt; &lt;b&gt;How long.&lt;/b&gt; &lt;&lt;if _s1&gt;&gt;From the buzzer at 1:24 to leaving at 2:45: 81 minutes.&lt;&lt;elseif $mins is &quot;81&quot;&gt;&gt;Right number, but you never pinned down both ends: when they arrived and when they left.&lt;&lt;else&gt;&gt;Check the clock: when did the buzzer ring, and when did they leave?&lt;&lt;/if&gt;&gt;&lt;/li&gt;
+&lt;li @class=&quot;_s1 ? &#39;on&#39; : &#39;off&#39;&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;&lt;&lt;print _s1 ? &#39;★&#39; : &#39;☆&#39;&gt;&gt;&lt;/span&gt; &lt;b&gt;How long.&lt;/b&gt; &lt;&lt;if _s1&gt;&gt;From the buzzer at 1:24 to leaving at 2:45: 81 minutes.&lt;&lt;elseif $mins is &quot;81&quot;&gt;&gt;Right moments, but you never found the clues for both ends: when they arrived and when they left.&lt;&lt;else&gt;&gt;Check the clock: when did the buzzer ring, and when did they leave?&lt;&lt;/if&gt;&gt;&lt;/li&gt;
 &lt;li @class=&quot;_s2 ? &#39;on&#39; : &#39;off&#39;&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;&lt;&lt;print _s2 ? &#39;★&#39; : &#39;☆&#39;&gt;&gt;&lt;/span&gt; &lt;b&gt;The rooms.&lt;/b&gt; &lt;&lt;if _s2&gt;&gt;Your sensor board matches the record.&lt;&lt;elseif _wrong gt 0&gt;&gt;Some rooms don&#39;t match the motion-detector record. The printout in the security office is the witness here.&lt;&lt;else&gt;&gt;You didn&#39;t mark enough rooms. The printout and the third floor would help.&lt;&lt;/if&gt;&gt;&lt;/li&gt;
 &lt;li @class=&quot;_s3 ? &#39;on&#39; : &#39;off&#39;&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;&lt;&lt;print _s3 ? &#39;★&#39; : &#39;☆&#39;&gt;&gt;&lt;/span&gt; &lt;b&gt;What doesn&#39;t fit.&lt;/b&gt; &lt;&lt;if _s3&gt;&gt;A missing painting, and a room where the detectors recorded nobody. That&#39;s the riddle investigators still argue about.&lt;&lt;elseif $odd is &quot;blue&quot;&gt;&gt;That&#39;s the riddle, but you didn&#39;t collect both clues that prove it: the silent printout and the missing Manet.&lt;&lt;elseif $odd is &quot;inside&quot;&gt;&gt;That&#39;s a guess from a newspaper, not evidence. Nobody was ever charged.&lt;&lt;else&gt;&gt;Strange, yes, but it&#39;s explained: the thieves never went up there. Something else doesn&#39;t fit at all.&lt;&lt;/if&gt;&gt;&lt;/li&gt;
 &lt;/ul&gt;
