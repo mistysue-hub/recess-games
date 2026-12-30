@@ -25,6 +25,13 @@ Estimated time: 30 minutes (hook 1, game about 15). Pause offer at 20 minutes. N
 
 ## Tutor guidance
 
+1. Answer Rocky's quick vote.
+2. Play the case game: rebuild the 1962 Alcatraz escape route from the evidence. Play to the Case closed screen, here in Recess.
+3. Tap "Copy my results for Rocky", paste them to Rocky and type **done**.
+4. Answer Rocky's two questions about the case.
+
+## Rocky's notes (for Rocky only; do not show or paste these to the learner)
+
 **This case:** Unsolved. This part is only how they got out; never say whether the men survived (Part 2).
 
 **How grading works:** Stars for the escape route in order, the head-start clue, and trusting the witnesses the right amount. No suspect is scored.

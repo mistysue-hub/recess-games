@@ -25,6 +25,13 @@ Estimated time: 30 minutes (hook 1, game about 15). Pause offer at 20 minutes. N
 
 ## Tutor guidance
 
+1. Answer Rocky's quick vote.
+2. Play the case game: separate who did it from where the art is now, and pick a lead. Play to the Case closed screen, here in Recess.
+3. Tap "Copy my results for Rocky", paste them to Rocky and type **done**.
+4. Answer Rocky's two questions about the case.
+
+## Rocky's notes (for Rocky only; do not show or paste these to the learner)
+
 **This case:** Unsolved. Never name any suspect (none was charged) or say where the art is; the course sticks to what was proven in court.
 
 **How grading works:** Stars for your theory board, checkable evidence, separating who did it from where the art is, and a next lead backed by evidence. No suspect is scored.

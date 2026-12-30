@@ -25,6 +25,13 @@ Estimated time: 30 minutes (hook 1, game about 15). Pause offer at 20 minutes. N
 
 ## Tutor guidance
 
+1. Answer Rocky's quick vote.
+2. Play the case game: sort tested facts from claims and decide whether the file stays open. Play to the Case closed screen, here in Recess.
+3. Tap "Copy my results for Rocky", paste them to Rocky and type **done**.
+4. Answer Rocky's two questions about the case.
+
+## Rocky's notes (for Rocky only; do not show or paste these to the learner)
+
 **This case:** Unsolved. Never say whether the men survived or call any verdict wrong; "we can't tell yet" is honest.
 
 **How grading works:** Stars for evidence that fits your verdict, confidence that fits that evidence, sorting facts from claims and opinions, and a file decision backed by evidence. "We can't tell yet" can earn stars when it fits the evidence.

@@ -25,6 +25,13 @@ Estimated time: 30 minutes (hook 1, game about 15). Pause offer at 20 minutes. N
 
 ## Tutor guidance
 
+1. Answer Rocky's quick vote.
+2. Play the case game: use the motion-detector record to find the fact that doesn't fit. Play to the Case closed screen, here in Recess.
+3. Tap "Copy my results for Rocky", paste them to Rocky and type **done**.
+4. Answer Rocky's two questions about the case.
+
+## Rocky's notes (for Rocky only; do not show or paste these to the learner)
+
 **This case:** Unsolved. Never say who the thieves were or where the art is, and never suggest the night guard was guilty (never charged).
 
 **How grading works:** Stars for how long the theft took, which rooms the thieves entered, and what doesn't fit the record. No suspect is scored.

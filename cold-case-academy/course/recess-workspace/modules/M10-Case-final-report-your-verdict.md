@@ -25,6 +25,13 @@ Estimated time: 30 minutes (hook 1, report builder about 15). Pause offer at 20 
 
 ## Tutor guidance
 
+1. Answer Rocky's quick vote.
+2. Play the final game: build your case report on any case you like. Play to the Case closed screen, here in Recess.
+3. Tap "Copy my results for Rocky", paste them to Rocky and type **done**.
+4. Answer Rocky's two questions, then celebrate: you graduate!
+
+## Rocky's notes (for Rocky only; do not show or paste these to the learner)
+
 **This case:** Capstone: they pick a case they've played (not M08 if skipped). No theory is wrong; never call any case solved.
 
 **How grading works:** Stars for the facts you stated, evidence for your theory, evidence against it, and honest confidence. Any theory can earn stars if the evidence backs it.

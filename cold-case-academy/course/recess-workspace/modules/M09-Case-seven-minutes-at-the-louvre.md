@@ -25,6 +25,13 @@ Estimated time: 30 minutes (hook 1, game about 15). Pause offer at 20 minutes. N
 
 ## Tutor guidance
 
+1. Answer Rocky's quick vote.
+2. Play the case game: build the timeline and decide what "solved" really means. Play to the Case closed screen, here in Recess.
+3. Tap "Copy my results for Rocky", paste them to Rocky and type **done**.
+4. Answer Rocky's two questions about the case.
+
+## Rocky's notes (for Rocky only; do not show or paste these to the learner)
+
 **Name:** always call this case "Eight Minutes at the Louvre" (the file name is older). Use that name for any to-do.
 
 **This case:** Still open (current as of October 2026): four men charged, not convicted. Never call anyone guilty, name a suspect, or say where the jewels are.

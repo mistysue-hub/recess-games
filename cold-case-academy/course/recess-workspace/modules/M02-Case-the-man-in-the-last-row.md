@@ -25,6 +25,13 @@ Estimated time: 30 minutes (hook 1, game about 15). Pause offer at 20 minutes. N
 
 ## Tutor guidance
 
+1. Answer Rocky's quick vote.
+2. Play the case game: rebuild the night of the 1971 hijacking from witness statements. Play to the Case closed screen, here in Recess.
+3. Tap "Copy my results for Rocky", paste them to Rocky and type **done**.
+4. Answer Rocky's two questions about the case.
+
+## Rocky's notes (for Rocky only; do not show or paste these to the learner)
+
 **This case:** Unsolved. Nobody knows who D.B. Cooper was or whether he survived; Part 2 covers survival.
 
 **How grading works:** Stars for a timeline in the right order, a wanted poster built on two witnesses who agree, and a search area backed by the bump time and route. No suspect is scored, so there's no right name to find.

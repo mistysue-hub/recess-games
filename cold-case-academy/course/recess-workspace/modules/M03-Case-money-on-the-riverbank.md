@@ -25,6 +25,13 @@ Estimated time: 35 minutes (hook 1, game about 15). Pause offer at 20 minutes. N
 
 ## Tutor guidance
 
+1. Answer Rocky's quick vote.
+2. Play the case game: test five real suspects and decide what the riverbank money tells you. Play to the Case closed screen, here in Recess.
+3. Tap "Copy my results for Rocky", paste them to Rocky and type **done**.
+4. Answer Rocky's two questions about the case.
+
+## Rocky's notes (for Rocky only; do not show or paste these to the learner)
+
 **This case:** Unsolved. Never say whether Cooper survived or call any suspect Cooper or any verdict wrong; "we can't tell yet" is honest.
 
 **How grading works:** Stars for evidence that fits your verdict, confidence that fits that evidence, looking at the other side, and your theory board. "We can't tell yet" can earn stars when the evidence on both sides is there.
