@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Flec video lesson</title>
+<style>
+  :root { --bg:#f4f1ea; --ink:#2b2b2b; --muted:#5f5f5f; --card:#fff; --line:#cfc9bd; --go:#1f6f5c; --goink:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1d1d1f; --ink:#f2f2f2; --muted:#b0b0b0; --card:#2a2a2d; --line:#55555a; --go:#7fd1bb; --goink:#10231e; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  #stage { max-width:min(1100px, calc((100vh - 150px) * 16 / 9)); min-width:min(100%, 300px); margin:0 auto; padding:16px; background:var(--bg); }
+  #stage.big { position:fixed; inset:0; z-index:9; max-width:none; padding:0; display:flex; flex-direction:column; }
+  #stage.big .frame { flex:1; min-height:0; aspect-ratio:auto; border-radius:0; }
+  #stage.big .bar { margin:0; border-radius:0; }
+  #stage.big .about { display:none; }
+  .frame { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; }
+  .frame iframe { position:absolute; inset:0; width:100%; height:100%; border:0; pointer-events:none; }
+  .frame.tap iframe { pointer-events:auto; }
+  .cover { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:16px; text-align:center; background:#14211d; color:#fff; }
+  .cover h1 { margin:0; font-size:clamp(20px,4vw,34px); line-height:1.2; text-wrap:balance; }
+  .cover p { margin:0; font-size:clamp(15px,2.2vw,20px); }
+  [hidden] { display:none !important; }
+  button { font:inherit; font-weight:600; min-height:44px; padding:8px 16px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+  button:disabled { opacity:.45; cursor:default; }
+  button:focus-visible, #track:focus-visible { outline:3px solid #e0a100; outline-offset:2px; }
+  .go { background:#7fd1bb; color:#10231e; border:0; padding:12px 32px; font-size:20px; }
+  .bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; background:var(--card); border-radius:12px; padding:10px 12px; margin-top:12px; }
+  #track { position:relative; flex:1 0 100%; height:24px; cursor:pointer; touch-action:none; }
+  #track i { position:absolute; left:0; top:9px; height:6px; border-radius:3px; width:0; }
+  #track .all { width:100%; background:var(--line); }
+  #track .seen { background:var(--muted); }
+  #track .now { background:var(--go); }
+  #time { margin-left:auto; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .about { color:var(--muted); font-size:14px; margin:10px 4px 0; }
+</style>
+</head>
+<body>
+<main id="stage">
+  <div class="frame" id="frame">
+    <div id="player"></div>
+    <div class="cover" id="cover">
+      <h1 id="head"></h1><p id="msg" role="status">Loading the video...</p>
+      <button class="go" id="go" hidden>Start</button>
+    </div>
+  </div>
+  <div class="bar">
+    <div id="track" role="slider" tabindex="0" aria-label="Video progress. You can go back, but not ahead." aria-valuemin="0">
+      <i class="all"></i><i class="seen" id="seen"></i><i class="now" id="now"></i>
+    </div>
+    <button id="pp" disabled>Pause</button>
+    <button id="back" disabled>Back 10 seconds</button>
+    <button id="big">Big screen</button>
+    <span id="time"></span>
+  </div>
+  <p class="about">You can go back any time, but not ahead of what you've watched. Video by The Amazing Flec on YouTube.</p>
+</main>
+<script>
+// Usage: index.html?v=<11-char YouTube id>&start=<seconds>&end=<seconds, optional>&t=<optional title>
+// The video streams from YouTube in YouTube's own player; nothing is copied or stored here.
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  var v = q.get('v') || '', s0 = q.get('start') || '0', e0 = q.get('end') || '';
+  var stage = $('stage'), frame = $('frame'), cover = $('cover'), go = $('go');
+  $('head').textContent = q.get('t') || 'Video lesson';
+  function fail(m) { cover.hidden = false; go.hidden = true; $('msg').textContent = m; lock(true); }
+  function lock(x) { $('pp').disabled = $('back').disabled = x; }
+  if (!/^[A-Za-z0-9_-]{11}$/.test(v) || !/^\d+$/.test(s0) || !/^\d*$/.test(e0) || (e0 && +e0 <= +s0))
+    return fail('This video link is missing something. Let a grown-up know.');
+
+  var start = +s0, end = e0 ? +e0 : 0, key = 'noskip:' + v + ':' + s0 + ':' + e0;
+  var p, seen = start, at = start, ready = false, begun = false, done = false, finished = false;
+  var want = false, wantSince = 0, tick = 0, saved = 0;
+  // Saved spot is a convenience only; the page works without it.
+  try { var old = JSON.parse(localStorage.getItem(key)); if (old && isFinite(old.seen) && isFinite(old.at)) { seen = Math.max(start, old.seen); at = Math.min(seen, Math.max(start, old.at)); done = !!old.done; } } catch (x) {}
+  function save() { try { localStorage.setItem(key, JSON.stringify({ seen: seen, at: at, done: done })); } catch (x) {} }
+  function mmss(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+  function draw() {
+    var len = Math.max(1, end - start), a = Math.max(0, at - start);
+    $('now').style.width = Math.min(100, a / len * 100) + '%';
+    $('seen').style.width = Math.min(100, (seen - start) / len * 100) + '%';
+    $('time').textContent = end ? mmss(a) + ' / ' + mmss(len) : '';
+    $('track').setAttribute('aria-valuemax', Math.round(len));
+    $('track').setAttribute('aria-valuenow', Math.round(a));
+    $('track').setAttribute('aria-valuetext', mmss(a) + ' of ' + mmss(len));
+  }
+  function play() { want = true; wantSince = Date.now(); cover.hidden = true; finished = false; $('pp').textContent = 'Pause'; lock(false); p.playVideo(); }
+  function pause() { want = false; frame.classList.remove('tap'); $('pp').textContent = 'Play'; p.pauseVideo(); }
+  function seek(t) { // back is free; ahead only as far as has been watched
+    if (!begun || finished) return;
+    at = Math.max(start, Math.min(t, seen, end - 1)); tick = Date.now(); p.seekTo(at, true); draw(); save();
+  }
+  function finish() {
+    finished = done = true; want = false; seen = end; at = start; save();
+    p.pauseVideo(); frame.classList.remove('tap'); lock(true);
+    $('now').style.width = $('seen').style.width = '100%'; $('time').textContent = mmss(end - start) + ' / ' + mmss(end - start);
+    $('head').textContent = 'All done!'; $('msg').textContent = "Tell Rocky you're done. When you finish practicing, tap Submit.";
+    go.textContent = 'Watch again'; go.hidden = false; cover.hidden = false;
+  }
+  function loop() {
+    if (!ready || !begun || finished) return;
+    var state = p.getPlayerState(), t = p.getCurrentTime() || 0, now = Date.now();
+    // If play was asked for but nothing moves (an ad, or a browser that wants a tap on the video), let taps through.
+    if (state === 1 || !want) { frame.classList.remove('tap'); wantSince = now; } else if (now - wantSince > 3000) frame.classList.add('tap');
+    if (state === 1 && !want) want = true;
+    if (state === 1 || state === 0) {
+      // Real time passed since the last look, so a slow or hidden tab is never mistaken for skipping.
+      var most = seen + (now - tick) / 1000 + 2;
+      if (state === 0) t = Math.max(t, end);
+      if (t > most) { p.seekTo(seen, true); if (state === 0) p.playVideo(); }
+      else if (t >= start - 2) { at = Math.max(start, t); seen = Math.min(end, Math.max(seen, at)); if (at >= end - 0.4) return finish(); draw(); }
+      if (now - saved > 2000) { saved = now; save(); }
+    }
+    tick = now;
+  }
+  go.onclick = function () {
+    if (!begun || finished) { if (done) at = start; begun = true; tick = Date.now(); p.seekTo(at, true); }
+    play();
+  };
+  $('pp').onclick = function () { want ? pause() : play(); };
+  $('back').onclick = function () { seek(at - 10); };
+  $('track').onpointerdown = function (e) { var r = this.getBoundingClientRect(); seek(start + (e.clientX - r.left) / r.width * (end - start)); };
+  $('big').onclick = function () {
+    var on = !stage.classList.contains('big');
+    if (on && stage.requestFullscreen) stage.requestFullscreen().catch(function () {});
+    if (!on && document.fullscreenElement) document.exitFullscreen();
+    big(on);
+  };
+  function big(on) { stage.classList.toggle('big', on); $('big').textContent = on ? 'Small screen' : 'Big screen'; }
+  document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement) big(false); });
+  document.addEventListener('keydown', function (e) {
+    if (!begun || finished) return;
+    if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); $('pp').click(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); seek(at - 10); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); seek(at + 10); }
+    if (e.key === 'Escape' && !document.fullscreenElement) big(false);
+  });
+  addEventListener('pagehide', function () { if (begun) save(); });
+
+  var slow = setTimeout(function () { if (!ready) fail("The video isn't loading. Check the internet, then reload. If it still won't load, let a grown-up know."); }, 20000);
+  window.onYouTubeIframeAPIReady = function () {
+    p = new YT.Player('player', {
+      videoId: v, host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%',
+      playerVars: { controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, iv_load_policy: 3, start: Math.floor(at), origin: location.origin },
+      events: {
+        onReady: function () {
+          clearTimeout(slow); p.getIframe().tabIndex = -1;
+          var d = p.getDuration(); if (!end || (d && end > d)) end = d;
+          if (!end || end <= start) return fail("This video isn't working. Let a grown-up know.");
+          ready = true; seen = Math.min(seen, end); at = Math.min(at, seen);
+          $('msg').textContent = mmss(end - start) + ' long. Clear your space, and practice over something soft.';
+          go.textContent = !done && at > start + 3 ? 'Keep watching' : 'Start'; go.hidden = false; draw(); setInterval(loop, 250);
+        },
+        onError: function () { ready = false; clearTimeout(slow); fail("This video isn't working right now. Let a grown-up know."); }
+      }
+    });
+  };
+  var api = document.createElement('script'); api.src = 'https://www.youtube.com/iframe_api';
+  api.onerror = function () { clearTimeout(slow); fail("The video can't load here. Let a grown-up know."); };
+  document.head.appendChild(api);
+})();
+</script>
+</body>
+</html>
