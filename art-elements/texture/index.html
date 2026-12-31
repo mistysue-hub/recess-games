@@ -205,8 +205,8 @@ canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
   <h2>Before and after</h2>
   <p>Load your versions. They stay on this device; nothing is uploaded.</p>
   <div class="pair files">
-<div><label for="f1">Version 1 (smooth)</label><input type="file" id="f1" accept="image/*"></div>
-<div><label for="f2">Version 2 (rough)</label><input type="file" id="f2" accept="image/*"></div>
+<div><label for="f1">Version 1 (smooth)</label><input type="file" id="f1" accept="image/*"><div class="status" id="fs1"></div></div>
+<div><label for="f2">Version 2 (rough)</label><input type="file" id="f2" accept="image/*"><div class="status" id="fs2"></div></div>
   </div>
   <div class="status" id="wallStat"></div>
   
@@ -235,7 +235,7 @@ canvas:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
 <canvas id="freshCv" width="720" height="230" aria-label="Two views from above of a bumpy brick wall. In A a flashlight is held off to one side so its beam skims along the wall. In B the flashlight points straight at the wall."></canvas>
   <p><b>Which photo shows more of the wall's texture?</b></p>
   <div class="row" id="freshPick"></div>
-  <label for="freshWhy">Why that one? Use at least one studio word, and say what it means in this picture.</label>
+  <label for="freshWhy">Why that one? Try to use a studio word, and say what it means in this picture.</label>
   <textarea id="freshWhy" maxlength="400"></textarea>
   <div class="row"><button class="go" id="freshGo">Lock in my answer</button></div>
   <div class="status" id="freshStat"></div>
@@ -423,8 +423,8 @@ function commit(prefix,cfg,st,minWhy,needWord){
     if(!st.pick){msg(prefix+"Stat","Pick an answer first.",false);return;}
     if(why&&clean(st.why).length<minWhy){msg(prefix+"Stat",minWhy>3?"Give your reason in a few words first.":"Write your guess first. Any guess counts.",false);return;}
     if(needWord&&MOD.words&&MOD.words.length){st.used=wordsUsed(st.why);
-      if(!st.used.length){msg(prefix+"Stat",MOD.wordsAll?"Use at least one studio word from any Elements of Art course in your reason.":"Use at least one of this course's studio words in your reason.",false);return;}}
-    st.locked=true;save();msg(prefix+"Stat","",true);show();refresh();
+    }
+    st.locked=true;save();msg(prefix+"Stat",(needWord&&MOD.words&&MOD.words.length&&!st.used.length)?"Locked in. Rocky may ask you to say it again with a studio word.":"",true);show();refresh();
   });
   draw();show();
 }
@@ -452,7 +452,7 @@ var api={S:S.lab,save:save,$:$,clear:clear,pos:pos,group:group,INK:INK,PAPER:PAP
       msg("tst"+i,(how==="Solved"?"Solved. ":"Worked through with help. ")+t.solved,true);if(t.redraw)t.redraw();refresh();}
     $("chk"+i).addEventListener("click",function(){
       var r=t.check();if(r===true){fin("Solved");return;}
-      S.tasks[i].t++;save();msg("tst"+i,r,false);if(S.tasks[i].t>=2)$("shw"+i).classList.remove("hidden");refresh();});
+      S.tasks[i].t++;save();msg("tst"+i,r,false);try{$("tst"+i).scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}if(S.tasks[i].t>=2)$("shw"+i).classList.remove("hidden");refresh();});
     $("shw"+i).addEventListener("click",function(){t.show();fin("Shown");});
     if(S.tasks[i].r)fin(S.tasks[i].r);
   }};
@@ -494,6 +494,7 @@ function loadImg(n){
       $("img"+n).src=data||url;IMG[n]=true;
       var ok=data&&wallPut(function(m){m.imgs[n]=data;});
       msg("wallStat",ok?"Saved to your wall on this device.":"Shown here, but it could not be saved to your wall.",!!ok);
+      msg("fs"+n,ok?"Version "+n+" loaded and saved to your wall.":"Version "+n+" loaded, but it could not be saved to your wall.",!!ok);
       showImgs();refresh();
     };
     im.onerror=function(){msg("wallStat","That file could not be read as a picture.",false);};
@@ -501,7 +502,7 @@ function loadImg(n){
   });
 }
 (function(){var w=wallGet()[MOD.id];if(w&&w.imgs)for(var n=1;n<=3;n++)if(w.imgs[n]&&$("img"+n)){$("img"+n).src=w.imgs[n];IMG[n]=true;}})();
-for(var n=1;n<=3;n++)loadImg(n);
+for(var n=1;n<=3;n++){loadImg(n);if(IMG[n])msg("fs"+n,"Your saved Version "+n+" is loaded. Choose a file only to replace it.",true);}
 if($("whichPick"))group("whichPick",[[2,"Compare with Version 2"],[3,"Compare with Version 3"]],function(){return right;},function(v){right=+v;showImgs();});
 function setSlide(v){v=Math.max(0,Math.min(100,+v));$("slide").value=v;
   $("topClip").style.clipPath="inset(0 "+(100-v)+"% 0 0)";$("bar").style.left="calc("+v+"% - 1px)";}
