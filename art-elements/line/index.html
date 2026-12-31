@@ -436,7 +436,7 @@ var api={S:S.lab,save:save,$:$,clear:clear,pos:pos,group:group,INK:INK,PAPER:PAP
     TASKS[i]=t;if(t.redraw)PAINT.push(t.redraw);var L="ABC".charAt(i),foot=document.querySelector('[data-task="'+i+'"]');
     foot.innerHTML='<div class="row"><button class="go" id="chk'+i+'">Check '+L+'</button><button id="shw'+i+'" class="hidden">Show me</button></div><div class="status" id="tst'+i+'"></div>';
     function fin(how){S.tasks[i].r=how;save();$("chk"+i).disabled=true;$("shw"+i).classList.add("hidden");
-      msg("tst"+i,(how==="Solved"?"Solved. ":"Shown. ")+t.solved,true);if(t.redraw)t.redraw();refresh();}
+      msg("tst"+i,(how==="Solved"?"Solved. ":"Worked through with help. ")+t.solved,true);if(t.redraw)t.redraw();refresh();}
     $("chk"+i).addEventListener("click",function(){
       var r=t.check();if(r===true){fin("Solved");return;}
       S.tasks[i].t++;save();msg("tst"+i,r,false);if(S.tasks[i].t>=2)$("shw"+i).classList.remove("hidden");refresh();});
@@ -509,7 +509,7 @@ function build(){
   if(MOD.extraLines)MOD.extraLines(S.extra,L,miss,clean);
   if(MOD.lab){for(var i=0;i<TASKS.length;i++){var n="ABC".charAt(i);
     if(!S.tasks[i].r)miss.push(MOD.labName+" task "+n);
-    L.push(MOD.labName+" "+n+": "+(S.tasks[i].r?(S.tasks[i].r+" after "+S.tasks[i].t+" miss"+(S.tasks[i].t===1?"":"es")):"not done"));}}
+    L.push(MOD.labName+" "+n+": "+(S.tasks[i].r?((S.tasks[i].r==="Shown"?"Worked through with help":S.tasks[i].r)+" after "+S.tasks[i].t+" miss"+(S.tasks[i].t===1?"":"es")):"not done"));}}
   L.push("Made with: "+(S.path||"not chosen"));
   var have=0;for(var v=1;v<=NV;v++)if(IMG[v])have++;
   if(have<NV)miss.push("all "+NV+" versions loaded in Compare");
