@@ -37,6 +37,7 @@
   .sq.last { box-shadow: inset 0 0 0 100px rgba(200,170,240,.55); }
   .sq.sel { box-shadow: inset 0 0 0 100px rgba(160,110,225,.55); }
   .sq.hint { box-shadow: inset 0 0 0 4px #f5a623, inset 0 0 0 100px rgba(245,166,35,.30); }
+  .sq.atk { box-shadow: inset 0 0 0 4px var(--danger), inset 0 0 0 100px rgba(231,76,60,.28); }
   .sq.chk { box-shadow: inset 0 0 0 100px rgba(231,76,60,.55); }
   .sq.ban::after { content:"\2715"; position:absolute; font-size:.5em; color:rgba(120,40,40,.55); }
   .sq .dot { position:absolute; width:28%; height:28%; border-radius:50%; background:rgba(107,63,160,.6); }
@@ -224,6 +225,28 @@ function attacked(b, sq, by) {
   return ray(DIAG, 'B', 'Q') || ray(ORTH, 'R', 'Q');
 }
 
+// Squares of the pieces of colour "by" that attack square sq.
+function attackers(b, sq, by) {
+  const out = [], r = sq >> 3, c = sq & 7;
+  const on = (rr, cc) => rr >= 0 && rr < 8 && cc >= 0 && cc < 8;
+  const pr = by === 'w' ? r + 1 : r - 1;
+  for (const dc of [-1, 1]) if (on(pr, c + dc) && b[pr * 8 + c + dc] === by + 'P') out.push(pr * 8 + c + dc);
+  for (const [dr, dc] of KN) if (on(r + dr, c + dc) && b[(r + dr) * 8 + c + dc] === by + 'N') out.push((r + dr) * 8 + c + dc);
+  for (const [dr, dc] of KG) if (on(r + dr, c + dc) && b[(r + dr) * 8 + c + dc] === by + 'K') out.push((r + dr) * 8 + c + dc);
+  const ray = (dirs, a) => {
+    for (const [dr, dc] of dirs) {
+      let rr = r + dr, cc = c + dc;
+      while (on(rr, cc)) {
+        const p = b[rr * 8 + cc];
+        if (p) { if (p === by + a || p === by + 'Q') out.push(rr * 8 + cc); break; }
+        rr += dr; cc += dc;
+      }
+    }
+  };
+  ray(DIAG, 'B'); ray(ORTH, 'R');
+  return out;
+}
+
 function kingSq(b, color) { return b.indexOf(color + 'K'); }
 function inCheck(b, color) { return attacked(b, kingSq(b, color), other(color)); }
 
@@ -342,6 +365,7 @@ const glyph = t => GLYPH[t] + '︎';
 let online = null;
 let state, history, moveLog, lastMove, over, flipped, selected, targets, pendingCap, reps, ai, aiTimer;
 let hintMove = null, hintsUsed = 0, hintTimer;
+let ownLast = { w: null, b: null }; // each side's previous move, so hints don't just undo it
 const SURVIVE_PLIES = 40; // 20 moves each
 const MISS_CHANCE = 0.3;  // how often Medium overlooks a one-move threat
 
@@ -349,7 +373,7 @@ const $ = id => document.getElementById(id);
 
 function newGame(remote) {
   clearTimeout(aiTimer); clearTimeout(hintTimer);
-  hintMove = null; hintsUsed = 0;
+  hintMove = null; hintsUsed = 0; ownLast = { w: null, b: null };
   if (!remote && onlineActive()) online.conn.send({ t: 'new' });
   state = startState();
   history = [];
@@ -378,7 +402,9 @@ function setStatus(text, cls) {
 function render() {
   const boardEl = $('board');
   boardEl.innerHTML = '';
-  const chkSq = !over || over.kind === 'mate' ? (inCheck(state.board, state.turn) ? kingSq(state.board, state.turn) : -1) : -1;
+  const showChk = !over || over.kind === 'mate' || over.kind === 'forced';
+  const chkSq = showChk && inCheck(state.board, state.turn) ? kingSq(state.board, state.turn) : -1;
+  const atkSqs = over && chkSq >= 0 ? attackers(state.board, chkSq, other(state.turn)) : [];
   for (let vr = 0; vr < 8; vr++) {
     for (let vc = 0; vc < 8; vc++) {
       const r = flipped ? 7 - vr : vr, c = flipped ? 7 - vc : vc;
@@ -388,6 +414,7 @@ function render() {
       if (lastMove && (i === lastMove.from || i === lastMove.to)) el.classList.add('last');
       if (i === selected) el.classList.add('sel');
       if (i === chkSq) el.classList.add('chk');
+      if (atkSqs.includes(i)) el.classList.add('atk');
       if (hintMove && !over && (i === hintMove.from || i === hintMove.to)) el.classList.add('hint');
       if (selected >= 0 && bannedSquares(state, selected).includes(i) && !state.board[i]) el.classList.add('ban');
       const t = targets.find(m => m.to === i);
@@ -416,7 +443,9 @@ function render() {
     let msg = colorName(state.turn) + ' to move';
     if (inCheck(state.board, state.turn)) msg += ' (check!)';
     if (ai) msg += state.turn === ai ? ' – computer is thinking…' : ' – your turn';
-    if (hintMove) msg += '. Hint: try ' + PIECE_NAME[state.board[hintMove.from][1]] + ' ' + sqName(hintMove.from) + ' to ' + sqName(hintMove.to) + '.';
+    if (hintMove) msg += hintMove.castle
+      ? '. Hint: try castling. Move the king ' + sqName(hintMove.from) + ' to ' + sqName(hintMove.to) + ' and the rook hops over.'
+      : '. Hint: try ' + PIECE_NAME[state.board[hintMove.from][1]] + ' ' + sqName(hintMove.from) + ' to ' + sqName(hintMove.to) + '.';
     if ($('mode').value === 'online') msg = !onlineActive() ? 'Not connected yet – host a game or join with a code.' : msg + (state.turn === online.color ? ' – your turn' : ' – waiting for your friend…');
     setStatus(msg);
   }
@@ -472,6 +501,7 @@ function play(m, remote) {
   if (!remote && onlineActive()) online.conn.send({ t: 'move', from: m.from, to: m.to, promo: m.promo || null });
   history.push({ state, moveLog: moveLog.slice(), lastMove, reps: Object.assign({}, reps) });
   const mover = state.turn;
+  ownLast[mover] = { from: m.from, to: m.to };
   const label = describe(m, state);
   selected = -1; targets = []; pendingCap = null; hintMove = null; clearTimeout(hintTimer);
   if (m.cap) {
@@ -495,7 +525,13 @@ function play(m, remote) {
       ? { kind: 'mate', winner: mover, msg: 'Checkmate! ' + colorName(mover) + ' wins!' }
       : { kind: 'draw', msg: 'Stalemate – it’s a draw.' };
   } else if (oppMoves.every(x => x.cap)) {
-    over = { kind: 'forced', winner: mover, msg: colorName(mover) + ' wins! ' + colorName(opp) + ' has only capturing moves left and is forced to lose.' };
+    let why = colorName(opp) + ' has only capturing moves left and is forced to lose.';
+    if (check) {
+      const a = attackers(state.board, kingSq(state.board, opp), mover);
+      why = colorName(opp) + ' is in check from the ' + a.map(q => PIECE_NAME[state.board[q][1]] + ' on ' + sqName(q)).join(' and the ') +
+        ', and every way out is a capture, so ' + colorName(opp) + ' is forced to lose.';
+    }
+    over = { kind: 'forced', winner: mover, msg: colorName(mover) + ' wins! ' + why };
   } else if (reps[key] >= 3) {
     over = { kind: 'draw', msg: 'Draw by threefold repetition.' };
   } else if (state.half >= 100) {
@@ -570,11 +606,12 @@ function negamax(s, depth, alpha, beta, ply) {
   }
   return best;
 }
-function chooseHard(color, ms) {
-  const root = quietOf(state, color);
+let hardScore = 0;
+function chooseHard(color, ms, only) {
+  const root = only || quietOf(state, color);
   if (!root.length) return null;
   for (let i = root.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [root[i], root[j]] = [root[j], root[i]]; }
-  let best = root[0];
+  let best = root[0]; hardScore = 0;
   deadline = performance.now() + (ms || 1200);
   for (let depth = 1; depth <= 8; depth++) {
     timedOut = false;
@@ -585,7 +622,7 @@ function chooseHard(color, ms) {
       if (v > alpha) { alpha = v; bestHere = m; }
     }
     if (timedOut || !bestHere) break;
-    best = bestHere;
+    best = bestHere; hardScore = alpha;
     if (alpha > 80000) break; // forced win found
     root.splice(root.indexOf(bestHere), 1); root.unshift(bestHere);
   }
@@ -619,8 +656,19 @@ $('hintBtn').onclick = () => {
   clearTimeout(hintTimer);
   hintTimer = setTimeout(() => {
     if (over || state.turn === ai) return;
-    const m = chooseHard(state.turn, 700);
+const me = state.turn;
+    let m = chooseHard(me, 400);
     if (!m) return;
+    const fullScore = hardScore;
+    // Prefer a move that makes progress: not straight back where the piece came from, and not into a position seen before.
+    if (fullScore < 80000) {
+      const last = ownLast[me];
+      const fresh = quietOf(state, me).filter(x => !(last && x.from === last.to && x.to === last.from) && !reps[posKey(apply(state, x))]);
+      if (fresh.length && !fresh.includes(m) && !fresh.some(x => x.from === m.from && x.to === m.to && x.promo === m.promo)) {
+        const m2 = chooseHard(me, 400, fresh);
+        if (m2 && hardScore > -80000 && hardScore >= fullScore - 4) m = m2;
+      }
+    }
     hintMove = m; hintsUsed++;
     selected = -1; targets = []; pendingCap = null;
     render();
