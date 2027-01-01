@@ -365,6 +365,7 @@ const glyph = t => GLYPH[t] + '︎';
 let online = null;
 let state, history, moveLog, lastMove, over, flipped, selected, targets, pendingCap, reps, ai, aiTimer;
 let hintMove = null, hintsUsed = 0, hintTimer;
+let gameLevel = 'medium'; // the level this game was started on
 let ownLast = { w: null, b: null }; // each side's previous move, so hints don't just undo it
 const SURVIVE_PLIES = 40; // 20 moves each
 const MISS_CHANCE = 0.3;  // how often Medium overlooks a one-move threat
@@ -374,6 +375,7 @@ const $ = id => document.getElementById(id);
 function newGame(remote) {
   clearTimeout(aiTimer); clearTimeout(hintTimer);
   hintMove = null; hintsUsed = 0; ownLast = { w: null, b: null };
+  gameLevel = $('level').value;
   if (!remote && onlineActive()) online.conn.send({ t: 'new' });
   state = startState();
   history = [];
@@ -629,7 +631,7 @@ function chooseHard(color, ms, only) {
   return best;
 }
 function chooseAI(color) {
-  const lv = $('level').value;
+  const lv = gameLevel;
   return lv === 'easy' ? chooseEasy(color) : lv === 'hard' ? chooseHard(color) : chooseMedium(color);
 }
 
@@ -649,6 +651,12 @@ function maybeAI() {
 
 // ---------- Buttons ----------
 $('newBtn').onclick = () => newGame();
+// Picking a level starts a new game on that level (asks first if a game is under way).
+$('level').onchange = () => {
+  if ($('level').value === gameLevel) return;
+  if (moveLog.length && !over && !confirm('Changing the level starts a new game. Continue?')) { $('level').value = gameLevel; return; }
+  newGame(true);
+};
 $('hintBtn').onclick = () => {
   if (over || !ai || state.turn === ai) return;
   if (hintMove) return;
@@ -833,7 +841,7 @@ if (false) {
 
 function showResult() {
   const box = $('resultBox');
-  const lvl = $('level').value;
+  const lvl = gameLevel;
   const survived = !!ai && lvl !== 'easy' && moveLog.length >= SURVIVE_PLIES;
   if (!over && !survived) { box.style.display = 'none'; box.innerHTML = ''; return; }
   const won = !!over && over.winner && ai && over.winner !== ai;
@@ -841,7 +849,7 @@ function showResult() {
   const typeName = !over ? 'still-playing'
     : { capture: won ? 'computer-captured' : 'you-captured', mate: 'checkmate', forced: won ? 'computer-only-captures' : 'you-only-captures', draw: 'draw', resign: 'resign' }[over.kind] || over.kind;
   const result = !over ? 'SURVIVED' : won ? 'WON' : drew ? 'DRAW' : 'LOST';
-  const line = 'CHESS CHALLENGE | level: ' + lvl + ' | result: ' + result + ' | type: ' + typeName + ' | moves: ' + moveLog.length +
+  const line = 'CHESS CHALLENGE | level: ' + lvl + ' | result: ' + result + ' | type: ' + typeName + ' | your moves: ' + Math.ceil(moveLog.length / 2) +
     ' | lasted 20 moves: ' + (survived ? 'yes' : 'no') + ' | hints: ' + hintsUsed +
     ' | rules: pawn ' + (RULES.pawn ? 'on' : 'off') + ', bishop ' + (RULES.bishop ? 'on' : 'off') + ', rook ' + (RULES.rook ? 'on' : 'off');
   const text = won ? 'You beat the computer!'
