@@ -813,7 +813,7 @@ if(checks===0){el("sub").textContent=LS.s+". Tap through at your own pace.";try{
 function shufIdx(n){var a=[],i,j,t;for(i=0;i<n;i++)a.push(i);for(i=n-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t}return a}
 function draw(){
   var s=LS.S[i];el("sn").textContent=(i+1)+"/"+LS.S.length;el("ft").textContent=ftText();
-  el("sh").textContent=s.h;el("sbody").innerHTML=s.b||"";el("fb").innerHTML="";el("sact").innerHTML="";tried=false;
+  el("sh").textContent=s.h+(/^NERD ZONE/.test(s.h)?" (OPTIONAL)":"");el("sbody").innerHTML=(s.q&&!s._done&&/^NERD ZONE/.test(s.h)?"<button class=\"skip skiptop\" onclick=\"if(!LS.S[i]._done)skipNerd()\">SKIP (it's optional)</button><br>":"")+(s.b||"");el("fb").innerHTML="";el("sact").innerHTML="";tried=false;
   el("next").textContent=(i===LS.S.length-1)?"FINISH":"NEXT";
   if(s.q){el("next").style.display="none";var h="<p class=\"qq\"><b>"+s.q+"</b></p>";
     (s._p||(s._p=shufIdx(s.o.length))).forEach(function(k){h+="<button class=\"opt"+(String(s.o[k]).length<=4?" num":"")+"\" onclick=\"pick("+k+",this)\">"+s.o[k]+"</button><br>"});if(/^NERD ZONE/.test(s.h))h+="<br><button class=\"skip\" onclick=\"skipNerd()\">SKIP (it's optional)</button>";el("sact").innerHTML=h;}
@@ -829,6 +829,7 @@ function pick(k,b){if(Date.now()-lastNav<350)return;var s=LS.S[i];if(s.q&&/^NERD
     el("fb").innerHTML="<span class=\"good\"><b>"+(tried?"Got it.":"Yes!")+"</b></span> "+s.w;
     Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(x){x.disabled=true});var sk=document.querySelector(".skip");if(sk)sk.style.display="none";el("next").style.display="inline-block";}
   else{tried=true;b.disabled=true;el("fb").innerHTML="<span class=\"bad\"><b>Not quite.</b></span> Look back at the screen and try another answer.";}
+  if(k===s.a){var st=document.querySelector(".skiptop");if(st)st.style.display="none"}
   if(el("fb").scrollIntoView)el("fb").scrollIntoView({block:"nearest"});
 }
 function skipNerd(){if(Date.now()-lastNav<350)return;var s=LS.S[i];if(!s.q||s._sk)return;s._sk=1;if(!s._nz){s._nz=1;nzP--}checks--;skipped++;el("ft").textContent=ftText();nextScreen()}
