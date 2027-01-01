@@ -20,7 +20,7 @@ All the foolishness was pointed at the man in the suit, who was happy to take it
 
 ## Your turn
 
-Write about six lines for a character who is one hundred percent confident and one hundred percent wrong. A coach who has never won. A pilot who's afraid of heights. They never, ever realize.
+Write about six lines for a character who is one hundred percent confident and one hundred percent wrong. A coach who has never won. A dance teacher with two left feet. They never, ever realize.
 
 ## Backstage (optional)
 

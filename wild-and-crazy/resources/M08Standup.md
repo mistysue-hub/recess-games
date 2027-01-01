@@ -32,7 +32,7 @@ Want more? Steve tells the story of his stand-up years himself in his memoir, Bo
 
 ## Backstage (optional)
 
-Other comedians have stepped away at a peak too, each for their own reasons; Bo Burnham stopped touring after Make Happy (2016).
+Other comedians have stepped away at a peak too, each for their own reasons; Bo Burnham stopped touring after Make Happy (2016). (That one is for adults, so ask a grown-up first.)
 
 ## Watch the clip
 

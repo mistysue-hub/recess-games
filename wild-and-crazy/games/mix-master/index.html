@@ -43,9 +43,8 @@
 </header>
 <main>
   <section class="card intro" id="intro"><span class="pin"></span>
-    <p><strong>How it works.</strong> Steve Martin played beautiful banjo with a fake arrow through his head. Something high and something low, side by side, and he treated the whole thing with total seriousness. That collision is called <strong>juxtaposition</strong>.</p>
-    <p>Each round gives you something serious and dignified. Tap the partner that makes the <strong>funniest mix</strong>. After each tap, the card shows the course's pick and why. You can disagree. Most rounds have more than one good answer. Two kinds of partner miss: the dull one (serious plus serious) and the one that's just random. Taste counts. The last screen counts how often you and the course matched.</p>
-    <p><strong>Hard mode:</strong> before you tap, say your own funnier partner out loud. Then see if the game has it.</p>
+    <p><strong>How it works.</strong> Each round gives you something serious: tap the partner that makes the <strong>funniest mix</strong>. The course's favorite scores 2, another strong mix scores 1, and you're allowed to disagree.</p>
+    <p><strong>Hard mode:</strong> before you tap, say your own funnier partner out loud.</p>
     <button class="btn" id="start">Start mixing</button>
   </section>
 
@@ -138,17 +137,18 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
     r:"That one's random, and random isn't the same as funny. The low half has to be something real that everyone knows, so the serious voice has something to bump into."
   };
   var CLOSE=[
-    [12,"You already hear the gap. Now go build one of your own."],
-    [8,"You and the course matched some of the time. Where you split is where your own taste lives."],
+    [9,"You already hear the gap. Now go build one of your own."],
+    [6,"You and the course matched some of the time. Where you split is where your own taste lives."],
     [0,"You and the course mostly saw it differently. Good. Notice what you liked instead; that's the start of your own style."]
   ];
+  var N=6; // rounds per game, drawn at random from ROUNDS
   var i=0,agree=0,order=[],slots=[];
   var $=function(id){return document.getElementById(id)};
   function shuffle(a){for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t}return a}
   function show(){
     var r=ROUNDS[order[i]];
     slots=shuffle(['k','w','b','r']);
-    $('count').textContent='Round '+(i+1)+' of '+ROUNDS.length;
+    $('count').textContent='Round '+(i+1)+' of '+N;
     $('setup').textContent=r.h;
     for(var n=0;n<slots.length;n++){var el=$('c'+n);el.textContent=r[slots[n]];el.disabled=false;el.className='choice'}
     $('verdict').style.display='none';$('verdict').innerHTML='';$('next').style.display='none';
@@ -163,17 +163,17 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
     if(MISS[type]) html+='<p>'+MISS[type]+'</p>';
     html+='<p>Why: '+esc(r.y)+'</p>';
     var v=$('verdict');v.innerHTML=html;v.style.display='block';
-    $('next').textContent=(i===ROUNDS.length-1)?'See results':'Next round';
+    $('next').textContent=(i===N-1)?'See results':'Next round';
     $('next').style.display='inline-block';
   }
   for(var n=0;n<4;n++)(function(n){$('c'+n).onclick=function(){pick(n)}})(n);
-  $('start').onclick=function(){order=shuffle([0,1,2,3,4,5,6,7]);i=0;agree=0;$('intro').style.display='none';$('done').style.display='none';$('play').style.display='block';show();_top()};
+  $('start').onclick=function(){order=shuffle(ROUNDS.map(function(_,k){return k})).slice(0,N);i=0;agree=0;$('intro').style.display='none';$('done').style.display='none';$('play').style.display='block';show();_top()};
   $('next').onclick=function(){
     i++;
-    if(i<ROUNDS.length){show();_top()}
+    if(i<N){show();_top()}
     else{
       $('play').style.display='none';
-      $('line').textContent='Agreed with the course: '+agree+' of '+(ROUNDS.length*2)+' points';try{window.parent.postMessage({type:'gameScore',score:$('line').textContent},'*')}catch(e){}
+      $('line').textContent='Agreed with the course: '+agree+' of '+(N*2)+' points';try{window.parent.postMessage({type:'gameScore',score:$('line').textContent},'*')}catch(e){}
       for(var c=0;c<CLOSE.length;c++){if(agree>=CLOSE[c][0]){$('closing').textContent=CLOSE[c][1];break}}
       $('done').style.display='block';_top();
     }

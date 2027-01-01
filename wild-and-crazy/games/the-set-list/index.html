@@ -33,7 +33,11 @@
   /* Set List additions */
   .label{font-family:'Special Elite',monospace;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:#8a7a6e;margin:18px 0 4px}
   .slots{list-style:none;margin:0;padding:0}
-  .slot{display:flex;gap:10px;align-items:flex-start;border:2px dashed #d9c9a0;border-radius:6px;padding:10px 12px;margin:8px 0;min-height:56px;background:rgba(255,255,255,.45)}
+  .slot{display:flex;gap:10px;align-items:flex-start;border:2px dashed #d9c9a0;border-radius:6px;padding:3px 10px;margin:4px 0;background:rgba(255,255,255,.45);font-size:.95rem;line-height:1.35}
+  .later{font-size:.88rem;color:#6f6257;font-style:italic;padding:0 10px}
+  #pool .choice{padding:9px 12px;margin:7px 0;min-height:48px;font-size:.98rem;line-height:1.35}
+  #play .label{margin:10px 0 2px}
+  #play .setup{margin-bottom:6px}
   .slot .num{font-family:'Special Elite',monospace;font-size:1.1rem;color:#8a7a6e;min-width:1.4em}
   .slot .txt{flex:1;color:#a39383;font-style:italic}
   .slot.next{border-color:var(--red);background:#fff}
@@ -52,9 +56,8 @@
 </header>
 <main>
   <section class="card intro" id="intro"><span class="pin"></span>
-    <p><strong>How it works.</strong> A set is not just jokes in a pile. It has a shape: a <strong>short, confident opener</strong> that sets up one thing, <strong>bits that build</strong> with bigger stakes each time, and a <strong>closer that calls back</strong> to the opener.</p>
-    <p>Three comedians dropped their set lists. Each has five bits, all shuffled. Tap the bits in order to fill slots 1 to 5. The last screen counts how many sets you put in order with no wrong taps.</p>
-    <p><strong>Hard mode:</strong> before you place slot 5, name the callback out loud and say which earlier line it echoes.</p>
+    <p><strong>How it works.</strong> Three comedians dropped their set lists. Tap each one's five bits back into order: a <strong>short opener</strong>, <strong>bits that build</strong>, and a <strong>closer that calls back</strong> to the opener.</p>
+    <p><strong>Hard mode:</strong> before you place slot 5, say out loud which earlier line it echoes.</p>
     <button class="btn" id="start">Start the show</button>
   </section>
 
@@ -124,13 +127,15 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
   function renderSlots(){
     var set=SETS[setOrder[r]],ol=$('slots');ol.innerHTML='';
     var names=['Opener','Build','Build','Build','Closer'];
-    for(var s=0;s<5;s++){
+    // later empty slots fold into one line so slots and bits fit a phone screen
+    for(var s=0;s<=Math.min(slot,4);s++){
       var li=document.createElement('li');
       li.className='slot'+(s<slot?' filled':(s===slot?' next':''));
       li.innerHTML='<span class="num">'+(s+1)+'</span><span class="txt"></span>';
       li.querySelector('.txt').textContent=s<slot?set.bits[s]:names[s]+(s===slot?' — tap a bit below':'');
       ol.appendChild(li);
     }
+    if(slot<4){var later=document.createElement('li');later.className='later';later.textContent='Still to come: '+names.slice(slot+1).join(', ').toLowerCase();ol.appendChild(later)}
   }
   function renderPool(){
     var set=SETS[setOrder[r]],box=$('pool');box.innerHTML='';
