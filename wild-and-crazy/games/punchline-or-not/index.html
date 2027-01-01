@@ -24,6 +24,11 @@
   .choice:disabled{cursor:default}
   .verdict{font-family:'Patrick Hand',cursive;font-size:1.12rem;background:#fff2b3;border:1px dashed #d9b84a;padding:12px 14px;margin:14px 0 6px;display:none}
   .btn{display:inline-block;background:var(--red);color:#fff;border:0;border-radius:6px;padding:12px 22px;font:inherit;font-size:1rem;cursor:pointer;margin-top:10px;box-shadow:0 3px 0 #8a1f16}
+  .btn:disabled{opacity:.45;cursor:default}
+  .why{display:none;margin:14px 0 6px}
+  .why label{display:block;font-weight:600;margin-bottom:6px}
+  .why textarea{width:100%;min-height:76px;font:inherit;font-size:1rem;color:var(--ink);background:#fff;border:2px solid #d9c9a0;border-radius:6px;padding:10px 12px;resize:vertical}
+  .mine{display:block;margin-bottom:8px;font-style:italic;overflow-wrap:anywhere}
   .btn:active{transform:translateY(2px);box-shadow:none}
   .intro p{margin:0 0 12px}
   .result{text-align:center}
@@ -40,7 +45,7 @@
 <main>
   <section class="card intro" id="intro"><span class="pin"></span>
     <p><strong>How it works.</strong> Ten tiny bits. Each has a setup and two endings. In most, one ending is a regular punchline and the other is Steve Martin's way: no punchline, just something flat, true or beside the point, said straight and then left hanging. In four of them, neither ending is a punchline, so listen for the one that keeps the pressure up.</p>
-    <p>Tap the ending that is <strong>Steve's way</strong>. After each pick, the card shows the course's call. You can disagree; the last screen counts how often you and the course saw it the same way.</p>
+    <p>Tap the ending that is <strong>Steve's way</strong>. After each pick, the card shows the course's call. You can disagree; the last screen counts how often you and the course saw it the same way. On one bit, you'll type your reason before you see the call.</p>
     <p><strong>Hard mode:</strong> before you tap, say out loud which ending is Steve's and why.</p>
     <button class="btn" id="start">Start the set</button>
   </section>
@@ -51,7 +56,13 @@
     <p class="fine" id="askline"></p>
     <button class="choice" id="a"></button>
     <button class="choice" id="b"></button>
-    <div class="verdict" id="verdict"></div>
+    <div class="why" id="why">
+      <label for="reason">Hold on. Before you see the course's call: why that one?</label>
+      <textarea id="reason" maxlength="200" aria-describedby="whyhint" placeholder="I picked it because..."></textarea>
+      <p class="fine" id="whyhint">Three words or more. You can still switch endings.</p>
+      <button class="btn" id="lock" disabled>Show me the call</button>
+    </div>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
     <button class="btn" id="next" style="display:none">Next bit</button>
   </section>
 
@@ -88,7 +99,8 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
     {q:1,s:"I found a key in the driveway.",p:"It turned out to be our spare. Mystery solved.",v:"It doesn't open anything we own. I've started carrying it.",w:"Solving the mystery lets the air out. This one hands you a bigger question and keeps walking."},
     {q:1,s:"Our neighbor waved at me this morning.",p:"I waved back. Not much of a joke, I know.",v:"I waved back. He kept waving. I had school.",w:"The other one apologizes for itself, and everyone relaxes. This one leaves him out there, still waving."}
   ];
-  var i=0,agree=0,order=[],flipped=false;
+  var WHY_AT=4; // the fifth bit asks for a typed reason before the reveal
+  var i=0,agree=0,order=[],flipped=false,held=null;
   var $=function(id){return document.getElementById(id)};
   function shuffle(a){for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t}return a}
   function show(){
@@ -100,8 +112,16 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
     $('b').textContent=flipped?bit.p:bit.v;
     ['a','b'].forEach(function(id){var el=$(id);el.disabled=false;el.className='choice'});
     $('verdict').style.display='none';$('next').style.display='none';
+    held=null;$('why').style.display='none';$('reason').value='';$('lock').disabled=true;
   }
-  function pick(id){
+  function tap(id){
+    if(i!==WHY_AT){pick(id);return}
+    held=id;
+    $('a').classList.toggle('pick',id==='a');$('b').classList.toggle('pick',id==='b');
+    if($('why').style.display!=='block'){$('why').style.display='block';$('reason').focus({preventScroll:true})}
+  }
+  function enough(){return $('reason').value.split(/\s+/).filter(function(w){return /[^\W_]/.test(w)||/[^\x00-\x7f]/.test(w)}).length>=3}
+  function pick(id,reason){
     var bit=BITS[order[i]];
     var steveId=flipped?'a':'b';
     $(id).classList.add('pick');$(steveId).classList.add('steve');
@@ -109,13 +129,16 @@ window.addEventListener('load',function(){_h();try{new ResizeObserver(_h).observ
     var same=(id===steveId); if(same) agree++;
     var v=$('verdict');
     v.innerHTML=(same?'<strong>Same call as the course.</strong> ':'<strong>The course saw it the other way.</strong> ')+'Steve\'s way is the green one. '+bit.w;
+    if(reason){var m=document.createElement('span');m.className='mine';m.textContent='You said: "'+reason+'"';v.insertBefore(m,v.firstChild);v.appendChild(document.createTextNode(' Did your reason catch any of that?'))}
     v.style.display='block';
     $('next').textContent=(i===BITS.length-1)?'See results':'Next bit';
     $('next').style.display='inline-block';
   }
   $('start').onclick=function(){order=shuffle(BITS.map(function(_,k){return k}));i=0;agree=0;$('intro').style.display='none';$('done').style.display='none';$('play').style.display='block';show();_top()};
-  $('a').onclick=function(){pick('a')};
-  $('b').onclick=function(){pick('b')};
+  $('a').onclick=function(){tap('a')};
+  $('b').onclick=function(){tap('b')};
+  $('reason').oninput=function(){$('lock').disabled=!enough()};
+  $('lock').onclick=function(){if(!held||!enough())return;$('why').style.display='none';pick(held,$('reason').value.trim().replace(/\s+/g,' '))};
   $('next').onclick=function(){i++; if(i<BITS.length){show();_top()} else {$('play').style.display='none';$('line').textContent='Agreed with the course: '+agree+' of '+BITS.length;$('closing').textContent=agree>=8?'You already hear the difference. Now go write one.':agree>=4?'A lot of the time you and the course heard it the same way. That gap is where your own taste lives.':'You and the course mostly disagreed. Good. Steve\'s act divided rooms for years, too.';$('done').style.display='block';_top();try{window.parent.postMessage({type:'gameScore',score:$('line').textContent},'*')}catch(e){}}};
   $('again').onclick=function(){$('start').onclick()};
 })();
